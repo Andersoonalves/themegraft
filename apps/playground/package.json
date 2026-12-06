@@ -1,0 +1,19 @@
+{
+  "name": "playground",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "themes": "node ../../tooling/scripts/build-theme-css.mjs --out public/themegraft/themes",
+    "dev": "pnpm run themes && vite",
+    "build": "pnpm run themes && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@themegraft/core": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

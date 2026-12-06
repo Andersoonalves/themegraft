@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ThemeGraft playground</title>
+    <!-- Anti-flash snippet (ADR 0009): sets data-tg-theme / data-tg-mode before first paint. -->
+    <!--themegraft-snippet-->
+    <!-- Official themes: static CSS, always present; switching only changes attributes. -->
+    <link rel="stylesheet" href="./themegraft/themes/enterprise.css" />
+    <link rel="stylesheet" href="./themegraft/themes/midnight.css" />
+    <link rel="stylesheet" href="./themegraft/themes/minimal.css" />
+    <!-- The theme being edited, compiled in the browser (scoped to the gallery). -->
+    <style id="preview-css"></style>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#editor">Skip to the theme editor</a>
+    <header class="topbar">
+      <span class="brand">ThemeGraft <span class="muted">playground</span></span>
+      <div class="controls">
+        <label class="field-inline">
+          Theme
+          <select id="theme-select" data-testid="theme-select"></select>
+        </label>
+        <div role="group" aria-label="Color mode" class="segmented">
+          <button type="button" data-mode="light" data-testid="mode-light">Light</button>
+          <button type="button" data-mode="dark" data-testid="mode-dark">Dark</button>
+          <button type="button" data-mode="system" data-testid="mode-system">System</button>
+        </div>
+        <span class="tag mono" data-testid="state" aria-live="polite"></span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel" aria-labelledby="gallery-title">
+        <div class="panel-head">
+          <h1 id="gallery-title">Component gallery</h1>
+          <span class="tag" data-testid="preview-label" aria-live="polite"></span>
+        </div>
+
+        <!-- Styled only with var(--tg-*): the edited theme is applied here as a scope. -->
+        <div class="app" id="gallery" data-testid="gallery">
+          <nav class="navbar" aria-label="Demo app">
+            <span class="navbar-brand">Northwind Ops</span>
+            <a href="#gallery" class="navbar-link" aria-current="page">Dashboard</a>
+            <a href="#gallery" class="navbar-link">Reports</a>
+            <button type="button" class="btn btn-ghost navbar-end">Sign out</button>
+          </nav>
+          <div class="app-body">
+            <aside class="sidebar">
+              <nav aria-label="Demo sections">
+                <a href="#gallery" aria-current="page">Overview</a>
+                <a href="#gallery">Invoices</a>
+                <a href="#gallery">Customers</a>
+                <a href="#gallery">Settings</a>
+              </nav>
+            </aside>
+            <div class="content">
+              <div class="alert"><strong>Heads up.</strong> Monthly report is ready to review.</div>
+              <div class="alert alert-danger">
+                <strong>Payment failed.</strong> Invoice INV-1042 was declined by the bank.
+              </div>
+
+              <div class="metrics">
+                <article class="card">
+                  <h2 class="card-label">Revenue</h2>
+                  <p class="metric">$48,210</p>
+                  <span class="badge badge-primary">+12% vs last month</span>
+                </article>
+                <article class="card">
+                  <h2 class="card-label">Open invoices</h2>
+                  <p class="metric">37</p>
+                  <span class="badge">5 due this week</span>
+                </article>
+                <article class="card">
+                  <h2 class="card-label">Failed payments</h2>
+                  <p class="metric">3</p>
+                  <span class="badge badge-danger">Action needed</span>
+                </article>
+              </div>
+
+              <form class="card form" aria-labelledby="form-title">
+                <h2 id="form-title">New customer</h2>
+                <div class="form-grid">
+                  <label class="field">
+                    Company name
+                    <input type="text" name="company" value="Acme Corp" autocomplete="off" />
+                  </label>
+                  <label class="field">
+                    Billing email
+                    <input
+                      type="email"
+                      name="email"
+                      value="billing@acme"
+                      aria-invalid="true"
+                      aria-describedby="email-error"
+                    />
+                    <span class="field-error" id="email-error">Enter a full email address.</span>
+                  </label>
+                  <label class="field">
+                    Plan
+                    <select name="plan">
+                      <option>Starter</option>
+                      <option selected>Business</option>
+                      <option>Enterprise</option>
+                    </select>
+                  </label>
+                  <label class="check">
+                    <input type="checkbox" name="invoice" checked />
+                    Send invoices by email
+                  </label>
+                </div>
+                <div class="actions">
+                  <button type="submit" class="btn btn-primary">Save customer</button>
+                  <button type="button" class="btn">Cancel</button>
+                  <button type="button" class="btn btn-danger">Delete</button>
+                  <button type="button" class="btn" disabled>Disabled</button>
+                </div>
+              </form>
+
+              <section class="card" aria-labelledby="table-title">
+                <h2 id="table-title">Recent invoices</h2>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Invoice</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col" class="num">Amount</th>
+                        <th scope="col">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="mono">INV-1040</td>
+                        <td>Globex</td>
+                        <td class="num">$1,200.00</td>
+                        <td><span class="badge badge-primary">Paid</span></td>
+                      </tr>
+                      <tr>
+                        <td class="mono">INV-1041</td>
+                        <td>Initech</td>
+                        <td class="num">$860.50</td>
+                        <td><span class="badge">Pending</span></td>
+                      </tr>
+                      <tr>
+                        <td class="mono">INV-1042</td>
+                        <td>Acme Corp</td>
+                        <td class="num">$3,410.00</td>
+                        <td><span class="badge badge-danger">Failed</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel editor" id="editor" aria-labelledby="editor-title" tabindex="-1">
+        <div class="panel-head">
+          <h2 id="editor-title">Theme editor</h2>
+        </div>
+        <p class="muted">
+          Paste or edit a theme (DTCG JSON with <code>$extensions["dev.themegraft"]</code>). Valid
+          edits preview live on the gallery; the rest of the page keeps the selected theme. A theme
+          may <code>extends</code> the official ones.
+        </p>
+        <div class="actions">
+          <button type="button" class="btn" id="load-theme" data-testid="load-theme">
+            Load selected theme
+          </button>
+          <button type="button" class="btn" id="stop-preview" data-testid="stop-preview" disabled>
+            Stop preview
+          </button>
+        </div>
+        <label class="field" for="theme-json">Theme JSON</label>
+        <textarea
+          id="theme-json"
+          data-testid="theme-json"
+          class="code-input mono"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          rows="18"
+          wrap="off"
+          aria-describedby="validation"
+        ></textarea>
+        <div id="validation" data-testid="validation" aria-live="polite"></div>
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            id="download-css"
+            data-testid="download-css"
+            disabled
+          >
+            Download CSS
+          </button>
+        </div>
+        <details>
+          <summary>Generated CSS</summary>
+          <pre class="code-output"><code id="css-output" data-testid="css-output"></code></pre>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -22,7 +22,7 @@ Not in v0.1: CLI, MCP server, React, Vue, Svelte, visual studio, registry. See t
 
 | Package               | State                                                                              |
 | --------------------- | ---------------------------------------------------------------------------------- |
-| `@themegraft/core`    | skeleton                                                                           |
+| `@themegraft/core`    | pre-alpha: validate, resolve, compile to CSS, runtime, anti-flash snippet          |
 | `@themegraft/angular` | pre-alpha: `provideThemeGraft`, `ThemeGraftService` (signals), `tgScope` directive |
 
 ## Documentation
@@ -41,6 +41,19 @@ pnpm exec playwright install chromium && pnpm e2e   # end-to-end tests on the ex
 ```
 
 Examples: [`examples/vanilla`](examples/vanilla) (plain HTML + `@themegraft/core`) and [`examples/angular`](examples/angular).
+
+### Playground and docs site (local only, nothing is hosted yet)
+
+```sh
+pnpm --filter @themegraft/core build   # the playground uses the built core
+pnpm --filter playground dev           # playground: http://localhost:5173
+pnpm --filter docs dev                 # docs site (VitePress): http://localhost:5173 (next free port if taken)
+pnpm build                             # builds both: apps/playground/dist, apps/docs/.vitepress/dist
+```
+
+- [`apps/playground`](apps/playground): switch the official themes and modes on a component gallery, edit a theme JSON with live validation and preview, download the compiled CSS.
+- [`apps/docs`](apps/docs): user guides (getting started, theme format, contract, composition, SSR) and the API reference.
+- Screenshots: [playground](docs/screenshots/playground.png) · [docs home](docs/screenshots/docs-home.png).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Project governance: [GOVERNANCE.md](GOVERNANCE.md). Security reports: [SECURITY.md](SECURITY.md).
 
