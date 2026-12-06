@@ -28,10 +28,6 @@
     "rxjs": "^7.8.2"
   },
   "type": "module",
-  "exports": {
-    ".": {
-      "types": "./dist/types/themegraft-angular.d.ts",
-      "default": "./dist/fesm2022/themegraft-angular.mjs"
-    }
-  }
+  "module": "./dist/fesm2022/themegraft-angular.mjs",
+  "typings": "./dist/types/themegraft-angular.d.ts"
 }
