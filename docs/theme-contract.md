@@ -80,6 +80,20 @@ and the page loads one theme CSS file (or all) and sets `data-tg-theme` / `data-
 
 Official themes target L2.
 
+Contrast pairs checked for L2, in every declared mode (`CONTRAST_PAIRS` in `@themegraft/core`):
+
+| Foreground                | Background         | Minimum |
+| ------------------------- | ------------------ | ------- |
+| `color.foreground`        | `color.background` | 4.5:1   |
+| `color.surfaceForeground` | `color.surface`    | 4.5:1   |
+| `color.mutedForeground`   | `color.muted`      | 4.5:1   |
+| `color.mutedForeground`   | `color.background` | 4.5:1   |
+| `color.primaryForeground` | `color.primary`    | 4.5:1   |
+| `color.dangerForeground`  | `color.danger`     | 4.5:1   |
+| `color.focusRing`         | `color.background` | 3:1     |
+
+`color.border` is decorative and not checked. In v0.1 the official themes are checked by a unit test; a validator rule arrives with the v0.2 contrast tool.
+
 ## 5. Stability and versioning
 
 - `contract` field = contract version the theme targets. Core validates against it and reports a clear error when unsupported.
