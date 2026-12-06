@@ -10,6 +10,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "prepare": "pnpm --filter @themegraft/core build",
     "build": "pnpm -r --if-present build",
     "test": "vitest run --passWithNoTests",
     "lint": "eslint . && prettier --check .",
