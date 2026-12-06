@@ -5,6 +5,7 @@ import {
   THEME_MODES,
   TOKEN_TYPES,
 } from './constants.js';
+import { cssVarName } from './compile.js';
 import { ALIAS_PATTERN, VALUE_HINTS, themeMetaSchema, valueSchemas } from './schema.js';
 import type {
   IssueCode,
@@ -521,7 +522,23 @@ export function analyzeTheme(
     tokens.push(token);
   }
 
-  // 7. Contract level 1: every required token present (after composition).
+  // 7. Two paths must not compile to the same CSS variable (`a.bC` and `a.b-c`).
+  const varNames = new Map<string, string>();
+  for (const path of cells.keys()) {
+    const name = cssVarName(path);
+    const other = varNames.get(name);
+    if (other === undefined) varNames.set(name, path);
+    else
+      report(
+        c,
+        'errors',
+        'INVALID_VALUE',
+        path,
+        `Tokens "${other}" and "${path}" both compile to ${name}; rename one of them.`,
+      );
+  }
+
+  // 8. Contract level 1: every required token present (after composition).
   for (const path of REQUIRED_TOKENS) {
     if (cells.has(path)) continue;
     report(

@@ -97,10 +97,9 @@ describe('compileCss', () => {
   });
 
   it('refuses two tokens that map to the same variable', () => {
-    const theme = makeTheme({
-      a: { $type: 'number', bB: { $value: 1 } },
-      'a-b-b': { $type: 'number', $value: 2 },
-    });
-    expect(() => cssVariables(resolveTheme(theme))).toThrow(/same CSS variable --tg-a-b-b/);
+    // validateTheme/resolveTheme already reject this; the guard covers hand-built themes.
+    const resolved = resolveTheme(makeTheme({ a: { $type: 'number', bB: { $value: 1 } } }));
+    resolved.tokens.push({ ...resolved.tokens[0]!, path: 'a-b-b' });
+    expect(() => cssVariables(resolved)).toThrow(/same CSS variable --tg-a-b-b/);
   });
 });
