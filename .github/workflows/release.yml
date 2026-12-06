@@ -1,8 +1,14 @@
 name: Release
 
-# Manual only. Publishing is disabled until the owner approves it.
+# Manual only. Publishing is not enabled yet: the changesets step below is
+# commented out until the owner approves the first release.
 on:
   workflow_dispatch:
+    inputs:
+      owner_approved:
+        description: 'Type "yes" only if the project owner approved this release'
+        required: true
+        default: 'no'
 
 permissions:
   contents: read
@@ -10,8 +16,7 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    # Guard: remove this condition only when the owner authorizes publishing.
-    if: ${{ false }}
+    if: ${{ inputs.owner_approved == 'yes' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -21,4 +26,4 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      # - uses: changesets/action@v1 (enabled later, with NPM_TOKEN)
+      # - uses: changesets/action@v1 (enable later, with NPM_TOKEN)
