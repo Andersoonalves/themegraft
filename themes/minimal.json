@@ -1,167 +1,194 @@
 {
   "$schema": "https://themegraft.dev/schema/theme-0.1.json",
-  "$description": "Neutral grays with a blue accent. A quiet default for any app.",
+  "$description": "Graphite monochrome on warm paper-white. Ink-black actions, hairline borders, a single blue signal for focus. Quiet, exact, typographic.",
   "$extensions": {
     "dev.themegraft": {
       "contract": "0.1",
       "id": "minimal",
       "name": "Minimal",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "license": "MIT",
       "author": "ThemeGraft",
-      "tags": ["neutral", "official"],
+      "tags": ["neutral", "monochrome", "official"],
       "modes": ["light", "dark"],
       "defaultMode": "light"
     }
   },
   "color": {
     "$type": "color",
-    "gray": {
+    "neutral": {
+      "0": {
+        "$value": "#ffffff"
+      },
       "50": {
-        "$value": "#f9fafb"
+        "$value": "#f8f8f7"
       },
       "100": {
-        "$value": "#f3f4f6"
+        "$value": "#f1f1ef"
       },
       "200": {
-        "$value": "#e5e7eb"
+        "$value": "#e6e6e3"
       },
       "300": {
-        "$value": "#d1d5db"
+        "$value": "#d4d4d0"
       },
       "400": {
-        "$value": "#9ca3af"
+        "$value": "#a3a39e"
       },
       "500": {
-        "$value": "#6b7280"
+        "$value": "#767671"
       },
       "600": {
-        "$value": "#4b5563"
+        "$value": "#5c5c57"
       },
       "700": {
-        "$value": "#374151"
+        "$value": "#444440"
       },
       "800": {
-        "$value": "#1f2937"
+        "$value": "#2b2b28"
+      },
+      "850": {
+        "$value": "#20201e"
       },
       "900": {
-        "$value": "#111827"
+        "$value": "#181817"
       },
       "950": {
-        "$value": "#0b0f19"
+        "$value": "#0e0e0d"
       }
     },
-    "blue": {
+    "brand": {
+      "300": {
+        "$value": "#a6b6ff"
+      },
       "400": {
-        "$value": "#60a5fa"
+        "$value": "#8097ff"
       },
       "500": {
-        "$value": "#3b82f6"
+        "$value": "#4d6bf5"
       },
       "600": {
-        "$value": "#2563eb"
+        "$value": "#3653e0"
+      }
+    },
+    "secondary": {
+      "400": {
+        "$value": "#8097ff"
       },
-      "700": {
-        "$value": "#1d4ed8"
+      "600": {
+        "$value": "#4d6bf5"
       }
     },
     "red": {
       "400": {
-        "$value": "#f87171"
+        "$value": "#ff7b72"
       },
       "600": {
-        "$value": "#dc2626"
+        "$value": "#cf2d2d"
+      }
+    },
+    "green": {
+      "400": {
+        "$value": "#5fd68b"
       },
-      "700": {
-        "$value": "#b91c1c"
+      "600": {
+        "$value": "#18794e"
+      }
+    },
+    "amber": {
+      "400": {
+        "$value": "#f5bd4f"
+      },
+      "600": {
+        "$value": "#9a5b00"
       }
     },
     "background": {
-      "$value": "#ffffff",
+      "$value": "{color.neutral.50}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.gray.950}"
+            "dark": "{color.neutral.950}"
           }
         }
       }
     },
     "foreground": {
-      "$value": "{color.gray.900}",
+      "$value": "{color.neutral.900}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.gray.100}"
+            "dark": "{color.neutral.100}"
           }
         }
       }
     },
     "surface": {
-      "$value": "{color.gray.50}",
+      "$value": "{color.neutral.0}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.gray.900}"
+            "dark": "{color.neutral.900}"
           }
         }
       }
     },
     "surfaceForeground": {
-      "$value": "{color.gray.900}",
+      "$value": "{color.neutral.900}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.gray.100}"
+            "dark": "{color.neutral.100}"
           }
         }
       }
     },
     "muted": {
-      "$value": "{color.gray.100}",
+      "$value": "{color.neutral.100}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.gray.800}"
+            "dark": "{color.neutral.850}"
           }
         }
       }
     },
     "mutedForeground": {
-      "$value": "{color.gray.600}",
+      "$value": "{color.neutral.600}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.gray.400}"
+            "dark": "{color.neutral.400}"
           }
         }
       }
     },
     "border": {
-      "$value": "{color.gray.200}",
+      "$value": "{color.neutral.200}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.gray.700}"
+            "dark": "{color.neutral.800}"
           }
         }
       }
     },
     "primary": {
-      "$value": "{color.blue.600}",
+      "$value": "{color.neutral.900}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.blue.400}"
+            "dark": "{color.neutral.50}"
           }
         }
       }
     },
     "primaryForeground": {
-      "$value": "#ffffff",
+      "$value": "{color.neutral.50}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.gray.950}"
+            "dark": "{color.neutral.900}"
           }
         }
       }
@@ -177,21 +204,71 @@
       }
     },
     "dangerForeground": {
-      "$value": "#ffffff",
+      "$value": "{color.neutral.0}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.gray.950}"
+            "dark": "{color.neutral.950}"
           }
         }
       }
     },
     "focusRing": {
-      "$value": "{color.blue.600}",
+      "$value": "{color.brand.500}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.blue.400}"
+            "dark": "{color.brand.400}"
+          }
+        }
+      }
+    },
+    "accent": {
+      "$value": "{color.brand.500}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.brand.400}"
+          }
+        }
+      }
+    },
+    "success": {
+      "$value": "{color.green.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.green.400}"
+          }
+        }
+      }
+    },
+    "successForeground": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      }
+    },
+    "warning": {
+      "$value": "{color.amber.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.amber.400}"
+          }
+        }
+      }
+    },
+    "warningForeground": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
           }
         }
       }
@@ -201,25 +278,31 @@
     "family": {
       "$type": "fontFamily",
       "body": {
-        "$value": ["Inter", "system-ui", "sans-serif"]
+        "$value": ["Geist", "ui-sans-serif", "system-ui", "sans-serif"]
       },
       "heading": {
-        "$value": ["Inter", "system-ui", "sans-serif"]
+        "$value": ["Geist", "ui-sans-serif", "system-ui", "sans-serif"]
       },
       "mono": {
-        "$value": ["JetBrains Mono", "ui-monospace", "monospace"]
+        "$value": ["Geist Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
       }
     },
     "size": {
       "$type": "dimension",
       "sm": {
-        "$value": "0.875rem"
+        "$value": "0.8125rem"
       },
       "md": {
-        "$value": "1rem"
+        "$value": "0.9375rem"
       },
       "lg": {
-        "$value": "1.25rem"
+        "$value": "1.125rem"
+      },
+      "xl": {
+        "$value": "1.5rem"
+      },
+      "2xl": {
+        "$value": "2rem"
       }
     },
     "weight": {
@@ -227,21 +310,30 @@
       "regular": {
         "$value": 400
       },
+      "medium": {
+        "$value": 500
+      },
       "bold": {
-        "$value": 700
+        "$value": 600
       }
     },
     "lineHeight": {
       "$type": "number",
       "body": {
-        "$value": 1.5
+        "$value": 1.55
+      }
+    },
+    "tracking": {
+      "$type": "string",
+      "heading": {
+        "$value": "-0.025em"
       }
     }
   },
   "radius": {
     "$type": "dimension",
     "sm": {
-      "$value": "4px"
+      "$value": "6px"
     },
     "md": {
       "$value": "8px"
@@ -251,7 +343,6 @@
     }
   },
   "space": {
-    "$type": "dimension",
     "1": {
       "$value": "4px"
     },
@@ -275,50 +366,179 @@
     },
     "8": {
       "$value": "64px"
-    }
+    },
+    "$type": "dimension"
   },
   "shadow": {
     "$type": "shadow",
     "sm": {
-      "$value": {
-        "color": "#0000000f",
-        "offsetX": "0px",
-        "offsetY": "1px",
-        "blur": "2px",
-        "spread": "0px"
-      },
+      "$value": [
+        {
+          "color": "#1a1a170f",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#1a1a170a",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "1px",
+          "spread": "0px"
+        }
+      ],
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": {
-              "color": "#00000066",
-              "offsetX": "0px",
-              "offsetY": "1px",
-              "blur": "2px",
-              "spread": "0px"
-            }
+            "dark": [
+              {
+                "color": "#0000002e",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "2px",
+                "spread": "0px"
+              },
+              {
+                "color": "#0000001f",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "1px",
+                "spread": "0px"
+              },
+              {
+                "color": "#ffffff0d",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "0px",
+                "spread": "0px",
+                "inset": true
+              }
+            ]
           }
         }
       }
     },
     "md": {
-      "$value": {
-        "color": "#0000001a",
-        "offsetX": "0px",
-        "offsetY": "4px",
-        "blur": "12px",
-        "spread": "0px"
-      },
+      "$value": [
+        {
+          "color": "#1a1a170d",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#1a1a1712",
+          "offsetX": "0px",
+          "offsetY": "4px",
+          "blur": "8px",
+          "spread": "-2px"
+        },
+        {
+          "color": "#1a1a1714",
+          "offsetX": "0px",
+          "offsetY": "12px",
+          "blur": "24px",
+          "spread": "-6px"
+        }
+      ],
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": {
-              "color": "#00000080",
-              "offsetX": "0px",
-              "offsetY": "4px",
-              "blur": "12px",
-              "spread": "0px"
-            }
+            "dark": [
+              {
+                "color": "#00000026",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "2px",
+                "spread": "0px"
+              },
+              {
+                "color": "#00000036",
+                "offsetX": "0px",
+                "offsetY": "4px",
+                "blur": "8px",
+                "spread": "-2px"
+              },
+              {
+                "color": "#0000003d",
+                "offsetX": "0px",
+                "offsetY": "12px",
+                "blur": "24px",
+                "spread": "-6px"
+              },
+              {
+                "color": "#ffffff0d",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "0px",
+                "spread": "0px",
+                "inset": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    "lg": {
+      "$value": [
+        {
+          "color": "#1a1a170d",
+          "offsetX": "0px",
+          "offsetY": "2px",
+          "blur": "4px",
+          "spread": "0px"
+        },
+        {
+          "color": "#1a1a171a",
+          "offsetX": "0px",
+          "offsetY": "12px",
+          "blur": "24px",
+          "spread": "-6px"
+        },
+        {
+          "color": "#1a1a1729",
+          "offsetX": "0px",
+          "offsetY": "32px",
+          "blur": "64px",
+          "spread": "-16px"
+        }
+      ],
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": [
+              {
+                "color": "#00000026",
+                "offsetX": "0px",
+                "offsetY": "2px",
+                "blur": "4px",
+                "spread": "0px"
+              },
+              {
+                "color": "#0000004d",
+                "offsetX": "0px",
+                "offsetY": "12px",
+                "blur": "24px",
+                "spread": "-6px"
+              },
+              {
+                "color": "#0000007a",
+                "offsetX": "0px",
+                "offsetY": "32px",
+                "blur": "64px",
+                "spread": "-16px"
+              },
+              {
+                "color": "#ffffff0d",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "0px",
+                "spread": "0px",
+                "inset": true
+              }
+            ]
           }
         }
       }

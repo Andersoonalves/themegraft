@@ -11,7 +11,7 @@ const pages = readdirSync(docsDir, { recursive: true, encoding: 'utf8' })
   .map((f) => ({ file: f, text: readFileSync(join(docsDir, f), 'utf8') }));
 const blocks = (text: string, lang: string) =>
   [...text.matchAll(new RegExp('```' + lang + '\\n([\\s\\S]*?)```', 'g'))].map((m) => m[1]!);
-const official = ['enterprise', 'midnight', 'minimal'].map((id) =>
+const official = ['enterprise', 'midnight', 'minimal', 'ember', 'prism', 'grove'].map((id) =>
   JSON.parse(readFileSync(join(root, 'themes', `${id}.json`), 'utf8')),
 );
 

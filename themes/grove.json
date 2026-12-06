@@ -1,0 +1,567 @@
+{
+  "$schema": "https://themegraft.dev/schema/theme-0.1.json",
+  "$description": "Calm and natural: sage neutrals, deep forest green and an ochre accent. Bricolage Grotesque headlines over DM Sans, rounded and unhurried.",
+  "$extensions": {
+    "dev.themegraft": {
+      "contract": "0.1",
+      "id": "grove",
+      "name": "Grove",
+      "version": "2.0.0",
+      "license": "MIT",
+      "author": "ThemeGraft",
+      "tags": ["natural", "calm", "official"],
+      "modes": ["light", "dark"],
+      "defaultMode": "light"
+    }
+  },
+  "color": {
+    "$type": "color",
+    "neutral": {
+      "0": {
+        "$value": "#ffffff"
+      },
+      "50": {
+        "$value": "#f5f7f3"
+      },
+      "100": {
+        "$value": "#ecf0e8"
+      },
+      "200": {
+        "$value": "#dfe5d9"
+      },
+      "300": {
+        "$value": "#c5cfbe"
+      },
+      "400": {
+        "$value": "#98a690"
+      },
+      "500": {
+        "$value": "#6b7a65"
+      },
+      "600": {
+        "$value": "#515f4c"
+      },
+      "700": {
+        "$value": "#3a4636"
+      },
+      "800": {
+        "$value": "#252e23"
+      },
+      "850": {
+        "$value": "#1b231a"
+      },
+      "900": {
+        "$value": "#131a12"
+      },
+      "950": {
+        "$value": "#0b100b"
+      }
+    },
+    "brand": {
+      "300": {
+        "$value": "#97dfb6"
+      },
+      "400": {
+        "$value": "#64cc93"
+      },
+      "500": {
+        "$value": "#2f9e66"
+      },
+      "600": {
+        "$value": "#1d7a4c"
+      },
+      "700": {
+        "$value": "#165f3b"
+      }
+    },
+    "secondary": {
+      "400": {
+        "$value": "#e3b862"
+      },
+      "600": {
+        "$value": "#8a5f12"
+      }
+    },
+    "red": {
+      "400": {
+        "$value": "#f8907f"
+      },
+      "600": {
+        "$value": "#bf3520"
+      }
+    },
+    "green": {
+      "400": {
+        "$value": "#64cc93"
+      },
+      "600": {
+        "$value": "#1d7a4c"
+      }
+    },
+    "amber": {
+      "400": {
+        "$value": "#f0c457"
+      },
+      "600": {
+        "$value": "#8f5c00"
+      }
+    },
+    "background": {
+      "$value": "{color.neutral.50}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      }
+    },
+    "foreground": {
+      "$value": "{color.neutral.900}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.100}"
+          }
+        }
+      }
+    },
+    "surface": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.900}"
+          }
+        }
+      }
+    },
+    "surfaceForeground": {
+      "$value": "{color.neutral.900}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.100}"
+          }
+        }
+      }
+    },
+    "muted": {
+      "$value": "{color.neutral.100}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.850}"
+          }
+        }
+      }
+    },
+    "mutedForeground": {
+      "$value": "{color.neutral.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.400}"
+          }
+        }
+      }
+    },
+    "border": {
+      "$value": "{color.neutral.200}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.800}"
+          }
+        }
+      }
+    },
+    "primary": {
+      "$value": "{color.brand.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.brand.400}"
+          }
+        }
+      }
+    },
+    "primaryForeground": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      }
+    },
+    "danger": {
+      "$value": "{color.red.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.red.400}"
+          }
+        }
+      }
+    },
+    "dangerForeground": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      }
+    },
+    "focusRing": {
+      "$value": "{color.brand.500}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.brand.400}"
+          }
+        }
+      }
+    },
+    "accent": {
+      "$value": "{color.secondary.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.secondary.400}"
+          }
+        }
+      }
+    },
+    "success": {
+      "$value": "{color.green.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.green.400}"
+          }
+        }
+      }
+    },
+    "successForeground": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      }
+    },
+    "warning": {
+      "$value": "{color.amber.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.amber.400}"
+          }
+        }
+      }
+    },
+    "warningForeground": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "body": {
+        "$value": ["DM Sans", "ui-sans-serif", "system-ui", "sans-serif"]
+      },
+      "heading": {
+        "$value": ["Bricolage Grotesque", "DM Sans", "ui-sans-serif", "system-ui", "sans-serif"]
+      },
+      "mono": {
+        "$value": ["DM Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "0.8125rem"
+      },
+      "md": {
+        "$value": "0.9375rem"
+      },
+      "lg": {
+        "$value": "1.1875rem"
+      },
+      "xl": {
+        "$value": "1.625rem"
+      },
+      "2xl": {
+        "$value": "2.125rem"
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "bold": {
+        "$value": 700
+      }
+    },
+    "lineHeight": {
+      "$type": "number",
+      "body": {
+        "$value": 1.6
+      }
+    },
+    "tracking": {
+      "$type": "string",
+      "heading": {
+        "$value": "-0.02em"
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm": {
+      "$value": "8px"
+    },
+    "md": {
+      "$value": "12px"
+    },
+    "lg": {
+      "$value": "16px"
+    }
+  },
+  "space": {
+    "1": {
+      "$value": "4px"
+    },
+    "2": {
+      "$value": "8px"
+    },
+    "3": {
+      "$value": "12px"
+    },
+    "4": {
+      "$value": "16px"
+    },
+    "5": {
+      "$value": "24px"
+    },
+    "6": {
+      "$value": "32px"
+    },
+    "7": {
+      "$value": "48px"
+    },
+    "8": {
+      "$value": "64px"
+    },
+    "$type": "dimension"
+  },
+  "shadow": {
+    "$type": "shadow",
+    "sm": {
+      "$value": [
+        {
+          "color": "#1d2a170f",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#1d2a170a",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "1px",
+          "spread": "0px"
+        }
+      ],
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": [
+              {
+                "color": "#0000002e",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "2px",
+                "spread": "0px"
+              },
+              {
+                "color": "#0000001f",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "1px",
+                "spread": "0px"
+              },
+              {
+                "color": "#ffffff0d",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "0px",
+                "spread": "0px",
+                "inset": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    "md": {
+      "$value": [
+        {
+          "color": "#1d2a170d",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#1d2a1712",
+          "offsetX": "0px",
+          "offsetY": "4px",
+          "blur": "8px",
+          "spread": "-2px"
+        },
+        {
+          "color": "#1d2a1714",
+          "offsetX": "0px",
+          "offsetY": "12px",
+          "blur": "24px",
+          "spread": "-6px"
+        }
+      ],
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": [
+              {
+                "color": "#00000026",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "2px",
+                "spread": "0px"
+              },
+              {
+                "color": "#00000036",
+                "offsetX": "0px",
+                "offsetY": "4px",
+                "blur": "8px",
+                "spread": "-2px"
+              },
+              {
+                "color": "#0000003d",
+                "offsetX": "0px",
+                "offsetY": "12px",
+                "blur": "24px",
+                "spread": "-6px"
+              },
+              {
+                "color": "#ffffff0d",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "0px",
+                "spread": "0px",
+                "inset": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    "lg": {
+      "$value": [
+        {
+          "color": "#1d2a170d",
+          "offsetX": "0px",
+          "offsetY": "2px",
+          "blur": "4px",
+          "spread": "0px"
+        },
+        {
+          "color": "#1d2a171a",
+          "offsetX": "0px",
+          "offsetY": "12px",
+          "blur": "24px",
+          "spread": "-6px"
+        },
+        {
+          "color": "#1d2a1729",
+          "offsetX": "0px",
+          "offsetY": "32px",
+          "blur": "64px",
+          "spread": "-16px"
+        }
+      ],
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": [
+              {
+                "color": "#00000026",
+                "offsetX": "0px",
+                "offsetY": "2px",
+                "blur": "4px",
+                "spread": "0px"
+              },
+              {
+                "color": "#0000004d",
+                "offsetX": "0px",
+                "offsetY": "12px",
+                "blur": "24px",
+                "spread": "-6px"
+              },
+              {
+                "color": "#0000007a",
+                "offsetX": "0px",
+                "offsetY": "32px",
+                "blur": "64px",
+                "spread": "-16px"
+              },
+              {
+                "color": "#ffffff0d",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "0px",
+                "spread": "0px",
+                "inset": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "fast": {
+        "$value": "140ms"
+      },
+      "base": {
+        "$value": "240ms"
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": [0.25, 0.1, 0.25, 1]
+      }
+    }
+  }
+}

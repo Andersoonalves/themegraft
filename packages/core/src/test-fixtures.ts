@@ -4,7 +4,14 @@ import { fileURLToPath } from 'node:url';
 
 const themesDir = new URL('../../../themes/', import.meta.url);
 
-export const OFFICIAL_THEME_IDS = ['minimal', 'enterprise', 'midnight'] as const;
+export const OFFICIAL_THEME_IDS = [
+  'minimal',
+  'enterprise',
+  'midnight',
+  'ember',
+  'prism',
+  'grove',
+] as const;
 
 export function loadOfficialTheme(
   id: (typeof OFFICIAL_THEME_IDS)[number],

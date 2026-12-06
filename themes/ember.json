@@ -1,0 +1,567 @@
+{
+  "$schema": "https://themegraft.dev/schema/theme-0.1.json",
+  "$description": "Warm and editorial: paper ivory, terracotta and espresso. Fraunces serif headlines over Instrument Sans, soft warm shadows and a calm reading rhythm.",
+  "$extensions": {
+    "dev.themegraft": {
+      "contract": "0.1",
+      "id": "ember",
+      "name": "Ember",
+      "version": "2.0.0",
+      "license": "MIT",
+      "author": "ThemeGraft",
+      "tags": ["warm", "editorial", "serif", "official"],
+      "modes": ["light", "dark"],
+      "defaultMode": "light"
+    }
+  },
+  "color": {
+    "$type": "color",
+    "neutral": {
+      "0": {
+        "$value": "#fffdfa"
+      },
+      "50": {
+        "$value": "#faf6f0"
+      },
+      "100": {
+        "$value": "#f3ece2"
+      },
+      "200": {
+        "$value": "#e8ddcf"
+      },
+      "300": {
+        "$value": "#d5c6b3"
+      },
+      "400": {
+        "$value": "#b09e89"
+      },
+      "500": {
+        "$value": "#85735f"
+      },
+      "600": {
+        "$value": "#685846"
+      },
+      "700": {
+        "$value": "#4d4034"
+      },
+      "800": {
+        "$value": "#33291f"
+      },
+      "850": {
+        "$value": "#272019"
+      },
+      "900": {
+        "$value": "#1d1712"
+      },
+      "950": {
+        "$value": "#14100c"
+      }
+    },
+    "brand": {
+      "300": {
+        "$value": "#f7b08c"
+      },
+      "400": {
+        "$value": "#f08f62"
+      },
+      "500": {
+        "$value": "#d96a3b"
+      },
+      "600": {
+        "$value": "#b04722"
+      },
+      "700": {
+        "$value": "#93391b"
+      }
+    },
+    "secondary": {
+      "400": {
+        "$value": "#c2c67a"
+      },
+      "600": {
+        "$value": "#62702a"
+      }
+    },
+    "red": {
+      "400": {
+        "$value": "#fb8aa3"
+      },
+      "600": {
+        "$value": "#b81d4b"
+      }
+    },
+    "green": {
+      "400": {
+        "$value": "#9bd486"
+      },
+      "600": {
+        "$value": "#3b7329"
+      }
+    },
+    "amber": {
+      "400": {
+        "$value": "#f2c25a"
+      },
+      "600": {
+        "$value": "#8f5700"
+      }
+    },
+    "background": {
+      "$value": "{color.neutral.50}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      }
+    },
+    "foreground": {
+      "$value": "{color.neutral.900}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.100}"
+          }
+        }
+      }
+    },
+    "surface": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.900}"
+          }
+        }
+      }
+    },
+    "surfaceForeground": {
+      "$value": "{color.neutral.900}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.100}"
+          }
+        }
+      }
+    },
+    "muted": {
+      "$value": "{color.neutral.100}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.850}"
+          }
+        }
+      }
+    },
+    "mutedForeground": {
+      "$value": "{color.neutral.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.400}"
+          }
+        }
+      }
+    },
+    "border": {
+      "$value": "{color.neutral.200}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.800}"
+          }
+        }
+      }
+    },
+    "primary": {
+      "$value": "{color.brand.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.brand.400}"
+          }
+        }
+      }
+    },
+    "primaryForeground": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      }
+    },
+    "danger": {
+      "$value": "{color.red.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.red.400}"
+          }
+        }
+      }
+    },
+    "dangerForeground": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      }
+    },
+    "focusRing": {
+      "$value": "{color.brand.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.brand.400}"
+          }
+        }
+      }
+    },
+    "accent": {
+      "$value": "{color.secondary.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.secondary.400}"
+          }
+        }
+      }
+    },
+    "success": {
+      "$value": "{color.green.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.green.400}"
+          }
+        }
+      }
+    },
+    "successForeground": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      }
+    },
+    "warning": {
+      "$value": "{color.amber.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.amber.400}"
+          }
+        }
+      }
+    },
+    "warningForeground": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "body": {
+        "$value": ["Instrument Sans", "ui-sans-serif", "system-ui", "sans-serif"]
+      },
+      "heading": {
+        "$value": ["Fraunces", "Iowan Old Style", "Georgia", "ui-serif", "serif"]
+      },
+      "mono": {
+        "$value": ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "0.8125rem"
+      },
+      "md": {
+        "$value": "0.9375rem"
+      },
+      "lg": {
+        "$value": "1.25rem"
+      },
+      "xl": {
+        "$value": "1.75rem"
+      },
+      "2xl": {
+        "$value": "2.375rem"
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "bold": {
+        "$value": 600
+      }
+    },
+    "lineHeight": {
+      "$type": "number",
+      "body": {
+        "$value": 1.6
+      }
+    },
+    "tracking": {
+      "$type": "string",
+      "heading": {
+        "$value": "-0.01em"
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm": {
+      "$value": "4px"
+    },
+    "md": {
+      "$value": "6px"
+    },
+    "lg": {
+      "$value": "10px"
+    }
+  },
+  "space": {
+    "1": {
+      "$value": "4px"
+    },
+    "2": {
+      "$value": "8px"
+    },
+    "3": {
+      "$value": "12px"
+    },
+    "4": {
+      "$value": "16px"
+    },
+    "5": {
+      "$value": "24px"
+    },
+    "6": {
+      "$value": "32px"
+    },
+    "7": {
+      "$value": "48px"
+    },
+    "8": {
+      "$value": "72px"
+    },
+    "$type": "dimension"
+  },
+  "shadow": {
+    "$type": "shadow",
+    "sm": {
+      "$value": [
+        {
+          "color": "#3b24120f",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#3b24120a",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "1px",
+          "spread": "0px"
+        }
+      ],
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": [
+              {
+                "color": "#0000002e",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "2px",
+                "spread": "0px"
+              },
+              {
+                "color": "#0000001f",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "1px",
+                "spread": "0px"
+              },
+              {
+                "color": "#ffffff0d",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "0px",
+                "spread": "0px",
+                "inset": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    "md": {
+      "$value": [
+        {
+          "color": "#3b24120d",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#3b241212",
+          "offsetX": "0px",
+          "offsetY": "4px",
+          "blur": "8px",
+          "spread": "-2px"
+        },
+        {
+          "color": "#3b241214",
+          "offsetX": "0px",
+          "offsetY": "12px",
+          "blur": "24px",
+          "spread": "-6px"
+        }
+      ],
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": [
+              {
+                "color": "#00000026",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "2px",
+                "spread": "0px"
+              },
+              {
+                "color": "#00000036",
+                "offsetX": "0px",
+                "offsetY": "4px",
+                "blur": "8px",
+                "spread": "-2px"
+              },
+              {
+                "color": "#0000003d",
+                "offsetX": "0px",
+                "offsetY": "12px",
+                "blur": "24px",
+                "spread": "-6px"
+              },
+              {
+                "color": "#ffffff0d",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "0px",
+                "spread": "0px",
+                "inset": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    "lg": {
+      "$value": [
+        {
+          "color": "#3b24120d",
+          "offsetX": "0px",
+          "offsetY": "2px",
+          "blur": "4px",
+          "spread": "0px"
+        },
+        {
+          "color": "#3b24121a",
+          "offsetX": "0px",
+          "offsetY": "12px",
+          "blur": "24px",
+          "spread": "-6px"
+        },
+        {
+          "color": "#3b241229",
+          "offsetX": "0px",
+          "offsetY": "32px",
+          "blur": "64px",
+          "spread": "-16px"
+        }
+      ],
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": [
+              {
+                "color": "#00000026",
+                "offsetX": "0px",
+                "offsetY": "2px",
+                "blur": "4px",
+                "spread": "0px"
+              },
+              {
+                "color": "#0000004d",
+                "offsetX": "0px",
+                "offsetY": "12px",
+                "blur": "24px",
+                "spread": "-6px"
+              },
+              {
+                "color": "#0000007a",
+                "offsetX": "0px",
+                "offsetY": "32px",
+                "blur": "64px",
+                "spread": "-16px"
+              },
+              {
+                "color": "#ffffff0d",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "0px",
+                "spread": "0px",
+                "inset": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "fast": {
+        "$value": "160ms"
+      },
+      "base": {
+        "$value": "280ms"
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": [0.33, 0, 0.2, 1]
+      }
+    }
+  }
+}
