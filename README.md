@@ -1,0 +1,46 @@
+# ThemeGraft
+
+A universal theme engine for web apps. Describe a theme once as [DTCG](https://www.designtokens.org/) design tokens, compile it to plain CSS custom properties, and switch themes and light/dark at runtime without reloading the page or rewriting your screens.
+
+> **Status: pre-alpha.** The repository is being set up and nothing is published to npm yet. APIs, package names and file formats may change. Do not use it in production.
+
+## Why
+
+Theming is usually tied to one component library or one framework. ThemeGraft keeps the theme as data (a JSON file) and the integration as plain CSS: your styles read `var(--tg-*)`, and ThemeGraft swaps the values. No component takeover.
+
+## Planned for v0.1
+
+- Theme file format: DTCG tokens plus a small `dev.themegraft` extension, with validation and clear errors.
+- Compiler from theme JSON to CSS variables (`--tg-*`), with light and dark modes.
+- Small runtime: switch theme/mode without reload, scopes, system preference, persistence, anti-flash snippet.
+- Plain HTML usage, and an Angular 20+ adapter (`@themegraft/angular`).
+- A playground app and install/authoring docs.
+
+Not in v0.1: CLI, MCP server, React, Vue, Svelte, visual studio, registry. See the [roadmap](docs/roadmap.md).
+
+## Packages
+
+| Package               | State    |
+| --------------------- | -------- |
+| `@themegraft/core`    | skeleton |
+| `@themegraft/angular` | skeleton |
+
+## Documentation
+
+- [Vision](docs/vision.md) · [Roadmap](docs/roadmap.md) · [Architecture](docs/architecture.md)
+- [Theme contract](docs/theme-contract.md) · [Decision records](docs/adr/README.md) · [Implementation plan](docs/implementation-plan.md)
+
+## Development
+
+Requires Node 22+ and pnpm 10.
+
+```sh
+pnpm install
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Project governance: [GOVERNANCE.md](GOVERNANCE.md). Security reports: [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE) © ThemeGraft contributors
