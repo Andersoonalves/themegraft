@@ -11,6 +11,7 @@ Versions are to be confirmed against the registry at implementation time (`npm v
 ## Stage 1 — Monorepo and tooling
 
 **Create**
+
 - `package.json` (private, `packageManager: pnpm@10.x`, `engines.node >=22`; scripts: `build`, `test`, `lint`, `typecheck`, `e2e`, `format`, `changeset`), `pnpm-workspace.yaml` (`apps/*`, `packages/*`, `examples/*`), `tsconfig.base.json` (strict, ES2022, `moduleResolution: bundler`, `noUncheckedIndexedAccess`), `.gitignore`, `.editorconfig`, `.prettierrc`, `eslint.config.js`, `.npmrc`, `.nvmrc` (22).
 - `LICENSE` (MIT, "ThemeGraft contributors"), `README.md` (what/why/status/quickstart placeholder, link to docs), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant), `SECURITY.md`, `GOVERNANCE.md` (maintainer role, decision via ADR/PR, how to add maintainers), `CHANGELOG` managed by changesets.
 - `.changeset/config.json` + `.changeset/README.md`.
@@ -20,11 +21,13 @@ Versions are to be confirmed against the registry at implementation time (`npm v
 - `git init`, branch `main`, first commit.
 
 **Commands**
+
 ```
 pnpm install
 pnpm lint && pnpm typecheck && pnpm build   # trivially green on empty shells
 node tooling/scripts/check-repo-files.mjs
 ```
+
 **Proof / done:** all three commands exit 0; `git log` has the initial commit; CI YAML passes `actionlint` if available (else note as unchecked).
 
 ---
@@ -32,6 +35,7 @@ node tooling/scripts/check-repo-files.mjs
 ## Stage 2 — Core (`@themegraft/core`)
 
 **Create** (under `packages/core/`)
+
 - `package.json` (name `@themegraft/core`, `type: module`, `sideEffects: false`, `exports` for `.`, `./runtime`, `./snippet`, `./schema.json`; `files: [dist]`), `tsup.config.ts` (entries `src/index.ts`, `src/runtime.ts`, `src/snippet.ts`; ESM + dts), `vitest.config.ts`.
 - `src/constants.ts` — `PREFIX='tg'`, attribute names, storage keys (ADR 0002/0009).
 - `src/schema.ts` — Zod schemas for DTCG subset (ADR 0001), `dev.themegraft` extension, required-token list from `docs/theme-contract.md`; `scripts/emit-json-schema.ts` writes `schema.json`.
@@ -45,11 +49,13 @@ node tooling/scripts/check-repo-files.mjs
 - Tests (`*.test.ts` next to source): validation (one test per error code, valid theme passes), resolve (alias, cycle, extends order, override flows through alias, mode fallback), compile (snapshot per official theme, determinism: two runs identical), runtime (happy-dom: set/get, persistence with fake storage, system preference, scopes, destroy), SSR (`// @vitest-environment node`: import index/runtime/snippet, create runtime with no env → no throw, no-ops), snippet (executes in happy-dom and sets attributes from storage).
 
 **Commands**
+
 ```
 pnpm --filter @themegraft/core test
 pnpm --filter @themegraft/core build
 pnpm --filter @themegraft/core typecheck
 ```
+
 **Proof / done:** tests pass (record count), build exit 0 and `dist` has `index.js`, `runtime.js`, `snippet.js`, `.d.ts`; `schema.json` emitted; criteria 1, 2, 3, 4 (unit), 6 (unit), 8 covered. Write TDD: failing test first for each module.
 
 ---
@@ -57,24 +63,29 @@ pnpm --filter @themegraft/core typecheck
 ## Stage 3 — Vanilla example + Angular adapter
 
 ### 3a. Vanilla
+
 **Create:** `examples/vanilla/index.html`, `examples/vanilla/main.js` (imports built `@themegraft/core/runtime`), script `tooling/scripts/build-theme-css.mjs` (compiles `themes/*.json` into `dist-themes/<id>.css` using core; also reusable by playground/Angular). Example demonstrates: theme `<select>`, mode toggle, a scoped card, the anti-flash snippet in `<head>`, a few components styled only with `var(--tg-*)`.
 **Done:** open via Vite/static server; `examples/vanilla` e2e (Playwright) green: switch, reload-persist, system dark, scope, no-flash (criteria 4–7, 9, 10).
 
 ### 3b. Angular (`@themegraft/angular`)
+
 **Create** (under `packages/angular/`): `package.json` (peer `@angular/core >=20`, dep `@themegraft/core` workspace), `ng-package.json`, `tsconfig.lib.json`, and
+
 - `src/provide-themegraft.ts` — `provideThemeGraft({ themes, defaultTheme, defaultMode, storage })` using `provideAppInitializer`/`makeEnvironmentProviders`; creates the core runtime only in the browser (`isPlatformBrowser`/`DOCUMENT`), no-op on server.
 - `src/themegraft.service.ts` — `ThemeGraftService` with signals `theme`, `mode`, methods `setTheme`, `setMode`, `toggleMode`; initial state read from `document.documentElement` attributes, never from storage during render (ADR 0009).
 - `src/scope.directive.ts` — standalone `[tgScope]="themeId"` calling `applyScope/removeScope`.
 - `src/public-api.ts`.
 - Unit tests for service/provider (TestBed, or Vitest with minimal injector; if infeasible, rely on e2e and note it).
-Also `examples/angular/` — Angular 20+ standalone app (`ng new` equivalent, committed files only, no `node_modules`) using the provider, service, directive, theme CSS from the build script, and anti-flash snippet in `index.html`.
+  Also `examples/angular/` — Angular 20+ standalone app (`ng new` equivalent, committed files only, no `node_modules`) using the provider, service, directive, theme CSS from the build script, and anti-flash snippet in `index.html`.
 
 **Commands**
+
 ```
 pnpm --filter @themegraft/angular build        # ng-packagr
 pnpm --filter example-angular build
 pnpm e2e                                      # includes angular example
 ```
+
 **Done:** library build exit 0; example builds; Angular e2e mirrors vanilla e2e (criterion 11); a node-environment import test shows no browser access on server (criterion 8).
 
 ---
@@ -82,14 +93,17 @@ pnpm e2e                                      # includes angular example
 ## Stage 4 — Playground and docs
 
 ### 4a. Playground (`apps/playground`)
+
 Vite app (vanilla TS + HTML) showing 3 themes × light/dark, token table (from `getResolvedTokens`), sample dashboard markup (cards, table, form, buttons) styled only with `--tg-*`, theme JSON viewer, scoped section. It must work as a static build. Link to the Angular example from its README. Playwright config lives in `apps/playground/e2e`.
 **Done:** `pnpm --filter playground build` exit 0; e2e green (criteria 4–7, 9).
 
 ### 4b. Docs (`apps/docs`, VitePress)
+
 Pages: Getting started; Install — Vanilla; Install — Angular; Theme format (DTCG + extension, with example); Authoring a theme; Composition and overrides; Modes and system preference; SSR and anti-flash; API reference (core, angular); Contract (summary + link to `docs/theme-contract.md`); FAQ/Limits (honest scope: no React yet, app must read `var(--tg-*)`); Contributing link.
 **Done:** `pnpm --filter docs build` exit 0; every code sample in install pages copy-pasted into a fresh scratch project works (note result in release checklist `docs/release-checklist-v0.1.md`, to be created here with criteria 12–15 checks).
 
 ### 4c. Packaging smoke test
+
 `tooling/scripts/smoke-install.mjs`: `pnpm pack` both packages, install tarballs into a temp project, import and run `compileCss` on a theme. **Done:** exit 0 (criterion 13).
 
 ---

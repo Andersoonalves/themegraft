@@ -25,23 +25,23 @@ CLI, MCP, React, Vue, Svelte, Studio, Registry, Layout Engine, Angular Material/
 
 Each item names the command or test that proves it.
 
-| # | Criterion | Proof |
-|---|-----------|-------|
-| 1 | A valid theme JSON compiles to CSS containing `--tg-*` variables for every token, per mode. | `pnpm --filter @themegraft/core test` — compiler snapshot tests green |
-| 2 | Invalid themes are rejected with path + message: unknown type, unresolved reference, circular reference, bad color, missing required `dev.themegraft` metadata. | core validation tests green (one test per error class) |
-| 3 | Composition: `extends` + overrides resolve in the documented order; result is deterministic. | resolver tests incl. conflict cases green |
-| 4 | Runtime `setTheme`, `setMode`, `toggleMode`, `getTheme`, `getMode`, `applyScope`, `removeScope` change `data-tg-theme` / `data-tg-mode` with no reload. | runtime unit tests (jsdom/happy-dom) + Playwright e2e on playground |
-| 5 | Choice persists across reload (localStorage default; pluggable storage). | Playwright e2e: set theme, reload, theme kept |
-| 6 | System dark preference is honored when mode is `system`. | e2e with `colorScheme: 'dark'` emulation |
-| 7 | A scoped element shows a different theme than the page. | e2e computed-style assertion on two elements |
-| 8 | No browser API is touched at import or at server render time. | core + angular tests run in a `node` environment: import and `renderToString`-style init do not throw |
-| 9 | Anti-flash snippet applies saved theme before first paint (attributes set in `<head>`). | e2e: attribute present at `DOMContentLoaded` before body paint; no wrong-theme frame in screenshot-on-load test |
-| 10 | Vanilla example works from plain HTML with only the built CSS + ESM runtime. | e2e on `examples/vanilla` |
-| 11 | Angular 20 example uses `provideThemeGraft()` + `ThemeGraftService`; theme switching works. | e2e on `examples/angular` + `ng-packagr` build exit 0 |
-| 12 | Build, lint, typecheck, unit and e2e tests pass in CI on Node 22 and 24. | green CI run on a clean clone |
-| 13 | Packages build with correct `exports`, types, and `sideEffects: false`; tarball install works in a fresh project. | `pnpm pack` + install smoke test script |
-| 14 | Docs site builds; install guides for vanilla and Angular followed verbatim in a fresh project work. | `pnpm --filter docs build` exit 0 + manual smoke noted in release checklist |
-| 15 | Repo has LICENSE (MIT), README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue/PR templates, changesets config. | file existence check in CI |
+| #   | Criterion                                                                                                                                                       | Proof                                                                                                           |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | A valid theme JSON compiles to CSS containing `--tg-*` variables for every token, per mode.                                                                     | `pnpm --filter @themegraft/core test` — compiler snapshot tests green                                           |
+| 2   | Invalid themes are rejected with path + message: unknown type, unresolved reference, circular reference, bad color, missing required `dev.themegraft` metadata. | core validation tests green (one test per error class)                                                          |
+| 3   | Composition: `extends` + overrides resolve in the documented order; result is deterministic.                                                                    | resolver tests incl. conflict cases green                                                                       |
+| 4   | Runtime `setTheme`, `setMode`, `toggleMode`, `getTheme`, `getMode`, `applyScope`, `removeScope` change `data-tg-theme` / `data-tg-mode` with no reload.         | runtime unit tests (jsdom/happy-dom) + Playwright e2e on playground                                             |
+| 5   | Choice persists across reload (localStorage default; pluggable storage).                                                                                        | Playwright e2e: set theme, reload, theme kept                                                                   |
+| 6   | System dark preference is honored when mode is `system`.                                                                                                        | e2e with `colorScheme: 'dark'` emulation                                                                        |
+| 7   | A scoped element shows a different theme than the page.                                                                                                         | e2e computed-style assertion on two elements                                                                    |
+| 8   | No browser API is touched at import or at server render time.                                                                                                   | core + angular tests run in a `node` environment: import and `renderToString`-style init do not throw           |
+| 9   | Anti-flash snippet applies saved theme before first paint (attributes set in `<head>`).                                                                         | e2e: attribute present at `DOMContentLoaded` before body paint; no wrong-theme frame in screenshot-on-load test |
+| 10  | Vanilla example works from plain HTML with only the built CSS + ESM runtime.                                                                                    | e2e on `examples/vanilla`                                                                                       |
+| 11  | Angular 20 example uses `provideThemeGraft()` + `ThemeGraftService`; theme switching works.                                                                     | e2e on `examples/angular` + `ng-packagr` build exit 0                                                           |
+| 12  | Build, lint, typecheck, unit and e2e tests pass in CI on Node 22 and 24.                                                                                        | green CI run on a clean clone                                                                                   |
+| 13  | Packages build with correct `exports`, types, and `sideEffects: false`; tarball install works in a fresh project.                                               | `pnpm pack` + install smoke test script                                                                         |
+| 14  | Docs site builds; install guides for vanilla and Angular followed verbatim in a fresh project work.                                                             | `pnpm --filter docs build` exit 0 + manual smoke noted in release checklist                                     |
+| 15  | Repo has LICENSE (MIT), README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue/PR templates, changesets config.                                                 | file existence check in CI                                                                                      |
 
 ## v0.2 — CLI + MCP (basic)
 

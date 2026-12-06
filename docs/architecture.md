@@ -22,10 +22,10 @@ Rule: **anything that decides what a theme means lives in core.** Adapters, CLI 
 
 ## v0.1 packages
 
-| Package | Purpose | Notes |
-|---|---|---|
-| `@themegraft/core` | schema, validate, resolve, compile, runtime, anti-flash snippet | ESM only. Subpath exports: `.` (pure, node-safe), `./runtime` (browser DOM), `./snippet` (inline script string). Vanilla usage = this package; there is no separate `@themegraft/vanilla` in v0.1 (ADR 0004). |
-| `@themegraft/angular` | `provideThemeGraft()`, `ThemeGraftService` (signals), `[tgScope]` directive | Built with ng-packagr. Peer: Angular ≥ 20. |
+| Package               | Purpose                                                                     | Notes                                                                                                                                                                                                         |
+| --------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@themegraft/core`    | schema, validate, resolve, compile, runtime, anti-flash snippet             | ESM only. Subpath exports: `.` (pure, node-safe), `./runtime` (browser DOM), `./snippet` (inline script string). Vanilla usage = this package; there is no separate `@themegraft/vanilla` in v0.1 (ADR 0004). |
+| `@themegraft/angular` | `provideThemeGraft()`, `ThemeGraftService` (signals), `[tgScope]` directive | Built with ng-packagr. Peer: Angular ≥ 20.                                                                                                                                                                    |
 
 Private (not published): `apps/playground`, `apps/docs`, `examples/*`, `themes` content (published later as a package if useful).
 
