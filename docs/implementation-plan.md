@@ -113,7 +113,7 @@ Pages: Getting started; Install — Vanilla; Install — Angular; Theme format (
 1. Walk the roadmap acceptance table (15 rows) and fill each with: command run, exit code, counts. Anything unproven stays marked unproven.
 2. Run on a clean clone: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e`.
 3. Review: contract vs themes (every required token present), error messages readable, README accurate (no overpromising per `docs/vision.md`), no secrets, no leftover TODOs without issue, licenses of dependencies compatible with MIT.
-4. Update `docs/roadmap.md` status, add `docs/release-checklist-v0.1.md` results, create changeset for v0.1.0 (`@themegraft/core`, `@themegraft/angular`). **Do not publish or tag.** Publishing and GitHub creation need the owner's explicit go-ahead and the finished name verification (`docs/01-verificacao-nome.md`).
+4. Update `docs/roadmap.md` status, add `docs/release-checklist-v0.1.md` results, create changeset for v0.1.0 (`@themegraft/core`, `@themegraft/angular`). **Do not publish or tag.** Publishing and GitHub creation need the owner's explicit go-ahead and the finished name verification.
 
 ---
 
@@ -121,5 +121,5 @@ Pages: Getting started; Install — Vanilla; Install — Angular; Theme format (
 
 - Read before edit; smallest change that meets the stage; follow ADRs. If an ADR looks wrong, write a new ADR proposal instead of silently deviating.
 - Verify with fresh command output before saying "done"; paste exit codes and counts in the handoff.
-- Commit with explicit pathspecs; do not touch `docs/00-conversa-origem.md`.
+- Commit with explicit pathspecs.
 - No dependency without justification; check current version and license first.

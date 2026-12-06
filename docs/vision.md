@@ -56,7 +56,7 @@ What v0.1 does **not** promise:
 
 ## Naming
 
-Working name: **ThemeGraft**, npm scope `@themegraft/*`. Availability on npm / GitHub / domain is being verified separately (see `docs/01-verificacao-nome.md`). The name may change before the first public release; scope names in code are kept in one place to make a rename cheap.
+Working name: **ThemeGraft**, npm scope `@themegraft/*`. Availability on npm and GitHub was verified before the first release. Scope names in code are kept in one place to make a rename cheap.
 
 ## Licensing and language
 

@@ -4,7 +4,7 @@ Status: Accepted (2026-12-05)
 
 ## Context
 
-The project started as "OpenTheme". A name check (see `docs/01-verificacao-nome.md`, historical, Portuguese) found the name unusable: the `@opentheme` npm scope, the `opentheme` GitHub organization and the `opentheme.dev` domain are already taken. Publishing under that name would force awkward scopes and cause confusion with an unrelated project. The owner chose **ThemeGraft**, which was found free on npm, GitHub and as a domain, with ThemeBridge as the runner-up.
+The project started as "OpenTheme". A name check found the name unusable: the `@opentheme` npm scope, the `opentheme` GitHub organization and the `opentheme.dev` domain are already taken. Publishing under that name would force awkward scopes and cause confusion with an unrelated project. The owner chose **ThemeGraft**, which was found free on npm, GitHub and as a domain, with ThemeBridge as the runner-up.
 
 ## Decision
 
@@ -22,7 +22,7 @@ Rename everywhere in code and English docs:
 | storage keys `ot:theme`, `ot:mode`     | `tg:theme`, `tg:mode`                    |
 | `opentheme.dev` (example domain)       | `themegraft.dev`                         |
 
-ADR 0002 is renamed to `0002-naming-tg-prefix.md`; its decision is unchanged apart from the prefix. The two historical records `docs/00-conversa-origem.md` and `docs/01-verificacao-nome.md` are left untouched.
+ADR 0002 is renamed to `0002-naming-tg-prefix.md`; its decision is unchanged apart from the prefix. The original planning notes and the name-check report were private working documents and are not part of the repository.
 
 ## Alternatives
 
