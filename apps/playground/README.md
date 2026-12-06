@@ -13,6 +13,10 @@ pnpm --filter playground dev     # http://localhost:5173
 pnpm --filter playground build   # static output in apps/playground/dist
 ```
 
+To keep the playground (and the docs) running without a terminal, use `pnpm dev:up` from the repo
+root: it serves http://localhost:5180/ under launchd (macOS), including the website-extraction
+endpoint. See [CONTRIBUTING](../../CONTRIBUTING.md#run-the-playground-and-docs-locally).
+
 The edited theme is previewed as a scope on the gallery (its CSS is compiled in the browser under
 the id `playground-preview`), so the rest of the page keeps the selected official theme. The
 downloaded CSS uses the theme's own id.

@@ -20,7 +20,10 @@
     "check:repo": "node tooling/scripts/check-repo-files.mjs",
     "test:angular-matrix": "node tooling/scripts/test-angular-matrix.mjs",
     "smoke:pack": "node tooling/scripts/smoke-install.mjs",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "dev:up": "node tooling/scripts/dev-servers.mjs up",
+    "dev:down": "node tooling/scripts/dev-servers.mjs down",
+    "dev:status": "node tooling/scripts/dev-servers.mjs status"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
