@@ -1,10 +1,14 @@
 import { compileCss, resolveTheme, validateTheme, type ThemeIssue } from '@themegraft/core';
 import { createRuntime, type ModePreference, type RuntimeState } from '@themegraft/core/runtime';
+import ember from '../../../themes/ember.json';
 import enterprise from '../../../themes/enterprise.json';
+import grove from '../../../themes/grove.json';
 import midnight from '../../../themes/midnight.json';
 import minimal from '../../../themes/minimal.json';
+import prism from '../../../themes/prism.json';
 
-const OFFICIAL: Record<string, unknown> = { enterprise, midnight, minimal };
+// Picker order. Keep the ids in sync with vite.config.ts and the <link> tags in index.html.
+const OFFICIAL: Record<string, unknown> = { minimal, enterprise, midnight, ember, prism, grove };
 const THEMES = Object.keys(OFFICIAL);
 // The edited theme is compiled under this id and applied as a scope on the gallery only.
 const PREVIEW_ID = 'playground-preview';
@@ -17,7 +21,7 @@ const runtime = createRuntime({
 });
 
 const $ = <T extends Element>(selector: string) => document.querySelector(selector) as T;
-const select = $<HTMLSelectElement>('#theme-select');
+const swatches = $<HTMLElement>('#swatches');
 const modeButtons = document.querySelectorAll<HTMLButtonElement>('[data-mode]');
 const state = $<HTMLElement>('[data-testid="state"]');
 const gallery = $<HTMLElement>('#gallery');
@@ -35,17 +39,39 @@ let exported: { id: string; css: string } | undefined;
 
 // --- Page theme and mode -------------------------------------------------------------------
 
-for (const id of THEMES) select.append(new Option(id, id));
-select.addEventListener('change', () => {
-  runtime.setTheme(select.value);
-  if (!dirty) loadSelectedTheme();
-});
+const radios: HTMLInputElement[] = [];
+for (const id of THEMES) {
+  const meta = (OFFICIAL[id] as { $extensions: { 'dev.themegraft': { name: string } } })
+    .$extensions['dev.themegraft'];
+  // Each card is a scope of its own theme (following the page mode), so it previews itself.
+  const card = el('label', 'swatch', '');
+  const radio = Object.assign(document.createElement('input'), {
+    type: 'radio',
+    name: 'theme',
+    value: id,
+  });
+  radio.addEventListener('change', () => {
+    runtime.setTheme(id);
+    if (!dirty) loadSelectedTheme();
+  });
+  const preview = el('span', 'swatch-preview', '');
+  preview.setAttribute('aria-hidden', 'true');
+  const chips = el('span', 'swatch-chips', '');
+  for (const role of ['primary', 'accent', 'foreground', 'muted']) {
+    chips.append(el('i', `chip chip-${role}`, ''));
+  }
+  preview.append(el('span', 'swatch-aa', 'Aa'), chips, el('span', 'swatch-bar', ''));
+  card.append(radio, preview, el('span', 'swatch-name', meta.name));
+  swatches.append(card);
+  runtime.applyScope(card, id);
+  radios.push(radio);
+}
 for (const button of modeButtons) {
   button.addEventListener('click', () => runtime.setMode(button.dataset['mode'] as ModePreference));
 }
 
 function render({ theme, mode, resolvedMode }: RuntimeState) {
-  select.value = theme;
+  for (const radio of radios) radio.checked = radio.value === theme;
   for (const button of modeButtons) {
     button.setAttribute('aria-pressed', String(button.dataset['mode'] === mode));
   }

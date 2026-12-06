@@ -21,7 +21,9 @@ test.beforeEach(async ({ page }) => {
 
 test('switches the page theme and mode, gallery included', async ({ page }) => {
   const before = await token(page, '#gallery', '--tg-color-primary');
-  await page.getByTestId('theme-select').selectOption('midnight');
+  const midnight = page.getByTestId('theme-select').getByRole('radio', { name: 'Midnight' });
+  await midnight.check();
+  await expect(midnight).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'midnight');
   expect(await token(page, '#gallery', '--tg-color-primary')).not.toBe(before);
   await expect(page.getByTestId('preview-label')).toHaveText('Page theme: midnight');
@@ -94,6 +96,25 @@ test('exports the compiled CSS of the edited theme', async ({ page }) => {
   expect(css).toContain('--tg-color-primary: #7c3aed;');
   expect(css).toContain('[data-tg-theme="my-brand"][data-tg-mode="dark"] {');
   expect(css).not.toContain('playground-preview');
+});
+
+test('the theme picker previews each theme and works with the keyboard', async ({ page }) => {
+  const picker = page.getByTestId('theme-select');
+  const radios = picker.getByRole('radio');
+  await expect(radios).toHaveCount(6);
+  // Each card is scoped to its own theme, so its swatches show that theme's colors.
+  const ember = picker.locator('label', { has: page.getByRole('radio', { name: 'Ember' }) });
+  await expect(ember).toHaveAttribute('data-tg-theme', 'ember');
+  expect(await token(page, 'html', '--tg-color-primary')).not.toBe(
+    await ember.evaluate((el) =>
+      getComputedStyle(el).getPropertyValue('--tg-color-primary').trim(),
+    ),
+  );
+
+  await picker.getByRole('radio', { name: 'Minimal' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(picker.getByRole('radio', { name: 'Enterprise' })).toBeChecked();
+  await expect(page.getByTestId('state')).toHaveText('enterprise / system / light');
 });
 
 test('works with the keyboard: skip link and visible focus', async ({ page }) => {
