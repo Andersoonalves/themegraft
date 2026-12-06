@@ -76,6 +76,70 @@
     </fieldset>
 
     <main class="layout">
+      <section class="generate" id="generate" aria-labelledby="generate-title">
+        <div class="generate-intro">
+          <h2 id="generate-title">Generate from image or website</h2>
+          <p class="muted small">
+            ThemeGraft reads the colours (and, from a page, fonts, radii and shadows), fills the
+            rest from Minimal, adds the other mode and fixes contrast to WCAG AA. The result opens
+            in the editor and previews on the gallery.
+          </p>
+          <p class="muted small">
+            Copying another organisation's visual identity can infringe its rights; using the result
+            is your responsibility.
+          </p>
+        </div>
+        <label class="dropzone" for="image-input" data-testid="dropzone">
+          <svg class="i dropzone-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 16l4.5-4.5 3 3L16 10l4 4M4 4h16v16H4zM8.5 8.5h.01" />
+          </svg>
+          <span class="dropzone-title">Drop an image or <u>choose a file</u></span>
+          <span class="muted small">PNG, JPEG or WebP. Read in your browser, never uploaded.</span>
+          <input
+            type="file"
+            id="image-input"
+            data-testid="image-input"
+            class="visually-hidden"
+            accept="image/png,image/jpeg,image/webp"
+          />
+        </label>
+        <form class="url-form" id="url-form" data-testid="url-form" novalidate>
+          <label class="field" for="url-input">
+            Website address
+            <input
+              type="url"
+              id="url-input"
+              data-testid="url-input"
+              placeholder="https://example.com"
+              autocomplete="url"
+              aria-describedby="url-hint"
+            />
+          </label>
+          <label class="check small">
+            <input type="checkbox" id="url-dark" data-testid="url-dark" />
+            Also read its dark mode
+          </label>
+          <button type="submit" class="btn btn-primary" id="url-submit" data-testid="url-submit">
+            Generate from website
+          </button>
+          <p class="muted small" id="url-hint">
+            Pages are read by the local dev or preview server (headless Chromium). Without it, use
+            <code>npx themegraft extract &lt;url&gt;</code>.
+          </p>
+        </form>
+        <div
+          class="generate-result"
+          id="generate-result"
+          data-testid="generate-result"
+          aria-live="polite"
+        >
+          <p class="muted small generate-empty">
+            No theme generated yet. The key colours, the contrast fixes and the full report will
+            show here.
+          </p>
+        </div>
+      </section>
+
       <section class="panel" aria-labelledby="gallery-title">
         <div class="panel-head">
           <h1 id="gallery-title">Live preview</h1>

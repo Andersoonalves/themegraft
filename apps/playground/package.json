@@ -11,7 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@themegraft/core": "workspace:*"
+    "@themegraft/core": "workspace:*",
+    "@themegraft/extract": "workspace:*"
   },
   "devDependencies": {
     "vite": "^8.4.1"

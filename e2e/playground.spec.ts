@@ -130,3 +130,13 @@ test('works with the keyboard: skip link and visible focus', async ({ page }) =>
     .evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).toBe('solid');
 });
+
+test('without the local server, the website field explains how to use the CLI', async ({
+  page,
+}) => {
+  await page.getByTestId('url-input').fill('https://example.com');
+  await page.getByTestId('url-submit').click();
+  const result = page.getByTestId('generate-result');
+  await expect(result).toContainText('Reading websites needs the local playground server.');
+  await expect(result).toContainText('npx themegraft extract https://example.com -o theme.json');
+});
