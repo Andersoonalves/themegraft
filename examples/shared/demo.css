@@ -1,0 +1,89 @@
+/* Shared by examples/vanilla and examples/angular. Reads only var(--tg-*) for color, type, radius,
+   spacing, shadow and motion: switching theme or mode changes the whole page without a reload. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--tg-color-background);
+  color: var(--tg-color-foreground);
+  font-family: var(--tg-font-family-body);
+  font-size: var(--tg-font-size-md);
+  line-height: var(--tg-font-line-height-body);
+  transition:
+    background var(--tg-motion-duration-base) var(--tg-motion-easing-standard),
+    color var(--tg-motion-duration-base) var(--tg-motion-easing-standard);
+}
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--tg-space-6);
+  display: grid;
+  gap: var(--tg-space-5);
+}
+h1,
+h2 {
+  font-family: var(--tg-font-family-heading);
+  margin: 0;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tg-space-3);
+}
+.toolbar label {
+  display: flex;
+  align-items: center;
+  gap: var(--tg-space-2);
+  color: var(--tg-color-muted-foreground);
+}
+select,
+button {
+  font: inherit;
+  color: var(--tg-color-surface-foreground);
+  background: var(--tg-color-surface);
+  border: 1px solid var(--tg-color-border);
+  border-radius: var(--tg-radius-md);
+  padding: var(--tg-space-2) var(--tg-space-3);
+  cursor: pointer;
+}
+button[aria-pressed='true'] {
+  background: var(--tg-color-primary);
+  color: var(--tg-color-primary-foreground);
+  border-color: var(--tg-color-primary);
+}
+button.danger {
+  background: var(--tg-color-danger);
+  color: var(--tg-color-danger-foreground);
+  border-color: var(--tg-color-danger);
+}
+:focus-visible {
+  outline: 2px solid var(--tg-color-focus-ring);
+  outline-offset: 2px;
+}
+.card {
+  background: var(--tg-color-surface);
+  color: var(--tg-color-surface-foreground);
+  border: 1px solid var(--tg-color-border);
+  border-radius: var(--tg-radius-lg);
+  box-shadow: var(--tg-shadow-md);
+  padding: var(--tg-space-5);
+  display: grid;
+  gap: var(--tg-space-3);
+}
+.card p {
+  margin: 0;
+}
+.muted {
+  color: var(--tg-color-muted-foreground);
+}
+.badge {
+  display: inline-block;
+  background: var(--tg-color-muted);
+  color: var(--tg-color-muted-foreground);
+  border-radius: var(--tg-radius-sm);
+  padding: var(--tg-space-1) var(--tg-space-2);
+  font-family: var(--tg-font-family-mono);
+  font-size: var(--tg-font-size-sm);
+}

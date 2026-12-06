@@ -20,10 +20,10 @@ Not in v0.1: CLI, MCP server, React, Vue, Svelte, visual studio, registry. See t
 
 ## Packages
 
-| Package               | State    |
-| --------------------- | -------- |
-| `@themegraft/core`    | skeleton |
-| `@themegraft/angular` | skeleton |
+| Package               | State                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| `@themegraft/core`    | skeleton                                                                           |
+| `@themegraft/angular` | pre-alpha: `provideThemeGraft`, `ThemeGraftService` (signals), `tgScope` directive |
 
 ## Documentation
 
@@ -37,7 +37,10 @@ Requires Node 22+ and pnpm 10.
 ```sh
 pnpm install
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm exec playwright install chromium && pnpm e2e   # end-to-end tests on the examples
 ```
+
+Examples: [`examples/vanilla`](examples/vanilla) (plain HTML + `@themegraft/core`) and [`examples/angular`](examples/angular).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Project governance: [GOVERNANCE.md](GOVERNANCE.md). Security reports: [SECURITY.md](SECURITY.md).
 

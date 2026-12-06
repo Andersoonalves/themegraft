@@ -2,12 +2,32 @@
   "name": "@themegraft/angular",
   "version": "0.0.0",
   "private": true,
-  "description": "ThemeGraft Angular adapter. Skeleton; ng-packagr build and implementation arrive in Stage 3.",
+  "description": "ThemeGraft adapter for Angular 20+: provider, signal service and scope directive.",
   "license": "MIT",
-  "type": "module",
   "sideEffects": false,
   "scripts": {
-    "build": "node -e \"console.log('@themegraft/angular: skeleton, ng-packagr build added in Stage 3')\"",
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json",
+    "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
-  }
+  },
+  "peerDependencies": {
+    "@angular/core": ">=20.0.0"
+  },
+  "dependencies": {
+    "@themegraft/core": "workspace:*",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@angular/platform-server": "^22.3.2",
+    "ng-packagr": "^22.3.0",
+    "rxjs": "^7.8.2"
+  },
+  "type": "module",
+  "module": "./dist/fesm2022/themegraft-angular.mjs",
+  "typings": "./dist/types/themegraft-angular.d.ts"
 }

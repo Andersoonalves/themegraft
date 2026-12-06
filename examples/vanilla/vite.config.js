@@ -1,0 +1,20 @@
+import { antiFlashSnippet } from '@themegraft/core/snippet';
+import { defineConfig } from 'vite';
+
+// Must match the options given to createRuntime in main.js.
+const snippet = antiFlashSnippet({
+  defaultTheme: 'minimal',
+  defaultMode: 'system',
+  themes: ['enterprise', 'midnight', 'minimal'],
+});
+
+export default defineConfig({
+  base: './',
+  plugins: [
+    {
+      name: 'themegraft-snippet',
+      transformIndexHtml: (html) =>
+        html.replace('<!--themegraft-snippet-->', `<script>${snippet}</script>`),
+    },
+  ],
+});

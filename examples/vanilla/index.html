@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ThemeGraft: vanilla example</title>
+    <!-- Anti-flash snippet (ADR 0009): sets data-tg-theme / data-tg-mode before first paint. -->
+    <!--themegraft-snippet-->
+    <!-- All theme CSS is static and always present; switching only changes attributes. -->
+    <link rel="stylesheet" href="./themegraft/themes/enterprise.css" />
+    <link rel="stylesheet" href="./themegraft/themes/midnight.css" />
+    <link rel="stylesheet" href="./themegraft/themes/minimal.css" />
+  </head>
+  <body>
+    <main>
+      <h1>ThemeGraft: vanilla</h1>
+      <div class="toolbar">
+        <label>
+          Theme
+          <select id="theme-select" data-testid="theme-select"></select>
+        </label>
+        <div role="group" aria-label="Color mode" class="toolbar">
+          <button type="button" data-testid="mode-light" data-mode="light">Light</button>
+          <button type="button" data-testid="mode-dark" data-mode="dark">Dark</button>
+          <button type="button" data-testid="mode-system" data-mode="system">System</button>
+        </div>
+        <span class="badge" data-testid="state" aria-live="polite"></span>
+      </div>
+      <section class="card" data-testid="main-card">
+        <h2>Page theme</h2>
+        <p class="muted">This card follows the theme and mode of the whole page.</p>
+        <div class="toolbar">
+          <button type="button">Default</button><button type="button" class="danger">Danger</button>
+        </div>
+      </section>
+      <section class="card" data-testid="scope-card" id="scope-card">
+        <h2>Scoped card</h2>
+        <p class="muted">
+          This card always uses the <code>enterprise</code> theme, in the page's mode.
+        </p>
+        <div class="toolbar">
+          <button type="button">Default</button><button type="button" class="danger">Danger</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
