@@ -7,7 +7,7 @@ import {
   type OnDestroy,
 } from '@angular/core';
 import type { ThemeMode } from '@themegraft/core/runtime';
-import { ThemeGraftService } from './themegraft.service.js';
+import { ThemeGraftService } from './themegraft.service';
 
 /** `<section [tgScope]="'midnight'">`: this element (and its children) use another theme. */
 @Directive({ selector: '[tgScope]' })

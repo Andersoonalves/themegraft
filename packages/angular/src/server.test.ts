@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Server behaviour (criterion 8): no browser global is read, and SSR renders without errors.
 import '@angular/compiler';
-import { Component, inject } from '@angular/core';
+import { Component, inject, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { renderApplication } from '@angular/platform-server';
 import { describe, expect, it, vi } from 'vitest';
@@ -35,6 +35,7 @@ describe('server (Node, no DOM globals)', () => {
           RootComponent,
           {
             providers: [
+              provideZonelessChangeDetection(),
               provideThemeGraft({
                 themes: ['minimal', 'midnight', 'enterprise'],
                 defaultTheme: 'minimal',

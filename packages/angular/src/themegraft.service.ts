@@ -15,7 +15,7 @@ import {
   type RuntimeState,
   type ThemeMode,
 } from '@themegraft/core/runtime';
-import { THEMEGRAFT_CONFIG } from './config.js';
+import { THEMEGRAFT_CONFIG } from './config';
 
 /**
  * Angular face of the core runtime: state as signals, switching delegated to core.

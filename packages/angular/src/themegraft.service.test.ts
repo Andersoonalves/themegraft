@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import './test-setup.js';
-import { ApplicationInitStatus, PLATFORM_ID } from '@angular/core';
+import { ApplicationInitStatus, PLATFORM_ID, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideThemeGraft, ThemeGraftService, type ThemeGraftConfig } from './public-api.js';
@@ -13,7 +13,10 @@ let storage: MemoryStorage;
 
 function setup(config: Partial<ThemeGraftConfig> = {}) {
   TestBed.configureTestingModule({
-    providers: [provideThemeGraft({ ...base, storage, ...config })],
+    providers: [
+      provideZonelessChangeDetection(),
+      provideThemeGraft({ ...base, storage, ...config }),
+    ],
   });
   return TestBed.inject(ThemeGraftService);
 }

@@ -5,7 +5,7 @@ ThemeGraft is a small project with a lightweight, transparent governance model. 
 ## Roles
 
 - **Contributors**: anyone who opens issues, PRs, docs or reviews. All contributors follow the [Code of Conduct](CODE_OF_CONDUCT.md).
-- **Maintainers**: review and merge PRs, triage issues, cut releases, and uphold the [ADRs](docs/adr/README.md). Currently the project owner is the sole maintainer.
+- **Maintainers**: review and merge PRs, triage issues, cut releases, and uphold the [ADRs](docs/adr/README.md). Currently the project owner is the sole maintainer: the repository owner on GitHub. Maintainers are reachable privately through their GitHub profiles; this file lists them and is updated when that changes. No email address is published.
 
 ## How decisions are made
 

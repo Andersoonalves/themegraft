@@ -13,7 +13,7 @@ Theming is usually tied to one component library or one framework. ThemeGraft ke
 - Theme file format: DTCG tokens plus a small `dev.themegraft` extension, with validation and clear errors.
 - Compiler from theme JSON to CSS variables (`--tg-*`), with light and dark modes.
 - Small runtime: switch theme/mode without reload, scopes, system preference, persistence, anti-flash snippet.
-- Plain HTML usage, and an Angular 20+ adapter (`@themegraft/angular`).
+- Plain HTML usage, and an Angular adapter for 20, 21 and 22 (`@themegraft/angular`).
 - A playground app and install/authoring docs.
 
 Not in v0.1: CLI, MCP server, React, Vue, Svelte, visual studio, registry. See the [roadmap](docs/roadmap.md).

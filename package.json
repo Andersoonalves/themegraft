@@ -18,6 +18,7 @@
     "typecheck": "pnpm -r --if-present typecheck && tsc -p tsconfig.json --noEmit",
     "e2e": "playwright test --config e2e/playwright.config.ts",
     "check:repo": "node tooling/scripts/check-repo-files.mjs",
+    "test:angular-matrix": "node tooling/scripts/test-angular-matrix.mjs",
     "smoke:pack": "node tooling/scripts/smoke-install.mjs",
     "changeset": "changeset"
   },

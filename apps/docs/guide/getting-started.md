@@ -85,7 +85,7 @@ The variables your CSS can rely on are listed in the [theme contract](./contract
 
 ## Angular
 
-`@themegraft/angular` needs Angular 20 or newer (only 22.x is tested in CI). Generate the theme CSS and the snippet as in step 1, put them in `public/`, then:
+`@themegraft/angular` supports Angular 20, 21 and 22 (typecheck, library build and unit tests run against all three in CI; the example app uses 22). Generate the theme CSS and the snippet as in step 1, put them in `public/`, then:
 
 ### `index.html`
 

@@ -6,7 +6,7 @@ ThemeGraft is **pre-alpha** and not yet published. Once packages are released, o
 
 Please do **not** open a public issue for security problems.
 
-Report privately through GitHub's "Report a vulnerability" (private security advisory) on the repository once it is public. Until then, contact the project owner directly. A dedicated address will be listed here at that point.
+Report privately through GitHub's **"Report a vulnerability"** feature (private security advisory): open the repository's **Security** tab, choose **Advisories**, then **Report a vulnerability**. This reaches the maintainers privately; no email address is used. Until the public repository exists, no report channel is open.
 
 Include: affected package and version, a description, reproduction steps, and the impact you see. We aim to acknowledge reports within 5 working days and to agree on a disclosure timeline with you.
 

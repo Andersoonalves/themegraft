@@ -34,7 +34,7 @@ The runtime never generates styles. It only toggles attributes and remembers the
 | Theme format, validation, composition, CSS compiler                            | in `@themegraft/core`          |
 | Browser runtime (theme, mode, system preference, persistence, scopes)          | `@themegraft/core/runtime`     |
 | Anti-flash inline snippet                                                      | `@themegraft/core/snippet`     |
-| Angular 20+ adapter (provider, signals service, `[tgScope]`)                   | `@themegraft/angular`          |
+| Angular 20–22 adapter (provider, signals service, `[tgScope]`)                 | `@themegraft/angular`          |
 | Official themes: `minimal`, `enterprise`, `midnight` (light and dark, WCAG AA) | `themes/` in the repository    |
 | Examples: plain HTML and Angular; a [playground](./playground)                 | `examples/`, `apps/playground` |
 | npm packages                                                                   | **not published yet**          |

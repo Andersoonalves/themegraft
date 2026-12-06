@@ -66,10 +66,10 @@ Before the review fixes, the same clone on `main` (175fc7f) was also green on No
 ## Open items that need the owner
 
 - **Publishing**: both packages keep `"private": true` (deliberate guard). Remove it, add `repository`, `homepage`, `bugs`, `keywords` and a package README once the GitHub repository URL exists. Release workflow stays manual and commented out.
-- **Contacts**: SECURITY.md and CODE_OF_CONDUCT.md have no reporting address yet.
+- ~~**Contacts**~~ Decided by the owner: no email. SECURITY.md uses GitHub's private "Report a vulnerability" (security advisories); CODE_OF_CONDUCT.md points to the maintainers in GOVERNANCE.md through GitHub. Both work once the repository is public; enable private vulnerability reporting in its settings.
 - **CI**: needs a first real run on GitHub (criterion 12), including Node 22.
 - **Docs smoke**: follow the vanilla and Angular guides in a fresh project after the first publish (criterion 14).
-- **Angular range**: peers say `>=20.0.0` but only 22.x is built and tested; either test 20/21 or narrow the range.
+- ~~**Angular range**~~ Resolved: peers are `^20.0.0 || ^21.0.0 || ^22.0.0`. `pnpm test:angular-matrix` (and the `angular-matrix` CI job) runs typecheck, ng-packagr build and the unit tests against 20.3.x, 21.2.x and 22.3.x: all pass. Fixes needed for 20: extensionless relative imports in the adapter sources, and explicit zoneless change detection in the unit tests. The example app is built with 22 only.
 - **Optional**: credit the Tailwind CSS palette in the theme docs; decide on `pnpm approve-builds` for `@parcel/watcher`, `lmdb`, `msgpackr-extract` (install warns, nothing breaks); pin GitHub Actions to commit SHAs.
 
 ## Release steps (only after the owner's go-ahead)
