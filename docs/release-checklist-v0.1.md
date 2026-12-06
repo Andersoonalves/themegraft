@@ -1,6 +1,6 @@
 # Release checklist — v0.1.0
 
-Stage 5 review (docs/implementation-plan.md), done on 2026-12-05 by a reviewer who did not build the code. Nothing was pushed, published or tagged.
+Stage 5 review (docs/implementation-plan.md), done on 2026-12-05 by a reviewer who did not build the code. Status on 2026-12-06: the repository is public at https://github.com/Andersoonalves/themegraft, CI is green, the packages are versioned 0.1.0 and ready to publish. Nothing is published to npm and no tag exists.
 
 ## How it was checked
 
@@ -11,7 +11,7 @@ Clean clone of branch `review/v0.1` into a temporary directory, Node 24.21.0, pn
 | `pnpm install --frozen-lockfile` | 0    | builds core and the Angular adapter on install (`prepare`)           |
 | `pnpm lint`                      | 0    | ESLint and Prettier clean                                            |
 | `pnpm typecheck`                 | 0    | all packages, apps and examples                                      |
-| `pnpm test`                      | 0    | 12 files, 138 tests                                                  |
+| `pnpm test`                      | 0    | 12                                                                   | All checks pass in CI on Node 22 and 24 | pass | [CI run 47637510168](https://github.com/Andersoonalves/themegraft/actions/runs/47637510168): Verify (Node 22 and 24), E2E (Node 22 and 24), Angular 20, 21 and 22 jobs all green on `main`. The first run (47637308145) failed because the docs build did not depend on core; fixed by declaring the workspace dependency |
 | `pnpm build`                     | 0    | core (tsup), Angular (ng-packagr), examples, playground, docs        |
 | `pnpm e2e`                       | 0    | 17 Playwright tests (Chromium): vanilla, Angular, playground         |
 | `pnpm check:repo`                | 0    | 12 required repo files present                                       |
@@ -65,15 +65,30 @@ Before the review fixes, the same clone on `main` (175fc7f) was also green on No
 
 ## Open items that need the owner
 
-- **Publishing**: both packages keep `"private": true` (deliberate guard). Remove it, add `repository`, `homepage`, `bugs`, `keywords` and a package README once the GitHub repository URL exists. Release workflow stays manual and commented out.
+- **Publishing**: ~~remove `private`, add `repository`, `homepage`, `bugs`, `keywords`, READMEs~~ done (all five packages are `0.1.0`, `pnpm smoke:pack` installs the five tarballs in a fresh project and runs the CLI and the MCP server). Still needs the owner: be logged in to npm (`npm whoami`) and say go. Release workflow stays manual and commented out (no npm token in the repository).
 - ~~**Contacts**~~ Decided by the owner: no email. SECURITY.md uses GitHub's private "Report a vulnerability" (security advisories); CODE_OF_CONDUCT.md points to the maintainers in GOVERNANCE.md through GitHub. Both work once the repository is public; enable private vulnerability reporting in its settings.
-- **CI**: needs a first real run on GitHub (criterion 12), including Node 22.
+- ~~**CI**~~ Done: green run linked in criterion 12 (private vulnerability reporting is enabled on the repository).
 - **Docs smoke**: follow the vanilla and Angular guides in a fresh project after the first publish (criterion 14).
 - ~~**Angular range**~~ Resolved: peers are `^20.0.0 || ^21.0.0 || ^22.0.0`. `pnpm test:angular-matrix` (and the `angular-matrix` CI job) runs typecheck, ng-packagr build and the unit tests against 20.3.x, 21.2.x and 22.3.x: all pass. Fixes needed for 20: extensionless relative imports in the adapter sources, and explicit zoneless change detection in the unit tests. The example app is built with 22 only.
 - **Optional**: credit the Tailwind CSS palette in the theme docs; decide on `pnpm approve-builds` for `@parcel/watcher`, `lmdb`, `msgpackr-extract` (install warns, nothing breaks); pin GitHub Actions to commit SHAs.
 
 ## Release steps (only after the owner's go-ahead)
 
-1. Resolve the open items above that block publishing.
-2. `pnpm changeset version`, review the CHANGELOGs, commit.
-3. Enable the release workflow (changesets action + npm token) and run it manually.
+Done: `pnpm changeset version` (all five packages at 0.1.0, CHANGELOGs written), `pnpm pack` inspected, smoke test.
+
+1. `npm login` (owner), then `npm whoami` must print the owner's account; the `@themegraft` scope must be owned by it.
+2. From a clean `main` checkout: `pnpm install --frozen-lockfile && pnpm build`.
+3. Publish in dependency order, from the repo root, one package at a time:
+
+   ```sh
+   pnpm --filter @themegraft/core publish --access public --no-git-checks
+   pnpm --filter @themegraft/extract publish --access public --no-git-checks
+   pnpm --filter @themegraft/angular publish --access public --no-git-checks
+   pnpm --filter @themegraft/cli publish --access public --no-git-checks
+   pnpm --filter @themegraft/mcp publish --access public --no-git-checks
+   ```
+
+   Add `--otp <code>` if the account uses two-factor authentication.
+
+4. `git tag v0.1.0 && git push origin v0.1.0`, then create the GitHub release from the changelogs.
+5. Follow the docs guides in a fresh project from npm (criterion 14) and update the "not on npm yet" notes in the README and `apps/docs/guide/getting-started.md`.
