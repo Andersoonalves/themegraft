@@ -1,0 +1,344 @@
+{
+  "$schema": "https://themegraft.dev/schema/theme-0.1.json",
+  "$description": "Neutral grays with a blue accent. A quiet default for any app.",
+  "$extensions": {
+    "dev.themegraft": {
+      "contract": "0.1",
+      "id": "minimal",
+      "name": "Minimal",
+      "version": "1.0.0",
+      "license": "MIT",
+      "author": "ThemeGraft",
+      "tags": ["neutral", "official"],
+      "modes": ["light", "dark"],
+      "defaultMode": "light"
+    }
+  },
+  "color": {
+    "$type": "color",
+    "gray": {
+      "50": {
+        "$value": "#f9fafb"
+      },
+      "100": {
+        "$value": "#f3f4f6"
+      },
+      "200": {
+        "$value": "#e5e7eb"
+      },
+      "300": {
+        "$value": "#d1d5db"
+      },
+      "400": {
+        "$value": "#9ca3af"
+      },
+      "500": {
+        "$value": "#6b7280"
+      },
+      "600": {
+        "$value": "#4b5563"
+      },
+      "700": {
+        "$value": "#374151"
+      },
+      "800": {
+        "$value": "#1f2937"
+      },
+      "900": {
+        "$value": "#111827"
+      },
+      "950": {
+        "$value": "#0b0f19"
+      }
+    },
+    "blue": {
+      "400": {
+        "$value": "#60a5fa"
+      },
+      "500": {
+        "$value": "#3b82f6"
+      },
+      "600": {
+        "$value": "#2563eb"
+      },
+      "700": {
+        "$value": "#1d4ed8"
+      }
+    },
+    "red": {
+      "400": {
+        "$value": "#f87171"
+      },
+      "600": {
+        "$value": "#dc2626"
+      },
+      "700": {
+        "$value": "#b91c1c"
+      }
+    },
+    "background": {
+      "$value": "#ffffff",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.gray.950}"
+          }
+        }
+      }
+    },
+    "foreground": {
+      "$value": "{color.gray.900}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.gray.100}"
+          }
+        }
+      }
+    },
+    "surface": {
+      "$value": "{color.gray.50}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.gray.900}"
+          }
+        }
+      }
+    },
+    "surfaceForeground": {
+      "$value": "{color.gray.900}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.gray.100}"
+          }
+        }
+      }
+    },
+    "muted": {
+      "$value": "{color.gray.100}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.gray.800}"
+          }
+        }
+      }
+    },
+    "mutedForeground": {
+      "$value": "{color.gray.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.gray.400}"
+          }
+        }
+      }
+    },
+    "border": {
+      "$value": "{color.gray.200}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.gray.700}"
+          }
+        }
+      }
+    },
+    "primary": {
+      "$value": "{color.blue.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.blue.400}"
+          }
+        }
+      }
+    },
+    "primaryForeground": {
+      "$value": "#ffffff",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.gray.950}"
+          }
+        }
+      }
+    },
+    "danger": {
+      "$value": "{color.red.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.red.400}"
+          }
+        }
+      }
+    },
+    "dangerForeground": {
+      "$value": "#ffffff",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.gray.950}"
+          }
+        }
+      }
+    },
+    "focusRing": {
+      "$value": "{color.blue.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.blue.400}"
+          }
+        }
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "body": {
+        "$value": ["Inter", "system-ui", "sans-serif"]
+      },
+      "heading": {
+        "$value": ["Inter", "system-ui", "sans-serif"]
+      },
+      "mono": {
+        "$value": ["JetBrains Mono", "ui-monospace", "monospace"]
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "0.875rem"
+      },
+      "md": {
+        "$value": "1rem"
+      },
+      "lg": {
+        "$value": "1.25rem"
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": {
+        "$value": 400
+      },
+      "bold": {
+        "$value": 700
+      }
+    },
+    "lineHeight": {
+      "$type": "number",
+      "body": {
+        "$value": 1.5
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm": {
+      "$value": "4px"
+    },
+    "md": {
+      "$value": "8px"
+    },
+    "lg": {
+      "$value": "12px"
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "1": {
+      "$value": "4px"
+    },
+    "2": {
+      "$value": "8px"
+    },
+    "3": {
+      "$value": "12px"
+    },
+    "4": {
+      "$value": "16px"
+    },
+    "5": {
+      "$value": "24px"
+    },
+    "6": {
+      "$value": "32px"
+    },
+    "7": {
+      "$value": "48px"
+    },
+    "8": {
+      "$value": "64px"
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "sm": {
+      "$value": {
+        "color": "#0000000f",
+        "offsetX": "0px",
+        "offsetY": "1px",
+        "blur": "2px",
+        "spread": "0px"
+      },
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": {
+              "color": "#00000066",
+              "offsetX": "0px",
+              "offsetY": "1px",
+              "blur": "2px",
+              "spread": "0px"
+            }
+          }
+        }
+      }
+    },
+    "md": {
+      "$value": {
+        "color": "#0000001a",
+        "offsetX": "0px",
+        "offsetY": "4px",
+        "blur": "12px",
+        "spread": "0px"
+      },
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": {
+              "color": "#00000080",
+              "offsetX": "0px",
+              "offsetY": "4px",
+              "blur": "12px",
+              "spread": "0px"
+            }
+          }
+        }
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "fast": {
+        "$value": "120ms"
+      },
+      "base": {
+        "$value": "200ms"
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": [0.2, 0, 0, 1]
+      }
+    }
+  }
+}
