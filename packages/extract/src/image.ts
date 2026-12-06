@@ -1,7 +1,8 @@
 // Image heuristics: which palette colour plays which role. Browser-safe (no decoding here).
-import { chroma, contrastRatio, deltaE, isDark, toOklch } from './color.js';
-import type { Swatch } from './quantize.js';
-import type { ColorRole, Finding, Observations } from './types.js';
+import { buildTheme } from './build.js';
+import { chroma, contrastRatio, deltaE, isDark, toHex, toOklch } from './color.js';
+import { quantize, type Swatch } from './quantize.js';
+import type { BuildOptions, ColorRole, ExtractResult, Finding, Observations } from './types.js';
 import type { Rgb } from './color.js';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -79,4 +80,46 @@ export function observationsFromPalette(swatches: Swatch[]): Observations {
   if (red) set('danger', red, `red swatch (${pct(red.share)})`, 0.4);
 
   return { colors: { [dark ? 'dark' : 'light']: found }, defaultMode: dark ? 'dark' : 'light' };
+}
+
+/** Palette and role observations for RGBA pixels, with the report notes that explain them. */
+export function imageObservations(
+  rgba: Uint8Array | Uint8ClampedArray,
+  width: number,
+  height: number,
+  colors = 12,
+): { obs: Observations; notes: string[] } {
+  const swatches = quantize(rgba, width, height, { colors });
+  return {
+    obs: observationsFromPalette(swatches),
+    notes: [
+      `Palette (${swatches.length} colours): ${swatches
+        .slice(0, 8)
+        .map((s) => `${toHex(s.color)} ${Math.round(s.share * 100)}%`)
+        .join(', ')}.`,
+      'An image shows colours only: fonts, sizes, radii, spacing, shadows and motion come from the base theme unless AI refinement filled them.',
+    ],
+  };
+}
+
+/**
+ * Browser-safe image extraction: RGBA pixels (for example canvas `ImageData`) to a theme and
+ * report, without AI. `extractFromImage` is the Node version (files, decoding, optional AI).
+ */
+export function themeFromPixels(
+  rgba: Uint8Array | Uint8ClampedArray,
+  width: number,
+  height: number,
+  options: BuildOptions & { ref?: string; colors?: number } = {},
+): ExtractResult {
+  const { obs, notes } = imageObservations(rgba, width, height, options.colors);
+  const { theme, report } = buildTheme(
+    obs,
+    { kind: 'image', ref: options.ref ?? '(pixels)', notes },
+    options,
+  );
+  return {
+    theme,
+    report: { ...report, ai: { used: false, note: 'AI refinement not available here.' } },
+  };
 }

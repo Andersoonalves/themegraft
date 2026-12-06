@@ -1,6 +1,8 @@
 // Node entry: reads URLs (Playwright) and image files. The heuristics themselves are
 // browser-safe and also exported from `@themegraft/extract/palette`.
+import { lookup } from 'node:dns/promises';
 import { readFile, stat } from 'node:fs/promises';
+import { BlockList, isIP } from 'node:net';
 import {
   applyVisionHints,
   anthropicVisionProvider,
@@ -9,10 +11,9 @@ import {
   type VisionProvider,
 } from './ai.js';
 import { buildTheme, type SourceInfo } from './build.js';
-import { deltaE, toHex } from './color.js';
-import { observationsFromPalette } from './image.js';
+import { deltaE } from './color.js';
+import { imageObservations } from './image.js';
 import { collectPageSample, observationsFromPage, type PageSample } from './page.js';
-import { quantize } from './quantize.js';
 import type { AiReport, BuildOptions, ExtractResult, Observations } from './types.js';
 
 export * from './palette.js';
@@ -60,6 +61,12 @@ export interface UrlOptions extends BuildOptions, AiOptions {
   maxElementsPerRole?: number;
   /** Largest accepted HTML document, bytes. Default 5 MB. */
   maxDocumentBytes?: number;
+  /**
+   * Refuse loopback, private, link-local and other non-public addresses, for the page and every
+   * request it makes (SSRF guard). Default `false`: the CLI may read a local dev server on
+   * purpose. The MCP server turns it on (ADR 0015).
+   */
+  blockPrivateNetwork?: boolean;
 }
 
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47];
@@ -154,21 +161,10 @@ export async function extractFromImage(
     bytes = input;
   }
   const img = await decodeImage(bytes, options.maxMegapixels);
-  const swatches = quantize(img.data, img.width, img.height, { colors: options.colors ?? 12 });
-  const obs = observationsFromPalette(swatches);
+  const { obs, notes } = imageObservations(img.data, img.width, img.height, options.colors);
   const ai = await runAi(options.ai, { data: bytes, mediaType: img.mediaType }, obs);
   const ref = typeof input === 'string' ? input : '(buffer)';
-  const source: SourceInfo = {
-    kind: 'image',
-    ref,
-    notes: [
-      `Palette (${swatches.length} colours): ${swatches
-        .slice(0, 8)
-        .map((s) => `${toHex(s.color)} ${Math.round(s.share * 100)}%`)
-        .join(', ')}.`,
-      'An image shows colours only: fonts, sizes, radii, spacing, shadows and motion come from the base theme unless AI refinement filled them.',
-    ],
-  };
+  const source: SourceInfo = { kind: 'image', ref, notes };
   const { theme, report } = buildTheme(obs, source, options);
   return { theme, report: { ...report, ai } };
 }
@@ -189,6 +185,56 @@ export function checkUrl(url: string): URL {
   return parsed;
 }
 
+// Addresses that are not on the public internet (IANA special-purpose registries).
+const NON_PUBLIC = new BlockList();
+for (const [net, prefix] of [
+  ['0.0.0.0', 8],
+  ['10.0.0.0', 8],
+  ['100.64.0.0', 10],
+  ['127.0.0.0', 8],
+  ['169.254.0.0', 16],
+  ['172.16.0.0', 12],
+  ['192.0.0.0', 24],
+  ['192.168.0.0', 16],
+  ['198.18.0.0', 15],
+  ['224.0.0.0', 3],
+] as const)
+  NON_PUBLIC.addSubnet(net, prefix, 'ipv4');
+for (const [net, prefix] of [
+  ['::', 127],
+  ['fc00::', 7],
+  ['fe80::', 10],
+  ['ff00::', 8],
+] as const)
+  NON_PUBLIC.addSubnet(net, prefix, 'ipv6');
+
+/** True for loopback, private, link-local, CGNAT, multicast and reserved addresses. */
+export function isPrivateAddress(ip: string): boolean {
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)?.[1];
+  if (mapped) return NON_PUBLIC.check(mapped, 'ipv4');
+  const family = isIP(ip);
+  if (family === 0) return true;
+  return NON_PUBLIC.check(ip, family === 4 ? 'ipv4' : 'ipv6');
+}
+
+/** Throws unless every address `hostname` resolves to is public. */
+export async function assertPublicHost(hostname: string): Promise<void> {
+  const host = hostname.replace(/^\[|\]$/g, '');
+  const addresses = isIP(host)
+    ? [host]
+    : await lookup(host, { all: true }).then(
+        (list) => list.map((a) => a.address),
+        () => {
+          throw new ExtractError(`Cannot resolve "${host}".`);
+        },
+      );
+  if (addresses.length === 0 || addresses.some(isPrivateAddress)) {
+    throw new ExtractError(
+      `"${host}" is a private or local address; reading it is not allowed here.`,
+    );
+  }
+}
+
 /**
  * Opens the page in headless Chromium (Playwright), samples computed styles of representative
  * elements and maps them to the contract. With `dark`, renders again with
@@ -203,6 +249,20 @@ export async function extractFromUrl(
   const viewport = options.viewport ?? { width: 1440, height: 900 };
   const perRole = options.maxElementsPerRole ?? 40;
   const maxDoc = options.maxDocumentBytes ?? 5 * 1024 * 1024;
+  const guard = options.blockPrivateNetwork;
+  const checked = new Map<string, Promise<boolean>>();
+  const isPublic = (host: string) => {
+    if (!checked.has(host))
+      checked.set(
+        host,
+        assertPublicHost(host).then(
+          () => true,
+          () => false,
+        ),
+      );
+    return checked.get(host)!;
+  };
+  if (guard) await assertPublicHost(target.hostname);
 
   let chromium: typeof import('playwright').chromium;
   try {
@@ -230,12 +290,13 @@ export async function extractFromUrl(
     try {
       const page = await context.newPage();
       // Only web requests; audio/video are never needed for styles.
-      await page.route('**/*', (route) => {
+      await page.route('**/*', async (route) => {
         const req = route.request();
-        const protocol = new URL(req.url()).protocol;
+        const url = new URL(req.url());
         if (
-          !['http:', 'https:', 'data:', 'blob:'].includes(protocol) ||
-          req.resourceType() === 'media'
+          !['http:', 'https:', 'data:', 'blob:'].includes(url.protocol) ||
+          req.resourceType() === 'media' ||
+          (guard && /^https?:$/.test(url.protocol) && !(await isPublic(url.hostname)))
         ) {
           return route.abort();
         }
@@ -250,6 +311,16 @@ export async function extractFromUrl(
           );
         });
       if (!response) throw new ExtractError(`No response from ${target.href}.`);
+      // Routes do not see redirect hops: check them now, before any page data is used.
+      // shortcut: a hop to a private address has already been requested (blind); a proxy that
+      // vets each connection would stop it earlier, if the MCP server ever runs exposed.
+      if (guard) {
+        let hop: ReturnType<typeof response.request> | null = response.request();
+        for (; hop; hop = hop.redirectedFrom()) {
+          if (!(await isPublic(new URL(hop.url()).hostname)))
+            throw new ExtractError('The page redirected to a private or local address.');
+        }
+      }
       if (response.status() >= 400)
         throw new ExtractError(`${target.href} answered HTTP ${response.status()}.`);
       const length = Number(response.headers()['content-length'] ?? 0);

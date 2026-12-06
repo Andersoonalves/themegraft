@@ -70,3 +70,17 @@ describe('extractFromImage', () => {
     ).rejects.toThrow(/megapixels/);
   });
 });
+
+describe('themeFromPixels (browser-safe)', () => {
+  it('gives the same theme as extractFromImage for the same pixels', async () => {
+    const { drawRgba } = await import('./test-fixtures.js');
+    const { themeFromPixels } = await import('./image.js');
+    const pixels = drawRgba(400, 200, LIGHT_UI.background, lightUi());
+    const browser = themeFromPixels(pixels, 400, 200, { name: 'Violet' });
+    const node = await extractFromImage(png(400, 200, LIGHT_UI.background, lightUi()), {
+      name: 'Violet',
+    });
+    expect(browser.theme).toEqual(node.theme);
+    expect(browser.report.ai.used).toBe(false);
+  });
+});
