@@ -2,7 +2,7 @@
 
 ## 1. Start from an official theme
 
-Copy one of `themes/minimal.json`, `themes/enterprise.json` or `themes/midnight.json` from the repository. They are contract complete (every required token, light and dark) and pass WCAG 2.2 AA on the contract's contrast pairs, so you start from something valid.
+Copy one of the official themes from the repository's `themes/` folder (`minimal`, `enterprise`, `midnight`, `ember`, `prism` or `grove`). They are contract complete (every required token, light and dark) and pass WCAG 2.2 AA on the contract's contrast pairs, so you start from something valid.
 
 Change the metadata first:
 

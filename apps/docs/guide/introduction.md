@@ -29,15 +29,15 @@ The runtime never generates styles. It only toggles attributes and remembers the
 
 ## What exists today (v0.1, pre-alpha)
 
-| Piece                                                                          | State                          |
-| ------------------------------------------------------------------------------ | ------------------------------ |
-| Theme format, validation, composition, CSS compiler                            | in `@themegraft/core`          |
-| Browser runtime (theme, mode, system preference, persistence, scopes)          | `@themegraft/core/runtime`     |
-| Anti-flash inline snippet                                                      | `@themegraft/core/snippet`     |
-| Angular 20–22 adapter (provider, signals service, `[tgScope]`)                 | `@themegraft/angular`          |
-| Official themes: `minimal`, `enterprise`, `midnight` (light and dark, WCAG AA) | `themes/` in the repository    |
-| Examples: plain HTML and Angular; a [playground](./playground)                 | `examples/`, `apps/playground` |
-| npm packages                                                                   | **not published yet**          |
+| Piece                                                                                                     | State                          |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Theme format, validation, composition, CSS compiler                                                       | in `@themegraft/core`          |
+| Browser runtime (theme, mode, system preference, persistence, scopes)                                     | `@themegraft/core/runtime`     |
+| Anti-flash inline snippet                                                                                 | `@themegraft/core/snippet`     |
+| Angular 20–22 adapter (provider, signals service, `[tgScope]`)                                            | `@themegraft/angular`          |
+| Official themes: `minimal`, `enterprise`, `midnight`, `ember`, `prism`, `grove` (light and dark, WCAG AA) | `themes/` in the repository    |
+| Examples: plain HTML and Angular; a [playground](./playground)                                            | `examples/`, `apps/playground` |
+| npm packages                                                                                              | **not published yet**          |
 
 ## What does not exist yet
 

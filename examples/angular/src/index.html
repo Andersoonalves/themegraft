@@ -8,10 +8,20 @@
     <!-- Anti-flash snippet (ADR 0009): blocks first paint just long enough to set
          data-tg-theme / data-tg-mode. Generated from @themegraft/core; inline it in production. -->
     <script src="themegraft/snippet.js"></script>
+    <!-- Open-license (SIL OFL 1.1) fonts named by the official themes; system fonts are the fallback. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400..700&family=Fira+Code:wght@400..600&family=Fraunces:opsz,wght@9..144,400..700&family=Geist+Mono:wght@400..600&family=Geist:wght@400..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400..600&family=Manrope:wght@400..800&family=Plus+Jakarta+Sans:wght@400..800&family=Space+Grotesk:wght@400..700&display=swap"
+    />
     <!-- All theme CSS is static and always present; switching only changes attributes. -->
+    <link rel="stylesheet" href="themegraft/themes/ember.css" />
     <link rel="stylesheet" href="themegraft/themes/enterprise.css" />
+    <link rel="stylesheet" href="themegraft/themes/grove.css" />
     <link rel="stylesheet" href="themegraft/themes/midnight.css" />
     <link rel="stylesheet" href="themegraft/themes/minimal.css" />
+    <link rel="stylesheet" href="themegraft/themes/prism.css" />
   </head>
   <body>
     <app-root></app-root>

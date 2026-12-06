@@ -20,9 +20,9 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: { 'no-restricted-exports': ['error', { restrictDefaultExports: { direct: true } }] },
   },
-  // Config files conventionally use default exports.
+  // Config files and the VitePress theme entry conventionally use default exports.
   {
-    files: ['**/*.config.{js,ts,mjs}', '**/.vitepress/config.ts'],
+    files: ['**/*.config.{js,ts,mjs}', '**/.vitepress/config.ts', '**/.vitepress/theme/index.ts'],
     rules: { 'no-restricted-exports': 'off' },
   },
 );

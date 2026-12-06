@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vitepress dev",
-    "build": "vitepress build",
+    "themes": "node ../../tooling/scripts/build-theme-css.mjs --out public/themegraft/themes",
+    "dev": "pnpm run themes && vitepress dev",
+    "build": "pnpm run themes && vitepress build",
     "preview": "vitepress preview",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

@@ -6,7 +6,7 @@ bootstrapApplication(App, {
   providers: [
     // Must match the options the anti-flash snippet was generated with (tooling/scripts/build-theme-css.mjs).
     provideThemeGraft({
-      themes: ['enterprise', 'midnight', 'minimal'],
+      themes: ['ember', 'enterprise', 'grove', 'midnight', 'minimal', 'prism'],
       defaultTheme: 'minimal',
       defaultMode: 'system',
     }),

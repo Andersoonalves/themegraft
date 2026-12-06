@@ -53,7 +53,22 @@ pnpm build                             # builds both: apps/playground/dist, apps
 
 - [`apps/playground`](apps/playground): switch the official themes and modes on a component gallery, edit a theme JSON with live validation and preview, download the compiled CSS.
 - [`apps/docs`](apps/docs): user guides (getting started, theme format, contract, composition, SSR) and the API reference.
-- Screenshots: [playground](docs/screenshots/playground.png) · [docs home](docs/screenshots/docs-home.png).
+- Screenshots: playground in [Minimal](docs/screenshots/playground-minimal-light.png), [Midnight dark](docs/screenshots/playground-midnight-dark.png), [Ember](docs/screenshots/playground-ember-light.png), [Prism dark](docs/screenshots/playground-prism-dark.png) (every theme and mode is in [`docs/screenshots`](docs/screenshots); regenerate with `node tooling/scripts/screenshots.mjs` after `pnpm build`) · [docs home](docs/screenshots/docs-home.png).
+
+### Official themes
+
+Six themes in [`themes/`](themes), each with light and dark, contract complete and WCAG 2.2 AA on the contract's contrast pairs:
+
+| Theme        | Identity                                                                                      |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| `minimal`    | Graphite monochrome on warm paper-white, ink-black actions, hairline borders. Geist.          |
+| `enterprise` | Slate and steel blue for dense, data-heavy products; compact type, tight radii. IBM Plex.     |
+| `midnight`   | Dark-first blue-black ink lit by aurora teal; cool dawn light mode. Space Grotesk + Manrope.  |
+| `ember`      | Warm editorial: paper ivory, terracotta, espresso. Fraunces serif + Instrument Sans.          |
+| `prism`      | Vibrant: electric violet with a hot-pink spark, generous radii, springy motion. Plus Jakarta. |
+| `grove`      | Calm and natural: sage neutrals, forest green, ochre accent. Bricolage Grotesque + DM Sans.   |
+
+Fonts are open-license (SIL OFL 1.1) and always end in system fallbacks; see [the contract](docs/theme-contract.md#6-fonts-and-optional-tokens-of-the-official-themes).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Project governance: [GOVERNANCE.md](GOVERNANCE.md). Security reports: [SECURITY.md](SECURITY.md).
 
