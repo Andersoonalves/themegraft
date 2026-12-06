@@ -6,8 +6,11 @@ import type { TokenType } from './types.js';
 export const ALIAS_PATTERN = /^\{([^{}]+)\}$/;
 
 const alias = z.string().regex(ALIAS_PATTERN);
-// Strings end up inside CSS declarations: forbid what could close or escape them.
-const safeString = z.string().regex(/^[^;{}<>\\\r\n]*$/);
+// Strings end up inside CSS declarations: forbid what could close or escape them, and an
+// unclosed quote or a comment opener, which would swallow the rest of the stylesheet.
+const safeString = z
+  .string()
+  .regex(/^(?:[^;{}<>\\\r\n"'/]|\/(?!\*)|"[^;{}<>\\\r\n"]*"|'[^;{}<>\\\r\n']*')*$/);
 const unit = z.number().min(0).max(1);
 
 const hex = z.string().regex(/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/);
@@ -83,13 +86,14 @@ export const valueSchemas: Record<TokenType, z.ZodType> = {
 export const VALUE_HINTS: Record<TokenType, string> = {
   color: 'a hex color like "#1a2b3c" or { "colorSpace": "srgb", "components": [r, g, b] }',
   dimension: 'a px/rem length like "16px", "1.5rem" or { "value": 16, "unit": "px" }',
-  fontFamily: 'a font name or a non-empty array of font names (no ; { } < > or backslash)',
+  fontFamily:
+    'a font name or a non-empty array of font names (no ; { } < > backslash, unclosed quote or /*)',
   fontWeight: 'a number from 1 to 1000 or a DTCG weight name such as "bold"',
   duration: 'a time like "150ms", "0.2s" or { "value": 150, "unit": "ms" }',
   cubicBezier: 'an array [x1, y1, x2, y2] with x1 and x2 between 0 and 1',
   number: 'a number',
   shadow: 'a shadow { color, offsetX, offsetY, blur, spread, inset? } or an array of them',
-  string: 'a string without ; { } < > backslash or line breaks',
+  string: 'a string without ; { } < > backslash, line breaks, unclosed quotes or /*',
 };
 
 /** Root `$extensions["dev.themegraft"]`. Modes and contract are checked with their own codes. */

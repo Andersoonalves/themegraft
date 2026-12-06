@@ -119,6 +119,9 @@ describe('createRuntime', () => {
     );
     expect(() => runtime.setMode('sepia' as 'light')).toThrow(/Invalid mode "sepia"/);
     expect(() => createRuntime({ env: {}, themes: THEMES, defaultTheme: 'x' })).toThrow();
+    expect(() =>
+      createRuntime({ env: {}, defaultTheme: 'minimal', defaultMode: 'auto' as 'light' }),
+    ).toThrow('Invalid mode "auto"; use light, dark or system.');
   });
 
   it('scopes a theme to an element, following the page mode unless given one', () => {

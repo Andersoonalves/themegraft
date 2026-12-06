@@ -32,7 +32,7 @@ Not in v0.1: CLI, MCP server, React, Vue, Svelte, visual studio, registry. See t
 
 ## Development
 
-Requires Node 22+ and pnpm 10.
+Requires Node 22.18+ or 24.11+ (Node 23 is not supported) and pnpm 10.
 
 ```sh
 pnpm install

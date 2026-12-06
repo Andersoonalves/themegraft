@@ -75,6 +75,6 @@ export interface ResolvedTheme {
   meta: ThemeMeta;
   modes: ThemeMode[];
   defaultMode: ThemeMode;
-  /** Sorted by path. */
+  /** In source order, bases first. */
   tokens: ResolvedToken[];
 }

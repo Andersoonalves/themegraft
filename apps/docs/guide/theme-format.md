@@ -99,7 +99,7 @@ This theme is valid, but it is not **contract complete**: `validateTheme` warns 
 | `shadow`      | —                                | `{ "color", "offsetX", "offsetY", "blur", "spread", "inset"? }` or a list | `0px 1px 2px 0px #0000001a`     |
 | `string`      | any text                         | —                                                                         | as is                           |
 
-Other DTCG types (`gradient`, `typography`, `border`, …) are rejected with `INVALID_TYPE`. Strings may not contain `; { } < >`, backslashes or line breaks, so a theme cannot break out of the generated CSS.
+Other DTCG types (`gradient`, `typography`, `border`, …) are rejected with `INVALID_TYPE`. Strings may not contain `; { } < >`, backslashes, line breaks, an unclosed quote or a `/*` comment opener, so a theme cannot break out of the generated CSS. Two token paths that would compile to the same variable (`color.primaryForeground` and `color.primary.foreground`) are rejected with `INVALID_VALUE`.
 
 ## Aliases
 

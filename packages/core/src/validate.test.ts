@@ -124,6 +124,44 @@ describe('validateTheme', () => {
     expect(codes(result)).toEqual(['INVALID_VALUE']);
   });
 
+  // An open quote or comment would swallow the rest of the generated stylesheet.
+  it.each([
+    ['string', 'a"b'],
+    ['string', "it's"],
+    ['string', 'a /* b'],
+    ['fontFamily', 'Inter, "Open'],
+    ['fontFamily', ['Inter', 'x/*']],
+  ])('rejects a %s with an open quote or a comment: %j', (type, value) => {
+    expect(codes(validateTheme(makeTheme({ x: { $type: type, $value: value } })))).toEqual([
+      'INVALID_VALUE',
+    ]);
+  });
+
+  it('accepts quoted names in a written font stack', () => {
+    const theme = makeTheme({
+      x: { $type: 'fontFamily', $value: '"Open Sans", \'Noto Sans\', sans-serif' },
+    });
+    expect(validateTheme(theme).ok).toBe(true);
+  });
+
+  it('rejects two token paths that would compile to the same CSS variable', () => {
+    const result = validateTheme(
+      makeTheme({
+        color: {
+          $type: 'color',
+          primaryForeground: { $value: '#fff' },
+          primary: { foreground: { $value: '#000' } },
+        },
+      }),
+    );
+    expect(firstError(result)).toMatchObject({
+      code: 'INVALID_VALUE',
+      path: 'color.primary.foreground',
+      message:
+        'Tokens "color.primaryForeground" and "color.primary.foreground" both compile to --tg-color-primary-foreground; rename one of them.',
+    });
+  });
+
   it('rejects an alias to a token of another type', () => {
     const result = validateTheme(
       makeTheme({
