@@ -1,0 +1,60 @@
+// @vitest-environment node
+// Server behaviour (criterion 8): no browser global is read, and SSR renders without errors.
+import '@angular/compiler';
+import { Component, inject } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { renderApplication } from '@angular/platform-server';
+import { describe, expect, it, vi } from 'vitest';
+import { provideThemeGraft, ThemeGraftScopeDirective, ThemeGraftService } from './public-api.js';
+
+const accessed: string[] = [];
+
+@Component({
+  selector: 'app-root',
+  imports: [ThemeGraftScopeDirective],
+  template: `<p id="state">
+      {{ service.theme() }}/{{ service.mode() }}/{{ service.resolvedMode() }}
+    </p>
+    <section id="scope" tgScope="midnight"></section>`,
+})
+class RootComponent {
+  protected readonly service = inject(ThemeGraftService);
+  constructor() {
+    this.service.setTheme('enterprise'); // allowed on the server: in-memory only
+  }
+}
+
+describe('server (Node, no DOM globals)', () => {
+  it('renders, applies the scope as markup and never touches storage or matchMedia', async () => {
+    for (const name of ['localStorage', 'matchMedia']) {
+      vi.stubGlobal(name, new Proxy({}, { get: (_t, p) => accessed.push(`${name}.${String(p)}`) }));
+    }
+    const html = await renderApplication(
+      (context) =>
+        bootstrapApplication(
+          RootComponent,
+          {
+            providers: [
+              provideThemeGraft({
+                themes: ['minimal', 'midnight', 'enterprise'],
+                defaultTheme: 'minimal',
+              }),
+            ],
+          },
+          context,
+        ),
+      { document: '<!doctype html><html><head></head><body><app-root></app-root></body></html>' },
+    );
+    vi.unstubAllGlobals();
+
+    expect(html).toContain('enterprise/system/light');
+    expect(html).toMatch(/<section[^>]*data-tg-theme="midnight"/);
+    // The page root is left to the anti-flash snippet on the client.
+    expect(html).not.toMatch(/<html[^>]*data-tg-theme/);
+    expect(accessed).toEqual([]);
+  });
+
+  it('importing the package entry in Node does not throw', async () => {
+    await expect(import('./public-api.js')).resolves.toHaveProperty('provideThemeGraft');
+  });
+});
