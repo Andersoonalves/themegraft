@@ -50,7 +50,12 @@ const css = compileCss(resolveTheme(theme));
 const fromImage = await extractFromImage('mockup.png', { name: 'Mock-up' });
 ```
 
-`@themegraft/extract/palette` holds the same heuristics without Node APIs (for a browser: pass canvas pixels to `quantize`, then `observationsFromPalette` and `buildTheme`).
+`@themegraft/extract/palette` holds the same heuristics without Node APIs. In a browser, pass canvas pixels to `themeFromPixels(rgba, width, height, { name })`; it gives the same theme as `extractFromImage` for the same pixels.
+
+## In the playground and from an AI assistant
+
+- The [playground](./playground) has a "Generate from image or website" panel: images are read in the browser; websites are read by the local dev or preview server.
+- The [MCP server](./mcp) exposes `extract_theme_from_url` (with `--allow-network`; private addresses refused) and `extract_theme_from_image`.
 
 ## What it reads
 

@@ -16,7 +16,7 @@ Theming is usually tied to one component library or one framework. ThemeGraft ke
 - Plain HTML usage, and an Angular adapter for 20, 21 and 22 (`@themegraft/angular`).
 - A playground app and install/authoring docs.
 
-Not in v0.1: CLI, MCP server, React, Vue, Svelte, visual studio, registry. See the [roadmap](docs/roadmap.md).
+Not in v0.1: React, Vue, Svelte, visual studio, registry (the CLI and the MCP server arrived early with theme extraction). See the [roadmap](docs/roadmap.md).
 
 ## Packages
 
@@ -26,6 +26,7 @@ Not in v0.1: CLI, MCP server, React, Vue, Svelte, visual studio, registry. See t
 | `@themegraft/angular` | pre-alpha: `provideThemeGraft`, `ThemeGraftService` (signals), `tgScope` directive |
 | `@themegraft/extract` | pre-alpha: generate a theme from a website or an image (optional AI vision)        |
 | `@themegraft/cli`     | pre-alpha: `themegraft extract`, `validate`, `build`                               |
+| `@themegraft/mcp`     | pre-alpha: MCP server (stdio) for AI assistants: themes, validation, extraction    |
 
 ## Documentation
 
@@ -47,13 +48,12 @@ Examples: [`examples/vanilla`](examples/vanilla) (plain HTML + `@themegraft/core
 ### Playground and docs site (local only, nothing is hosted yet)
 
 ```sh
-pnpm --filter @themegraft/core build   # the playground uses the built core
 pnpm --filter playground dev           # playground: http://localhost:5173
 pnpm --filter docs dev                 # docs site (VitePress): http://localhost:5173 (next free port if taken)
 pnpm build                             # builds both: apps/playground/dist, apps/docs/.vitepress/dist
 ```
 
-- [`apps/playground`](apps/playground): switch the official themes and modes on a component gallery, edit a theme JSON with live validation and preview, download the compiled CSS.
+- [`apps/playground`](apps/playground): switch the official themes and modes on a component gallery, edit a theme JSON with live validation and preview, download the compiled CSS, and generate a theme from an image or a website ([screenshot](docs/screenshots/playground-generate.png)).
 - [`apps/docs`](apps/docs): user guides (getting started, theme format, contract, composition, SSR) and the API reference.
 - Screenshots: playground in [Minimal](docs/screenshots/playground-minimal-light.png), [Midnight dark](docs/screenshots/playground-midnight-dark.png), [Ember](docs/screenshots/playground-ember-light.png), [Prism dark](docs/screenshots/playground-prism-dark.png) (every theme and mode is in [`docs/screenshots`](docs/screenshots); regenerate with `node tooling/scripts/screenshots.mjs` after `pnpm build`) · [docs home](docs/screenshots/docs-home.png).
 

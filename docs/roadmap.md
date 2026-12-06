@@ -45,18 +45,18 @@ Each item names the command or test that proves it.
 | 14  | Docs site builds; install guides for vanilla and Angular followed verbatim in a fresh project work.                                                             | `pnpm --filter docs build` exit 0 + manual smoke noted in release checklist                                     |
 | 15  | Repo has LICENSE (MIT), README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue/PR templates, changesets config.                                                 | file existence check in CI                                                                                      |
 
-## Theme extraction (ADR 0015) — in progress
+## Theme extraction (ADR 0015, 0016) — done, not published
 
 Owner request: given a website, a link or an image, generate the theme (a faithful copy, or the closest possible). Deterministic by default; AI vision only when a key is configured.
 
 - Phase A (done on `main`, not published): `@themegraft/extract` (`extractFromUrl` with Playwright, `extractFromImage` with an own median-cut palette, WCAG AA contrast fixes, per-token source/confidence report, optional AI vision provider) and `@themegraft/cli` (`themegraft extract`, `validate`, `build`). Proof: `pnpm test` (heuristics, images, CLI) and `pnpm e2e` project `extract` (local fixture pages, visual palette comparison).
-- Phase B: MCP tool (`--allow-network`, private addresses refused, same limits) and a playground panel (upload an image or paste a URL served by a local helper) on `@themegraft/extract/palette`.
+- Phase B (done on `main`, not published; ADR 0016): `@themegraft/mcp` (stdio, `themegraft-mcp`) with `list_themes`, `get_theme`, `validate_theme`, `build_css`, `extract_theme_from_url` (`--allow-network`, private addresses refused unless `--allow-private-network`) and `extract_theme_from_image` (path under `--root` or base64), read-only unless `--allow-write`; and the playground panel "Generate from image or website" (image read in the browser with `themeFromPixels`, URL through a dev/preview server middleware, CLI hint on the static build). Proof: `pnpm test` (MCP tools through the SDK in-memory transport) and `pnpm e2e` projects `playground` and `playground-server`.
 - Limits stay documented in the guide "Generate a theme from a website or image".
 
 ## v0.2 — CLI + MCP (basic)
 
 - `@themegraft/cli`: `validate` and `build` exist (ADR 0015); v0.2 adds `themes` (list) — thin over core (shared with MCP).
-- `@themegraft/mcp`: stdio server (ADR 0010). Tools: `list_themes`, `get_theme`, `validate_theme`, `generate_theme_css`, `compare_themes`, `compose_theme`, `get_tokens`, `create_theme`/`update_tokens` (explicit write mode, path-restricted). Resources: schema, catalog, docs. No LLM calls, no API keys.
+- `@themegraft/mcp`: the server exists (ADR 0016: list, get, validate, build CSS, extraction). v0.2 adds `compare_themes`, `compose_theme`, `get_tokens`, `create_theme`/`update_tokens` (explicit write mode, path-restricted) and `check_contrast`. No LLM calls by default.
 - Accessibility check tool: contrast report (deterministic).
 - Acceptance: tools covered by tests using the SDK in-memory transport; read-only by default; path traversal tests.
 

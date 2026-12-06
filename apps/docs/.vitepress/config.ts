@@ -43,6 +43,7 @@ export default defineConfig({
           { text: 'SSR and no flash', link: '/guide/ssr-and-no-flash' },
           { text: 'Playground', link: '/guide/playground' },
           { text: 'Theme from a website or image', link: '/guide/extract' },
+          { text: 'Use from an AI assistant (MCP)', link: '/guide/mcp' },
         ],
       },
       {
