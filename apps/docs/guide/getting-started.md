@@ -6,7 +6,7 @@ The packages are not published. Today you can run the examples from a clone of t
 
 ## Try it from the repository
 
-Requires Node 22+ and pnpm 10.
+Requires Node 22.18+ or 24.11+ (Node 23 is not supported) and pnpm 10.
 
 ```sh
 pnpm install

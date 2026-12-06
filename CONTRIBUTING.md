@@ -11,7 +11,7 @@ Thanks for helping. ThemeGraft is pre-alpha, so small, focused changes are easie
 
 ## Setup
 
-Requires Node 22+ (see `.nvmrc`) and pnpm 10.
+Requires Node 22.18+ or 24.11+ (see `.nvmrc`; Node 23 is not supported) and pnpm 10.
 
 ```sh
 pnpm install
