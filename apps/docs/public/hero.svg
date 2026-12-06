@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360" fill="none">
+  <defs>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#1b1430" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <!-- midnight (dark) -->
+  <g transform="rotate(-8 140 150)" filter="url(#s)">
+    <rect x="30" y="50" width="250" height="190" rx="18" fill="#0f1422" stroke="#1f2639"/>
+    <rect x="52" y="74" width="90" height="10" rx="5" fill="#e9edf6"/>
+    <rect x="52" y="94" width="140" height="8" rx="4" fill="#8f9ab5"/>
+    <rect x="52" y="170" width="22" height="46" rx="5" fill="#1e3f45"/>
+    <rect x="82" y="150" width="22" height="66" rx="5" fill="#1e3f45"/>
+    <rect x="112" y="160" width="22" height="56" rx="5" fill="#1e3f45"/>
+    <rect x="142" y="132" width="22" height="84" rx="5" fill="#5ce5cd"/>
+    <rect x="190" y="190" width="70" height="26" rx="13" fill="#5ce5cd"/>
+  </g>
+  <!-- ember (light) -->
+  <g transform="rotate(3 260 170)" filter="url(#s)">
+    <rect x="150" y="80" width="250" height="190" rx="10" fill="#fffdfa" stroke="#e8ddcf"/>
+    <text x="172" y="122" font-family="Fraunces, Georgia, serif" font-size="26" font-weight="600" fill="#1d1712">$48,210</text>
+    <rect x="172" y="136" width="120" height="8" rx="4" fill="#d5c6b3"/>
+    <rect x="172" y="200" width="22" height="46" rx="3" fill="#ecc3b0"/>
+    <rect x="202" y="186" width="22" height="60" rx="3" fill="#ecc3b0"/>
+    <rect x="232" y="192" width="22" height="54" rx="3" fill="#ecc3b0"/>
+    <rect x="262" y="168" width="22" height="78" rx="3" fill="#b04722"/>
+    <rect x="310" y="220" width="70" height="26" rx="6" fill="#b04722"/>
+  </g>
+  <!-- prism (light) -->
+  <g transform="rotate(-2 200 260)" filter="url(#s)">
+    <rect x="70" y="200" width="250" height="140" rx="24" fill="#ffffff" stroke="#e3e0f4"/>
+    <circle cx="112" cy="250" r="22" fill="#6142ee"/>
+    <circle cx="140" cy="250" r="22" fill="#d02c87" fill-opacity="0.85"/>
+    <rect x="180" y="236" width="110" height="10" rx="5" fill="#15112b"/>
+    <rect x="180" y="256" width="80" height="8" rx="4" fill="#a29bc6"/>
+    <rect x="92" y="296" width="206" height="10" rx="5" fill="#efedfa"/>
+    <rect x="92" y="296" width="130" height="10" rx="5" fill="#6142ee"/>
+  </g>
+</svg>

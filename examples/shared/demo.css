@@ -1,30 +1,75 @@
 /* Shared by examples/vanilla and examples/angular. Reads only var(--tg-*) for color, type, radius,
-   spacing, shadow and motion: switching theme or mode changes the whole page without a reload. */
+   spacing, shadow and motion: switching theme or mode changes the whole page without a reload.
+   Optional tokens of the official themes (accent, success, shadow.lg, font.size.2xl,
+   font.weight.medium, font.tracking.heading) always carry a contract fallback. */
 * {
   box-sizing: border-box;
 }
+html {
+  -webkit-font-smoothing: antialiased;
+}
 body {
   margin: 0;
-  background: var(--tg-color-background);
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      60rem 30rem at 50% -10%,
+      color-mix(in oklab, var(--tg-color-primary) 10%, transparent),
+      transparent 70%
+    ),
+    var(--tg-color-background);
+  background-repeat: no-repeat;
   color: var(--tg-color-foreground);
   font-family: var(--tg-font-family-body);
   font-size: var(--tg-font-size-md);
   line-height: var(--tg-font-line-height-body);
   transition:
-    background var(--tg-motion-duration-base) var(--tg-motion-easing-standard),
+    background-color var(--tg-motion-duration-base) var(--tg-motion-easing-standard),
     color var(--tg-motion-duration-base) var(--tg-motion-easing-standard);
 }
 main {
-  max-width: 44rem;
+  max-width: 52rem;
   margin: 0 auto;
-  padding: var(--tg-space-6);
+  padding: var(--tg-space-8) var(--tg-space-5);
   display: grid;
   gap: var(--tg-space-5);
 }
 h1,
 h2 {
   font-family: var(--tg-font-family-heading);
+  font-weight: var(--tg-font-weight-bold);
+  letter-spacing: var(--tg-font-tracking-heading, normal);
+  line-height: 1.15;
   margin: 0;
+}
+h1 {
+  font-size: var(--tg-font-size-2xl, calc(var(--tg-font-size-lg) * 1.6));
+}
+h2 {
+  font-size: var(--tg-font-size-lg);
+}
+p {
+  margin: 0;
+}
+code {
+  font-family: var(--tg-font-family-mono);
+  font-size: 0.9em;
+}
+.hero {
+  display: grid;
+  gap: var(--tg-space-3);
+}
+.eyebrow {
+  font-size: var(--tg-font-size-sm);
+  font-weight: var(--tg-font-weight-medium, var(--tg-font-weight-bold));
+  color: var(--tg-color-primary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lead {
+  max-width: 38rem;
+  font-size: var(--tg-font-size-lg);
+  color: var(--tg-color-muted-foreground);
 }
 .toolbar {
   display: flex;
@@ -32,58 +77,176 @@ h2 {
   align-items: center;
   gap: var(--tg-space-3);
 }
-.toolbar label {
+.panel {
+  padding: var(--tg-space-3);
+  background: var(--tg-color-surface);
+  border: 1px solid var(--tg-color-border);
+  border-radius: var(--tg-radius-lg);
+  box-shadow: var(--tg-shadow-sm);
+}
+.select-field {
   display: flex;
   align-items: center;
   gap: var(--tg-space-2);
   color: var(--tg-color-muted-foreground);
+  font-size: var(--tg-font-size-sm);
 }
 select,
 button {
   font: inherit;
+  font-size: var(--tg-font-size-sm);
+  font-weight: var(--tg-font-weight-medium, var(--tg-font-weight-regular));
+  min-height: 2.5rem;
   color: var(--tg-color-surface-foreground);
   background: var(--tg-color-surface);
   border: 1px solid var(--tg-color-border);
   border-radius: var(--tg-radius-md);
-  padding: var(--tg-space-2) var(--tg-space-3);
+  padding: 0 var(--tg-space-4);
   cursor: pointer;
+  box-shadow: var(--tg-shadow-sm);
+  transition:
+    background-color var(--tg-motion-duration-fast) var(--tg-motion-easing-standard),
+    border-color var(--tg-motion-duration-fast) var(--tg-motion-easing-standard),
+    transform var(--tg-motion-duration-fast) var(--tg-motion-easing-standard);
 }
-button[aria-pressed='true'] {
+select {
+  min-width: 10rem;
+}
+button:hover {
+  background: color-mix(in oklab, var(--tg-color-surface) 92%, var(--tg-color-foreground));
+}
+button:active {
+  transform: translateY(1px);
+}
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--tg-color-muted);
+  border-radius: calc(var(--tg-radius-md) + 3px);
+}
+.segmented button {
+  min-height: 2.125rem;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tg-color-muted-foreground);
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--tg-color-surface);
+  color: var(--tg-color-surface-foreground);
+  box-shadow: var(--tg-shadow-sm);
+}
+button.primary {
   background: var(--tg-color-primary);
   color: var(--tg-color-primary-foreground);
   border-color: var(--tg-color-primary);
+}
+button.primary:hover {
+  background: color-mix(in oklab, var(--tg-color-primary) 88%, var(--tg-color-foreground));
 }
 button.danger {
   background: var(--tg-color-danger);
   color: var(--tg-color-danger-foreground);
   border-color: var(--tg-color-danger);
 }
+button.danger:hover {
+  background: color-mix(in oklab, var(--tg-color-danger) 88%, var(--tg-color-foreground));
+}
 :focus-visible {
   outline: 2px solid var(--tg-color-focus-ring);
   outline-offset: 2px;
 }
+.cards {
+  display: grid;
+  gap: var(--tg-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+}
 .card {
   background: var(--tg-color-surface);
   color: var(--tg-color-surface-foreground);
+  font-family: var(--tg-font-family-body); /* re-read inside a scoped card */
   border: 1px solid var(--tg-color-border);
   border-radius: var(--tg-radius-lg);
-  box-shadow: var(--tg-shadow-md);
+  box-shadow: var(--tg-shadow-lg, var(--tg-shadow-md));
   padding: var(--tg-space-5);
   display: grid;
   gap: var(--tg-space-3);
+  align-content: start;
 }
-.card p {
-  margin: 0;
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tg-space-2);
+}
+.chip {
+  padding: 2px var(--tg-space-2);
+  border-radius: 999px;
+  border: 1px solid var(--tg-color-border);
+  color: var(--tg-color-muted-foreground);
+  font-size: var(--tg-font-size-sm);
+  white-space: nowrap;
 }
 .muted {
   color: var(--tg-color-muted-foreground);
+}
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tg-space-2);
+}
+.stat-value {
+  font-family: var(--tg-font-family-heading);
+  font-size: var(--tg-font-size-2xl, calc(var(--tg-font-size-lg) * 1.6));
+  font-weight: var(--tg-font-weight-bold);
+  letter-spacing: var(--tg-font-tracking-heading, normal);
+  font-variant-numeric: tabular-nums;
+}
+.delta {
+  padding: 0 var(--tg-space-2);
+  border-radius: 999px;
+  font-size: var(--tg-font-size-sm);
+  font-weight: var(--tg-font-weight-medium, var(--tg-font-weight-bold));
+  color: color-mix(
+    in oklab,
+    var(--tg-color-success, var(--tg-color-primary)) 75%,
+    var(--tg-color-foreground)
+  );
+  background: color-mix(
+    in oklab,
+    var(--tg-color-success, var(--tg-color-primary)) 13%,
+    transparent
+  );
+}
+.meter {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--tg-color-muted);
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  width: 64%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--tg-color-primary),
+    var(--tg-color-accent, var(--tg-color-primary))
+  );
 }
 .badge {
   display: inline-block;
   background: var(--tg-color-muted);
   color: var(--tg-color-muted-foreground);
-  border-radius: var(--tg-radius-sm);
-  padding: var(--tg-space-1) var(--tg-space-2);
+  border-radius: 999px;
+  padding: var(--tg-space-1) var(--tg-space-3);
   font-family: var(--tg-font-family-mono);
   font-size: var(--tg-font-size-sm);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0s !important;
+  }
 }

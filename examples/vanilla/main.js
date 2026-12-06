@@ -1,7 +1,7 @@
 import { createRuntime } from '@themegraft/core/runtime';
 import '../shared/demo.css';
 
-const THEMES = ['enterprise', 'midnight', 'minimal'];
+const THEMES = ['ember', 'enterprise', 'grove', 'midnight', 'minimal', 'prism'];
 const runtime = createRuntime({ themes: THEMES, defaultTheme: 'minimal', defaultMode: 'system' });
 
 const select = document.querySelector('#theme-select');

@@ -1,12 +1,12 @@
 {
   "$schema": "https://themegraft.dev/schema/theme-0.1.json",
-  "$description": "Slate and indigo, compact spacing and tight corners for dense business apps.",
+  "$description": "Slate and steel blue for dense, data-heavy products. Compact type on IBM Plex, tight radii, crisp low shadows and calm, trustworthy contrast.",
   "$extensions": {
     "dev.themegraft": {
       "contract": "0.1",
       "id": "enterprise",
       "name": "Enterprise",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "license": "MIT",
       "author": "ThemeGraft",
       "tags": ["corporate", "dense", "official"],
@@ -16,176 +16,262 @@
   },
   "color": {
     "$type": "color",
-    "slate": {
+    "neutral": {
+      "0": {
+        "$value": "#ffffff"
+      },
       "50": {
-        "$value": "#f8fafc"
+        "$value": "#f4f6f9"
       },
       "100": {
-        "$value": "#f1f5f9"
+        "$value": "#ecf0f4"
       },
       "200": {
-        "$value": "#e2e8f0"
+        "$value": "#dde3ea"
       },
       "300": {
-        "$value": "#cbd5e1"
+        "$value": "#c4ceda"
       },
       "400": {
-        "$value": "#94a3b8"
+        "$value": "#93a2b5"
+      },
+      "500": {
+        "$value": "#66778d"
       },
       "600": {
-        "$value": "#475569"
+        "$value": "#4b5b70"
       },
       "700": {
-        "$value": "#334155"
+        "$value": "#35435a"
       },
       "800": {
-        "$value": "#1e293b"
+        "$value": "#222e40"
+      },
+      "850": {
+        "$value": "#19232f"
       },
       "900": {
-        "$value": "#0f172a"
+        "$value": "#121a26"
       },
       "950": {
-        "$value": "#020617"
+        "$value": "#0a1019"
       }
     },
-    "indigo": {
+    "brand": {
       "300": {
-        "$value": "#a5b4fc"
+        "$value": "#8fc1f4"
       },
       "400": {
-        "$value": "#818cf8"
+        "$value": "#62a6ee"
+      },
+      "500": {
+        "$value": "#2b7fd4"
+      },
+      "600": {
+        "$value": "#1a63b3"
       },
       "700": {
-        "$value": "#4338ca"
+        "$value": "#144f90"
+      }
+    },
+    "secondary": {
+      "400": {
+        "$value": "#41c7c1"
       },
-      "800": {
-        "$value": "#3730a3"
+      "600": {
+        "$value": "#0d7f7b"
       }
     },
     "red": {
-      "300": {
-        "$value": "#fca5a5"
+      "400": {
+        "$value": "#f47c7c"
       },
-      "700": {
-        "$value": "#b91c1c"
+      "600": {
+        "$value": "#c22f2f"
+      }
+    },
+    "green": {
+      "400": {
+        "$value": "#4fcf91"
+      },
+      "600": {
+        "$value": "#137a46"
+      }
+    },
+    "amber": {
+      "400": {
+        "$value": "#f4b949"
+      },
+      "600": {
+        "$value": "#975a06"
       }
     },
     "background": {
-      "$value": "{color.slate.50}",
+      "$value": "{color.neutral.50}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.slate.950}"
+            "dark": "{color.neutral.950}"
           }
         }
       }
     },
     "foreground": {
-      "$value": "{color.slate.900}",
+      "$value": "{color.neutral.900}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.slate.100}"
+            "dark": "{color.neutral.100}"
           }
         }
       }
     },
     "surface": {
-      "$value": "#ffffff",
+      "$value": "{color.neutral.0}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.slate.900}"
+            "dark": "{color.neutral.900}"
           }
         }
       }
     },
     "surfaceForeground": {
-      "$value": "{color.slate.900}",
+      "$value": "{color.neutral.900}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.slate.100}"
+            "dark": "{color.neutral.100}"
           }
         }
       }
     },
     "muted": {
-      "$value": "{color.slate.100}",
+      "$value": "{color.neutral.100}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.slate.800}"
+            "dark": "{color.neutral.850}"
           }
         }
       }
     },
     "mutedForeground": {
-      "$value": "{color.slate.600}",
+      "$value": "{color.neutral.600}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.slate.400}"
+            "dark": "{color.neutral.400}"
           }
         }
       }
     },
     "border": {
-      "$value": "{color.slate.300}",
+      "$value": "{color.neutral.200}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.slate.700}"
+            "dark": "{color.neutral.800}"
           }
         }
       }
     },
     "primary": {
-      "$value": "{color.indigo.700}",
+      "$value": "{color.brand.600}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.indigo.300}"
+            "dark": "{color.brand.400}"
           }
         }
       }
     },
     "primaryForeground": {
-      "$value": "#ffffff",
+      "$value": "{color.neutral.0}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.slate.950}"
+            "dark": "{color.neutral.950}"
           }
         }
       }
     },
     "danger": {
-      "$value": "{color.red.700}",
+      "$value": "{color.red.600}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.red.300}"
+            "dark": "{color.red.400}"
           }
         }
       }
     },
     "dangerForeground": {
-      "$value": "#ffffff",
+      "$value": "{color.neutral.0}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.slate.950}"
+            "dark": "{color.neutral.950}"
           }
         }
       }
     },
     "focusRing": {
-      "$value": "{color.indigo.700}",
+      "$value": "{color.brand.500}",
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": "{color.indigo.400}"
+            "dark": "{color.brand.400}"
+          }
+        }
+      }
+    },
+    "accent": {
+      "$value": "{color.secondary.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.secondary.400}"
+          }
+        }
+      }
+    },
+    "success": {
+      "$value": "{color.green.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.green.400}"
+          }
+        }
+      }
+    },
+    "successForeground": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      }
+    },
+    "warning": {
+      "$value": "{color.amber.600}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.amber.400}"
+          }
+        }
+      }
+    },
+    "warningForeground": {
+      "$value": "{color.neutral.0}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.950}"
           }
         }
       }
@@ -195,31 +281,40 @@
     "family": {
       "$type": "fontFamily",
       "body": {
-        "$value": ["IBM Plex Sans", "Segoe UI", "system-ui", "sans-serif"]
+        "$value": ["IBM Plex Sans", "ui-sans-serif", "system-ui", "sans-serif"]
       },
       "heading": {
-        "$value": ["IBM Plex Sans", "Segoe UI", "system-ui", "sans-serif"]
+        "$value": ["IBM Plex Sans", "ui-sans-serif", "system-ui", "sans-serif"]
       },
       "mono": {
-        "$value": ["IBM Plex Mono", "ui-monospace", "monospace"]
+        "$value": ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
       }
     },
     "size": {
       "$type": "dimension",
       "sm": {
-        "$value": "0.875rem"
+        "$value": "0.8125rem"
       },
       "md": {
-        "$value": "1rem"
+        "$value": "0.875rem"
       },
       "lg": {
-        "$value": "1.25rem"
+        "$value": "1.0625rem"
+      },
+      "xl": {
+        "$value": "1.375rem"
+      },
+      "2xl": {
+        "$value": "1.75rem"
       }
     },
     "weight": {
       "$type": "fontWeight",
       "regular": {
         "$value": 400
+      },
+      "medium": {
+        "$value": 500
       },
       "bold": {
         "$value": 600
@@ -230,27 +325,32 @@
       "body": {
         "$value": 1.45
       }
+    },
+    "tracking": {
+      "$type": "string",
+      "heading": {
+        "$value": "-0.01em"
+      }
     }
   },
   "radius": {
     "$type": "dimension",
     "sm": {
-      "$value": "2px"
+      "$value": "3px"
     },
     "md": {
-      "$value": "4px"
+      "$value": "5px"
     },
     "lg": {
-      "$value": "6px"
+      "$value": "8px"
     }
   },
   "space": {
-    "$type": "dimension",
     "1": {
-      "$value": "2px"
+      "$value": "4px"
     },
     "2": {
-      "$value": "4px"
+      "$value": "6px"
     },
     "3": {
       "$value": "8px"
@@ -262,57 +362,186 @@
       "$value": "16px"
     },
     "6": {
-      "$value": "24px"
+      "$value": "20px"
     },
     "7": {
-      "$value": "32px"
+      "$value": "28px"
     },
     "8": {
-      "$value": "48px"
-    }
+      "$value": "40px"
+    },
+    "$type": "dimension"
   },
   "shadow": {
     "$type": "shadow",
     "sm": {
-      "$value": {
-        "color": "#0f172a14",
-        "offsetX": "0px",
-        "offsetY": "1px",
-        "blur": "2px",
-        "spread": "0px"
-      },
+      "$value": [
+        {
+          "color": "#0f1c2e0e",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#0f1c2e09",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "1px",
+          "spread": "0px"
+        }
+      ],
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": {
-              "color": "#0000008c",
-              "offsetX": "0px",
-              "offsetY": "1px",
-              "blur": "2px",
-              "spread": "0px"
-            }
+            "dark": [
+              {
+                "color": "#00000029",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "2px",
+                "spread": "0px"
+              },
+              {
+                "color": "#0000001c",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "1px",
+                "spread": "0px"
+              },
+              {
+                "color": "#ffffff0d",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "0px",
+                "spread": "0px",
+                "inset": true
+              }
+            ]
           }
         }
       }
     },
     "md": {
-      "$value": {
-        "color": "#0f172a1f",
-        "offsetX": "0px",
-        "offsetY": "4px",
-        "blur": "12px",
-        "spread": "0px"
-      },
+      "$value": [
+        {
+          "color": "#0f1c2e0b",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#0f1c2e10",
+          "offsetX": "0px",
+          "offsetY": "4px",
+          "blur": "8px",
+          "spread": "-2px"
+        },
+        {
+          "color": "#0f1c2e12",
+          "offsetX": "0px",
+          "offsetY": "12px",
+          "blur": "24px",
+          "spread": "-6px"
+        }
+      ],
       "$extensions": {
         "dev.themegraft": {
           "mode": {
-            "dark": {
-              "color": "#000000a6",
-              "offsetX": "0px",
-              "offsetY": "4px",
-              "blur": "12px",
-              "spread": "0px"
-            }
+            "dark": [
+              {
+                "color": "#00000022",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "2px",
+                "spread": "0px"
+              },
+              {
+                "color": "#00000030",
+                "offsetX": "0px",
+                "offsetY": "4px",
+                "blur": "8px",
+                "spread": "-2px"
+              },
+              {
+                "color": "#00000037",
+                "offsetX": "0px",
+                "offsetY": "12px",
+                "blur": "24px",
+                "spread": "-6px"
+              },
+              {
+                "color": "#ffffff0d",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "0px",
+                "spread": "0px",
+                "inset": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    "lg": {
+      "$value": [
+        {
+          "color": "#0f1c2e0b",
+          "offsetX": "0px",
+          "offsetY": "2px",
+          "blur": "4px",
+          "spread": "0px"
+        },
+        {
+          "color": "#0f1c2e17",
+          "offsetX": "0px",
+          "offsetY": "12px",
+          "blur": "24px",
+          "spread": "-6px"
+        },
+        {
+          "color": "#0f1c2e25",
+          "offsetX": "0px",
+          "offsetY": "32px",
+          "blur": "64px",
+          "spread": "-16px"
+        }
+      ],
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": [
+              {
+                "color": "#00000022",
+                "offsetX": "0px",
+                "offsetY": "2px",
+                "blur": "4px",
+                "spread": "0px"
+              },
+              {
+                "color": "#00000045",
+                "offsetX": "0px",
+                "offsetY": "12px",
+                "blur": "24px",
+                "spread": "-6px"
+              },
+              {
+                "color": "#0000006e",
+                "offsetX": "0px",
+                "offsetY": "32px",
+                "blur": "64px",
+                "spread": "-16px"
+              },
+              {
+                "color": "#ffffff0d",
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "0px",
+                "spread": "0px",
+                "inset": true
+              }
+            ]
           }
         }
       }

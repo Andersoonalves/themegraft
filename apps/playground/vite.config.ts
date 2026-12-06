@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 const snippet = antiFlashSnippet({
   defaultTheme: 'minimal',
   defaultMode: 'system',
-  themes: ['enterprise', 'midnight', 'minimal'],
+  themes: ['ember', 'enterprise', 'grove', 'midnight', 'minimal', 'prism'],
 });
 
 export default defineConfig({

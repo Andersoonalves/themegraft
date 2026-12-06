@@ -100,7 +100,34 @@ Contrast pairs checked for L2, in every declared mode (`CONTRAST_PAIRS` in `@the
 - Adding optional tokens is a minor contract change. Renaming/removing a required token is a major change after 1.0; before 1.0 it is allowed with a changeset note and migration line in docs.
 - Deprecated tokens use DTCG `$deprecated` and compile as usual; validator emits a warning.
 
-## 6. Open questions
+## 6. Fonts and optional tokens of the official themes
+
+Fonts are data: a theme names a font stack, it does not load fonts. The official themes name open-license families (all SIL OFL 1.1, available on Google Fonts and as self-hostable files) and always end each stack in system fonts, so they render without any download:
+
+| Theme        | Heading             | Body              | Mono           |
+| ------------ | ------------------- | ----------------- | -------------- |
+| `minimal`    | Geist               | Geist             | Geist Mono     |
+| `enterprise` | IBM Plex Sans       | IBM Plex Sans     | IBM Plex Mono  |
+| `midnight`   | Space Grotesk       | Manrope           | JetBrains Mono |
+| `ember`      | Fraunces            | Instrument Sans   | IBM Plex Mono  |
+| `prism`      | Plus Jakarta Sans   | Plus Jakarta Sans | Fira Code      |
+| `grove`      | Bricolage Grotesque | DM Sans           | DM Mono        |
+
+The playground, examples and docs site load these families from Google Fonts; an app picks its own loading strategy (self-hosting is recommended for privacy and offline use).
+
+Besides the required tokens, the official themes define these **optional** tokens. Apps that use them should give a contract fallback, e.g. `var(--tg-color-success, var(--tg-color-primary))`:
+
+| Token                                              | Use                                             |
+| -------------------------------------------------- | ----------------------------------------------- |
+| `color.accent`                                     | secondary accent (charts, highlights)           |
+| `color.success`, `color.successForeground`         | positive status (AA as text on `color.surface`) |
+| `color.warning`, `color.warningForeground`         | pending status (AA as text on `color.surface`)  |
+| `shadow.lg`                                        | floating layers, app frames                     |
+| `font.size.xl`, `font.size.2xl`                    | page titles, KPI figures                        |
+| `font.weight.medium`                               | labels, buttons                                 |
+| `font.tracking.heading` (`string`, e.g. `-0.02em`) | heading letter-spacing                          |
+
+## 7. Open questions
 
 - Exact component token set (card, button, input, table, nav) — start with none, add when a real example needs them.
 - Typography composite tokens (DTCG `typography` type) vs flat font tokens — v0.1 uses flat tokens; composites may compile to multiple variables later.
