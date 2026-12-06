@@ -24,6 +24,8 @@ Not in v0.1: CLI, MCP server, React, Vue, Svelte, visual studio, registry. See t
 | --------------------- | ---------------------------------------------------------------------------------- |
 | `@themegraft/core`    | pre-alpha: validate, resolve, compile to CSS, runtime, anti-flash snippet          |
 | `@themegraft/angular` | pre-alpha: `provideThemeGraft`, `ThemeGraftService` (signals), `tgScope` directive |
+| `@themegraft/extract` | pre-alpha: generate a theme from a website or an image (optional AI vision)        |
+| `@themegraft/cli`     | pre-alpha: `themegraft extract`, `validate`, `build`                               |
 
 ## Documentation
 

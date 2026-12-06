@@ -18,3 +18,4 @@ One short file per decision: context, decision, alternatives, consequences. Stat
 | [0012](0012-rename-to-themegraft.md)         | Project renamed OpenTheme → ThemeGraft                       | Accepted |
 | [0013](0013-core-v0-1-details.md)            | Core v0.1: value shorthands, layer merge, default-mode block | Accepted |
 | [0014](0014-angular-adapter-details.md)      | Angular adapter and examples: details                        | Accepted |
+| [0015](0015-theme-extraction.md)             | Theme extraction from a URL or an image (`extract`, `cli`)   | Accepted |
