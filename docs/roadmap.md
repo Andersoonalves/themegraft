@@ -4,6 +4,8 @@ Phases are ordered by value and risk. Only v0.1 has binding acceptance criteria;
 
 ## v0.1 — Core + vanilla + Angular + playground
 
+**Status (2026-12-05):** built and reviewed. 13 of 15 criteria pass; 12 (CI on GitHub, Node 22) and 14 (guides in a fresh project) are partial until the repository is public and the packages are published. See [release-checklist-v0.1.md](release-checklist-v0.1.md). Not published.
+
 ### Scope
 
 - Theme file format: DTCG 2025.10 + `$extensions["dev.themegraft"]` (ADR 0001).
