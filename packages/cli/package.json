@@ -1,9 +1,30 @@
 {
   "name": "@themegraft/cli",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "ThemeGraft command line: validate and build themes, extract a theme from a URL or an image.",
   "license": "MIT",
+  "author": {
+    "name": "Anderson",
+    "url": "https://github.com/Andersoonalves"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Andersoonalves/themegraft.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/Andersoonalves/themegraft#readme",
+  "bugs": {
+    "url": "https://github.com/Andersoonalves/themegraft/issues"
+  },
+  "keywords": [
+    "themegraft",
+    "cli",
+    "design-tokens",
+    "theming",
+    "theme-generator",
+    "css-variables",
+    "dtcg"
+  ],
   "type": "module",
   "sideEffects": false,
   "engines": {
@@ -19,7 +40,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
@@ -34,5 +57,9 @@
   "devDependencies": {
     "@types/pngjs": "^6.0.5",
     "pngjs": "^7.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": false
   }
 }

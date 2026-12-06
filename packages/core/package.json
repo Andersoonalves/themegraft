@@ -1,9 +1,30 @@
 {
   "name": "@themegraft/core",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "ThemeGraft core: theme schema, validation, resolution, CSS compiler, runtime and anti-flash snippet.",
   "license": "MIT",
+  "author": {
+    "name": "Anderson",
+    "url": "https://github.com/Andersoonalves"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Andersoonalves/themegraft.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/Andersoonalves/themegraft#readme",
+  "bugs": {
+    "url": "https://github.com/Andersoonalves/themegraft/issues"
+  },
+  "keywords": [
+    "themegraft",
+    "design-tokens",
+    "theming",
+    "css-variables",
+    "dtcg",
+    "dark-mode",
+    "themes"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -22,7 +43,9 @@
     "./schema.json": "./dist/schema.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
@@ -31,5 +54,9 @@
   },
   "dependencies": {
     "zod": "^4.6.7"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": false
   }
 }

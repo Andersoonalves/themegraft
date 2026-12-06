@@ -1,6 +1,6 @@
 # @themegraft/extract
 
-Generate a [ThemeGraft](../../README.md) theme from a web page or an image. Deterministic heuristics by default; optional AI vision refinement when a key is configured. Pre-alpha, not published yet.
+Generate a [ThemeGraft](https://github.com/Andersoonalves/themegraft) theme from a web page or an image. Deterministic heuristics by default; optional AI vision refinement when a key is configured. Pre-alpha.
 
 > Copying another organisation's visual identity can infringe its trademarks or design rights. Using the result is your responsibility.
 
@@ -34,7 +34,7 @@ Options shared by both extractors: `name`, `id`, `base` (theme supplying what th
 - `report`: `tokens` (path, mode, value, source, confidence 0–1), `contrastAdjustments`, `measuredModes`, `ai`, `warnings`, `notes`.
 - `screenshot`: PNG of the rendered viewport (URL only).
 
-Limits, safety rules and the full heuristics: [docs guide](../../apps/docs/guide/extract.md) and [ADR 0015](../../docs/adr/0015-theme-extraction.md).
+Limits, safety rules and the full heuristics: [docs guide](https://github.com/Andersoonalves/themegraft/blob/main/apps/docs/guide/extract.md) and [ADR 0015](https://github.com/Andersoonalves/themegraft/blob/main/docs/adr/0015-theme-extraction.md).
 
 ## License
 

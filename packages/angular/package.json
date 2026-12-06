@@ -1,9 +1,30 @@
 {
   "name": "@themegraft/angular",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "ThemeGraft adapter for Angular 20, 21 and 22: provider, signal service and scope directive.",
   "license": "MIT",
+  "author": {
+    "name": "Anderson",
+    "url": "https://github.com/Andersoonalves"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Andersoonalves/themegraft.git",
+    "directory": "packages/angular"
+  },
+  "homepage": "https://github.com/Andersoonalves/themegraft#readme",
+  "bugs": {
+    "url": "https://github.com/Andersoonalves/themegraft/issues"
+  },
+  "keywords": [
+    "themegraft",
+    "angular",
+    "theming",
+    "design-tokens",
+    "css-variables",
+    "dark-mode",
+    "signals"
+  ],
   "sideEffects": false,
   "scripts": {
     "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json",
@@ -30,7 +51,9 @@
   },
   "publishConfig": {
     "directory": "dist",
-    "linkDirectory": false
+    "linkDirectory": false,
+    "access": "public",
+    "provenance": false
   },
   "type": "module",
   "module": "./dist/fesm2022/themegraft-angular.mjs",

@@ -6,6 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { PNG } from 'pngjs';
 import { EXIT, run } from './index.js';
 
+const { version } = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+) as { version: string };
 const minimal = new URL('../../../themes/minimal.json', import.meta.url).pathname;
 const dir = mkdtempSync(join(tmpdir(), 'tg-cli-'));
 
@@ -118,6 +121,6 @@ describe('usage', () => {
       EXIT.usage,
     );
     const v = await cli('--version');
-    expect(v).toMatchObject({ code: EXIT.ok, stdout: '0.0.0\n' });
+    expect(v).toMatchObject({ code: EXIT.ok, stdout: `${version}\n` });
   });
 });

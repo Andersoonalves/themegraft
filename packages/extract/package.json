@@ -1,9 +1,30 @@
 {
   "name": "@themegraft/extract",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "ThemeGraft extract: build a theme from a web page or an image (deterministic heuristics, optional AI vision).",
   "license": "MIT",
+  "author": {
+    "name": "Anderson",
+    "url": "https://github.com/Andersoonalves"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Andersoonalves/themegraft.git",
+    "directory": "packages/extract"
+  },
+  "homepage": "https://github.com/Andersoonalves/themegraft#readme",
+  "bugs": {
+    "url": "https://github.com/Andersoonalves/themegraft/issues"
+  },
+  "keywords": [
+    "themegraft",
+    "design-tokens",
+    "theme-generator",
+    "color-extraction",
+    "dtcg",
+    "theming",
+    "playwright"
+  ],
   "type": "module",
   "sideEffects": false,
   "engines": {
@@ -20,7 +41,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
@@ -45,5 +68,9 @@
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "@types/pngjs": "^6.0.5"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": false
   }
 }

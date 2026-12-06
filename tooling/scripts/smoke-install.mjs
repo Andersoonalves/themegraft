@@ -1,4 +1,4 @@
-// Packs @themegraft/core and @themegraft/angular, installs the tarballs into a fresh project
+// Packs every published @themegraft/* package, installs the tarballs into a fresh project
 // with npm and checks they resolve and work there (roadmap criterion 13). Run after `pnpm build`.
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,6 +12,7 @@ const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: 'inherit' 
 
 // Runs inside the fresh project: only the installed tarballs are visible from there.
 const check = `
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { compileCss, resolveTheme, validateTheme } from '@themegraft/core';
@@ -26,30 +27,53 @@ if (!compileCss(resolveTheme(theme)).includes('--tg-color-primary:')) fail('comp
 if (createRuntime({ defaultTheme: 'minimal' }).getTheme() !== 'minimal') fail('runtime');
 if (!antiFlashSnippet({ defaultTheme: 'minimal' }).includes('data-tg-theme')) fail('snippet');
 if (!schema.title?.startsWith('ThemeGraft')) fail('schema.json');
-for (const pkg of ['@themegraft/core', '@themegraft/angular']) {
+for (const pkg of ['core', 'angular', 'extract', 'cli', 'mcp'].map((n) => '@themegraft/' + n)) {
   const dir = fileURLToPath(new URL('./node_modules/' + pkg + '/', import.meta.url));
   const manifest = JSON.parse(readFileSync(dir + 'package.json', 'utf8'));
   if (JSON.stringify(manifest).includes('workspace:')) fail(pkg + ' still has a workspace: range');
   if (manifest.sideEffects !== false) fail(pkg + ' is not sideEffects: false');
+  if (manifest.private) fail(pkg + ' is still private');
+  for (const f of ['LICENSE', 'README.md']) if (!existsSync(dir + f)) fail(pkg + ' lacks ' + f);
   if (!existsSync(dir + manifest.exports['.'].types)) fail(pkg + ' types are missing');
 }
 // Resolving (not evaluating) the Angular entry checks its exports without an Angular app.
 import.meta.resolve('@themegraft/angular');
-console.log('OK: @themegraft/core and @themegraft/angular install and work from their tarballs.');
+
+// CLI and MCP server run from the installed tarballs, not from the workspace.
+const bin = (name) => fileURLToPath(new URL('./node_modules/.bin/' + name, import.meta.url));
+const help = spawnSync(bin('themegraft'), ['--help'], { encoding: 'utf8' });
+if (help.status !== 0 || !help.stdout.includes('extract')) fail('themegraft --help');
+const bad = spawnSync(bin('themegraft'), ['validate', 'minimal.json'], { encoding: 'utf8' });
+if (bad.status !== 0) fail('themegraft validate minimal.json: ' + bad.stderr);
+const mcp = spawn(bin('themegraft-mcp'), [], { stdio: ['pipe', 'pipe', 'inherit'] });
+const request = { jsonrpc: '2.0', id: 1, method: 'initialize', params: {
+  protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'smoke', version: '0' } } };
+mcp.stdin.write(JSON.stringify(request) + '\\n');
+const reply = await new Promise((resolve) => {
+  const timer = setTimeout(() => resolve(''), 15000);
+  mcp.stdout.once('data', (d) => { clearTimeout(timer); resolve(String(d)); });
+});
+mcp.kill();
+if (!reply.includes('"serverInfo"')) fail('themegraft-mcp did not answer initialize: ' + reply);
+console.log('OK: all five @themegraft packages install and work from their tarballs.');
 `;
 
 try {
-  for (const pkg of ['core', 'angular']) {
+  for (const pkg of ['core', 'angular', 'extract', 'cli', 'mcp']) {
     run('pnpm', ['pack', '--pack-destination', dir], join(root, 'packages', pkg));
   }
   const tarballs = readdirSync(dir).filter((f) => f.endsWith('.tgz'));
-  writeFileSync(join(dir, 'package.json'), '{ "name": "tg-smoke", "private": true }\n');
-  // Peers (Angular) are left out: the check does not run Angular code.
-  run(
-    'npm',
-    ['install', '--no-audit', '--no-fund', '--legacy-peer-deps', ...tarballs.map((f) => `./${f}`)],
-    dir,
+  // Direct dependencies are the tarballs; "$name" makes the packages' own ^0.1.0 ranges use them too.
+  const dependencies = Object.fromEntries(
+    tarballs.map((f) => [`@themegraft/${f.replace(/^themegraft-|-\d.*$/g, '')}`, `file:./${f}`]),
   );
+  const overrides = Object.fromEntries(Object.keys(dependencies).map((n) => [n, `$${n}`]));
+  writeFileSync(
+    join(dir, 'package.json'),
+    JSON.stringify({ name: 'tg-smoke', private: true, dependencies, overrides }) + '\n',
+  );
+  // Peers (Angular) are left out: the check does not run Angular code.
+  run('npm', ['install', '--no-audit', '--no-fund', '--legacy-peer-deps'], dir);
   cpSync(join(root, 'themes/minimal.json'), join(dir, 'minimal.json'));
   writeFileSync(join(dir, 'check.mjs'), check);
   run('node', ['check.mjs'], dir);
