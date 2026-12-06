@@ -1,1 +1,36 @@
-export {};
+// Node-safe public API: no browser global is touched here (ADR 0009).
+// DOM switching lives in `@themegraft/core/runtime`, the inline script in `@themegraft/core/snippet`.
+export {
+  CONTRAST_PAIRS,
+  EXTENSION_KEY,
+  MODE_ATTRIBUTE,
+  PREFIX,
+  REQUIRED_TOKENS,
+  STORAGE_KEYS,
+  SUPPORTED_CONTRACTS,
+  THEME_ATTRIBUTE,
+  THEME_MODES,
+  TOKEN_TYPES,
+} from './constants.js';
+export { validateTheme, type ValidateOptions } from './validate.js';
+export { resolveTheme, ThemeGraftError, type ResolveOptions } from './resolve.js';
+export {
+  compileCss,
+  cssVarName,
+  cssVariables,
+  serializeValue,
+  type CompileOptions,
+} from './compile.js';
+export type {
+  IssueCode,
+  ModePreference,
+  ResolvedTheme,
+  ResolvedToken,
+  ThemeDocument,
+  ThemeIssue,
+  ThemeMeta,
+  ThemeMode,
+  TokenOverrides,
+  TokenType,
+  ValidationResult,
+} from './types.js';
