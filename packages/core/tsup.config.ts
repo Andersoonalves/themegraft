@@ -1,9 +1,15 @@
+import { writeFileSync } from 'node:fs';
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: ['src/index.ts', 'src/runtime.ts', 'src/snippet.ts'],
   format: ['esm'],
   dts: true,
   clean: true,
   target: 'es2022',
+  // Emit the theme JSON Schema next to the bundles (exported as `@themegraft/core/schema.json`).
+  async onSuccess() {
+    const { themeJsonSchema } = await import('./src/schema.js');
+    writeFileSync('dist/schema.json', `${JSON.stringify(themeJsonSchema(), null, 2)}\n`);
+  },
 });
