@@ -6,3 +6,4 @@ pnpm-lock.yaml
 docs/00-conversa-origem.md
 docs/01-verificacao-nome.md
 CHANGELOG.md
+.vitepress/cache

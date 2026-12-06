@@ -1,0 +1,164 @@
+# `@themegraft/core`
+
+ESM only, `sideEffects: false`. Three entry points plus the JSON Schema:
+
+| Import                         | Contents                                     | Browser globals                                  |
+| ------------------------------ | -------------------------------------------- | ------------------------------------------------ |
+| `@themegraft/core`             | validate, resolve, compile, constants, types | never touched                                    |
+| `@themegraft/core/runtime`     | `createRuntime` and its types                | only through an injected or detected environment |
+| `@themegraft/core/snippet`     | `antiFlashSnippet`                           | none (returns a string)                          |
+| `@themegraft/core/schema.json` | JSON Schema of a theme file                  | —                                                |
+
+The main entry depends on Zod; `runtime` and `snippet` have no dependencies.
+
+## `validateTheme(input, options?)`
+
+```ts
+function validateTheme(input: unknown, options?: ValidateOptions): ValidationResult;
+
+interface ValidateOptions {
+  strict?: boolean; // missing required tokens become errors (contract level 1)
+  themes?: readonly unknown[]; // base themes that `extends` may name, matched by id
+  overrides?: TokenOverrides; // checked like resolveTheme's overrides
+}
+
+type ValidationResult =
+  | { ok: true; theme: ThemeDocument; warnings: ThemeIssue[] }
+  | { ok: false; errors: ThemeIssue[]; warnings: ThemeIssue[] };
+
+interface ThemeIssue {
+  code: IssueCode; // see Theme format → Validation errors
+  path: string; // e.g. "color.primary" or "$extensions.dev.themegraft.id"
+  message: string;
+}
+```
+
+Never throws. Checks metadata, names, types, values, aliases, cycles, `extends`, modes, overrides and required tokens.
+
+## `resolveTheme(theme, options?)`
+
+```ts
+function resolveTheme(theme: unknown, options?: ResolveOptions): ResolvedTheme;
+
+interface ResolveOptions {
+  themes?: readonly unknown[];
+  overrides?: TokenOverrides; // { 'color.primary': '#f00' } or { 'color.background': { dark: '#000' } }
+}
+
+interface ResolvedTheme {
+  id: string;
+  meta: ThemeMeta;
+  modes: ThemeMode[];
+  defaultMode: ThemeMode;
+  tokens: ResolvedToken[]; // in source order, bases first
+}
+
+interface ResolvedToken {
+  path: string;
+  type: TokenType;
+  values: Partial<Record<ThemeMode, unknown>>; // concrete DTCG value per declared mode
+  description?: string;
+  deprecated?: boolean | string;
+}
+```
+
+Composes (`extends`, own tokens, overrides) and resolves aliases. Throws `ThemeGraftError` when the theme is invalid; its `issues` are the same as `validateTheme`'s errors. `ResolvedTheme` is the documented intermediate shape: other outputs can be built from it.
+
+## `compileCss(resolved, options?)`
+
+```ts
+function compileCss(theme: ResolvedTheme, options?: { minify?: boolean }): string;
+```
+
+One block with every variable for the default mode, then one block per other mode with only the differences. Deterministic: the same input gives the same CSS.
+
+## Helpers
+
+```ts
+cssVarName('color.surfaceForeground'); // '--tg-color-surface-foreground'
+cssVariables(resolved, 'dark'); // { '--tg-color-background': '#0b0f19', … } (default: defaultMode)
+serializeValue('fontFamily', ['Inter', 'JetBrains Mono']); // 'Inter, "JetBrains Mono"'
+```
+
+`cssVariables` throws if two token paths map to the same variable name.
+
+## `ThemeGraftError`
+
+`Error` subclass thrown by `resolveTheme` (and by anything that calls it). `error.issues: ThemeIssue[]`; the message lists every issue.
+
+## Constants
+
+| Name                  | Value                                                            |
+| --------------------- | ---------------------------------------------------------------- |
+| `PREFIX`              | `'tg'`                                                           |
+| `EXTENSION_KEY`       | `'dev.themegraft'`                                               |
+| `THEME_ATTRIBUTE`     | `'data-tg-theme'`                                                |
+| `MODE_ATTRIBUTE`      | `'data-tg-mode'`                                                 |
+| `STORAGE_KEYS`        | `{ theme: 'tg:theme', mode: 'tg:mode' }`                         |
+| `SUPPORTED_CONTRACTS` | `['0.1']`                                                        |
+| `THEME_MODES`         | `['light', 'dark']`                                              |
+| `TOKEN_TYPES`         | the nine supported `$type` values                                |
+| `REQUIRED_TOKENS`     | the contract's required token paths                              |
+| `CONTRAST_PAIRS`      | `{ foreground, background, min }[]` checked for contract level 2 |
+
+Types exported: `IssueCode`, `ModePreference`, `ResolvedTheme`, `ResolvedToken`, `ThemeDocument`, `ThemeIssue`, `ThemeMeta`, `ThemeMode`, `TokenOverrides`, `TokenType`, `ValidationResult`, `ValidateOptions`, `ResolveOptions`, `CompileOptions`.
+
+## `createRuntime(options)` — `@themegraft/core/runtime`
+
+```ts
+function createRuntime(options: RuntimeOptions): ThemeRuntime;
+
+interface RuntimeOptions {
+  defaultTheme: string; // used when nothing valid is stored
+  defaultMode?: ModePreference; // 'light' | 'dark' | 'system' (default 'system')
+  themes?: readonly string[]; // known ids; others are rejected / ignored when stored
+  env?: RuntimeEnv; // default: browser globals if present, else nothing (server)
+  storage?: StorageLike | null; // overrides env.storage; null turns persistence off
+  storageKeys?: { theme: string; mode: string }; // default { theme: 'tg:theme', mode: 'tg:mode' }
+}
+
+interface RuntimeEnv {
+  document?: Document;
+  storage?: StorageLike | null;
+  matchMedia?: (query: string) => MediaQueryList;
+}
+
+interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+interface ThemeRuntime {
+  getTheme(): string;
+  setTheme(id: string): void; // throws for unknown ids; persists
+  getMode(): ModePreference; // the choice
+  getResolvedMode(): ThemeMode; // what is applied
+  setMode(mode: ModePreference): void; // persists
+  toggleMode(): void; // opposite of the applied mode, stored as an explicit choice
+  applyScope(element: Element, themeId: string, mode?: ThemeMode): void;
+  removeScope(element: Element): void;
+  subscribe(listener: (state: RuntimeState) => void): () => void;
+  destroy(): void; // stops following the system preference; attributes stay
+}
+
+interface RuntimeState {
+  theme: string;
+  mode: ModePreference;
+  resolvedMode: ThemeMode;
+}
+```
+
+The runtime only sets `data-tg-theme` and `data-tg-mode` (on `<html>` and on scope elements); it never writes styles. Blocked or full storage is tolerated: the choice still applies for the page.
+
+## `antiFlashSnippet(options)` — `@themegraft/core/snippet`
+
+```ts
+function antiFlashSnippet(options: {
+  defaultTheme: string;
+  defaultMode?: ModePreference;
+  themes?: readonly string[];
+  storageKeys?: { theme: string; mode: string };
+}): string;
+```
+
+Returns the JavaScript to put in a `<script>` in `<head>`. See [SSR and no flash](/guide/ssr-and-no-flash).

@@ -11,6 +11,7 @@ export default tseslint.config(
       '**/.angular/**',
       '**/public/themegraft/**',
       '**/out-tsc/**',
+      '**/.vitepress/cache/**',
     ],
   },
   js.configs.recommended,
@@ -21,7 +22,7 @@ export default tseslint.config(
   },
   // Config files conventionally use default exports.
   {
-    files: ['**/*.config.{js,ts,mjs}'],
+    files: ['**/*.config.{js,ts,mjs}', '**/.vitepress/config.ts'],
     rules: { 'no-restricted-exports': 'off' },
   },
 );
