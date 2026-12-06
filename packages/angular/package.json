@@ -1,0 +1,13 @@
+{
+  "name": "@themegraft/angular",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ThemeGraft Angular adapter. Skeleton; ng-packagr build and implementation arrive in Stage 3.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "build": "node -e \"console.log('@themegraft/angular: skeleton, ng-packagr build added in Stage 3')\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

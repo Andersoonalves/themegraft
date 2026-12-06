@@ -1,0 +1,22 @@
+{
+  "name": "@themegraft/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ThemeGraft core: theme schema, validation, resolution, CSS compiler and runtime. Skeleton; logic arrives in Stage 2.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}
