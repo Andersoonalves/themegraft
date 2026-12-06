@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ThemeGraft: Angular example</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Anti-flash snippet (ADR 0009): blocks first paint just long enough to set
+         data-tg-theme / data-tg-mode. Generated from @themegraft/core; inline it in production. -->
+    <script src="themegraft/snippet.js"></script>
+    <!-- All theme CSS is static and always present; switching only changes attributes. -->
+    <link rel="stylesheet" href="themegraft/themes/enterprise.css" />
+    <link rel="stylesheet" href="themegraft/themes/midnight.css" />
+    <link rel="stylesheet" href="themegraft/themes/minimal.css" />
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

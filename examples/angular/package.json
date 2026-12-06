@@ -1,0 +1,26 @@
+{
+  "name": "example-angular",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "themes": "node ../../tooling/scripts/build-theme-css.mjs --out public/themegraft/themes --snippet public/themegraft/snippet.js",
+    "start": "pnpm run themes && ng serve",
+    "build": "pnpm run themes && ng build",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@themegraft/angular": "workspace:*",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.2"
+  }
+}
