@@ -2,7 +2,7 @@
   "name": "@themegraft/core",
   "version": "0.0.0",
   "private": true,
-  "description": "ThemeGraft core: theme schema, validation, resolution, CSS compiler and runtime. Skeleton; logic arrives in Stage 2.",
+  "description": "ThemeGraft core: theme schema, validation, resolution, CSS compiler, runtime and anti-flash snippet.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -10,13 +10,26 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./runtime": {
+      "types": "./dist/runtime.d.ts",
+      "import": "./dist/runtime.js"
+    },
+    "./snippet": {
+      "types": "./dist/snippet.d.ts",
+      "import": "./dist/snippet.js"
+    },
+    "./schema.json": "./dist/schema.json"
   },
   "files": [
     "dist"
   ],
   "scripts": {
     "build": "tsup",
+    "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

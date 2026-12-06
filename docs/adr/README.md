@@ -16,3 +16,4 @@ One short file per decision: context, decision, alternatives, consequences. Stat
 | [0010](0010-mcp-transport-and-safety.md)     | MCP: stdio, deterministic, read-only by default (v0.2)       | Accepted |
 | [0011](0011-modes-composition-css-output.md) | Modes, composition precedence, CSS output model              | Accepted |
 | [0012](0012-rename-to-themegraft.md)         | Project renamed OpenTheme → ThemeGraft                       | Accepted |
+| [0013](0013-core-v0-1-details.md)            | Core v0.1: value shorthands, layer merge, default-mode block | Accepted |

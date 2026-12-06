@@ -1,0 +1,338 @@
+{
+  "$schema": "https://themegraft.dev/schema/theme-0.1.json",
+  "$description": "Deep indigo night with a violet accent. Dark by default, with a light variant.",
+  "$extensions": {
+    "dev.themegraft": {
+      "contract": "0.1",
+      "id": "midnight",
+      "name": "Midnight",
+      "version": "1.0.0",
+      "license": "MIT",
+      "author": "ThemeGraft",
+      "tags": ["dark", "official"],
+      "modes": ["dark", "light"],
+      "defaultMode": "dark"
+    }
+  },
+  "color": {
+    "$type": "color",
+    "night": {
+      "50": {
+        "$value": "#f8f7ff"
+      },
+      "100": {
+        "$value": "#ede9fe"
+      },
+      "200": {
+        "$value": "#c9c3e6"
+      },
+      "300": {
+        "$value": "#a29dc4"
+      },
+      "600": {
+        "$value": "#4c4577"
+      },
+      "700": {
+        "$value": "#2a2650"
+      },
+      "800": {
+        "$value": "#1b1838"
+      },
+      "900": {
+        "$value": "#12102a"
+      },
+      "950": {
+        "$value": "#0a0918"
+      }
+    },
+    "violet": {
+      "300": {
+        "$value": "#c4b5fd"
+      },
+      "400": {
+        "$value": "#a78bfa"
+      },
+      "700": {
+        "$value": "#6d28d9"
+      },
+      "800": {
+        "$value": "#5b21b6"
+      },
+      "950": {
+        "$value": "#1e1b4b"
+      }
+    },
+    "rose": {
+      "400": {
+        "$value": "#fb7185"
+      },
+      "700": {
+        "$value": "#be123c"
+      }
+    },
+    "background": {
+      "$value": "{color.night.950}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": "{color.night.50}"
+          }
+        }
+      }
+    },
+    "foreground": {
+      "$value": "{color.night.100}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": "{color.violet.950}"
+          }
+        }
+      }
+    },
+    "surface": {
+      "$value": "{color.night.900}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": "#ffffff"
+          }
+        }
+      }
+    },
+    "surfaceForeground": {
+      "$value": "{color.night.100}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": "{color.violet.950}"
+          }
+        }
+      }
+    },
+    "muted": {
+      "$value": "{color.night.800}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": "{color.night.100}"
+          }
+        }
+      }
+    },
+    "mutedForeground": {
+      "$value": "{color.night.300}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": "{color.night.600}"
+          }
+        }
+      }
+    },
+    "border": {
+      "$value": "{color.night.700}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": "{color.night.200}"
+          }
+        }
+      }
+    },
+    "primary": {
+      "$value": "{color.violet.400}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": "{color.violet.700}"
+          }
+        }
+      }
+    },
+    "primaryForeground": {
+      "$value": "{color.night.950}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": "#ffffff"
+          }
+        }
+      }
+    },
+    "danger": {
+      "$value": "{color.rose.400}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": "{color.rose.700}"
+          }
+        }
+      }
+    },
+    "dangerForeground": {
+      "$value": "{color.night.950}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": "#ffffff"
+          }
+        }
+      }
+    },
+    "focusRing": {
+      "$value": "{color.violet.300}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": "{color.violet.700}"
+          }
+        }
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "body": {
+        "$value": ["Inter", "system-ui", "sans-serif"]
+      },
+      "heading": {
+        "$value": ["Space Grotesk", "Inter", "system-ui", "sans-serif"]
+      },
+      "mono": {
+        "$value": ["JetBrains Mono", "ui-monospace", "monospace"]
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "0.875rem"
+      },
+      "md": {
+        "$value": "1rem"
+      },
+      "lg": {
+        "$value": "1.25rem"
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": {
+        "$value": 400
+      },
+      "bold": {
+        "$value": 700
+      }
+    },
+    "lineHeight": {
+      "$type": "number",
+      "body": {
+        "$value": 1.6
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm": {
+      "$value": "6px"
+    },
+    "md": {
+      "$value": "10px"
+    },
+    "lg": {
+      "$value": "16px"
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "1": {
+      "$value": "4px"
+    },
+    "2": {
+      "$value": "8px"
+    },
+    "3": {
+      "$value": "12px"
+    },
+    "4": {
+      "$value": "16px"
+    },
+    "5": {
+      "$value": "24px"
+    },
+    "6": {
+      "$value": "32px"
+    },
+    "7": {
+      "$value": "48px"
+    },
+    "8": {
+      "$value": "64px"
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "sm": {
+      "$value": {
+        "color": "#00000080",
+        "offsetX": "0px",
+        "offsetY": "1px",
+        "blur": "2px",
+        "spread": "0px"
+      },
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": {
+              "color": "#1e1b4b14",
+              "offsetX": "0px",
+              "offsetY": "1px",
+              "blur": "2px",
+              "spread": "0px"
+            }
+          }
+        }
+      }
+    },
+    "md": {
+      "$value": {
+        "color": "#000000a6",
+        "offsetX": "0px",
+        "offsetY": "4px",
+        "blur": "12px",
+        "spread": "0px"
+      },
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "light": {
+              "color": "#1e1b4b24",
+              "offsetX": "0px",
+              "offsetY": "4px",
+              "blur": "12px",
+              "spread": "0px"
+            }
+          }
+        }
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "fast": {
+        "$value": "140ms"
+      },
+      "base": {
+        "$value": "240ms"
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": [0.3, 0, 0, 1]
+      }
+    }
+  }
+}
