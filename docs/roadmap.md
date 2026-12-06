@@ -1,0 +1,72 @@
+# ThemeGraft — Roadmap
+
+Phases are ordered by value and risk. Only v0.1 has binding acceptance criteria; later phases are intent and may change.
+
+## v0.1 — Core + vanilla + Angular + playground
+
+### Scope
+
+- Theme file format: DTCG 2025.10 + `$extensions["dev.themegraft"]` (ADR 0001).
+- Validation (schema + references + cycles + type checks) with clear error messages.
+- Compiler: theme JSON → CSS custom properties (`--tg-*`) (ADR 0002, 0003, 0011).
+- Light/dark modes per theme; composition via `extends` and explicit overrides; scoping by element.
+- Runtime: set theme/mode, scopes, system preference, persistence, no reload, anti-flash snippet (ADR 0009).
+- Vanilla usage (plain HTML, no build tool required).
+- `@themegraft/angular` for Angular 20+ (standalone provider, service, scope directive).
+- Playground app showing 3 themes × light/dark in plain HTML and Angular.
+- Docs: install guides, theme authoring guide, contract.
+- Repo: monorepo, CI, contribution/governance docs, changesets.
+
+### Out of v0.1
+
+CLI, MCP, React, Vue, Svelte, Studio, Registry, Layout Engine, Angular Material/PrimeNG/Tailwind adapters, visual regression suite, Inspector, Migration Assistant.
+
+### Acceptance criteria (verifiable)
+
+Each item names the command or test that proves it.
+
+| # | Criterion | Proof |
+|---|-----------|-------|
+| 1 | A valid theme JSON compiles to CSS containing `--tg-*` variables for every token, per mode. | `pnpm --filter @themegraft/core test` — compiler snapshot tests green |
+| 2 | Invalid themes are rejected with path + message: unknown type, unresolved reference, circular reference, bad color, missing required `dev.themegraft` metadata. | core validation tests green (one test per error class) |
+| 3 | Composition: `extends` + overrides resolve in the documented order; result is deterministic. | resolver tests incl. conflict cases green |
+| 4 | Runtime `setTheme`, `setMode`, `toggleMode`, `getTheme`, `getMode`, `applyScope`, `removeScope` change `data-tg-theme` / `data-tg-mode` with no reload. | runtime unit tests (jsdom/happy-dom) + Playwright e2e on playground |
+| 5 | Choice persists across reload (localStorage default; pluggable storage). | Playwright e2e: set theme, reload, theme kept |
+| 6 | System dark preference is honored when mode is `system`. | e2e with `colorScheme: 'dark'` emulation |
+| 7 | A scoped element shows a different theme than the page. | e2e computed-style assertion on two elements |
+| 8 | No browser API is touched at import or at server render time. | core + angular tests run in a `node` environment: import and `renderToString`-style init do not throw |
+| 9 | Anti-flash snippet applies saved theme before first paint (attributes set in `<head>`). | e2e: attribute present at `DOMContentLoaded` before body paint; no wrong-theme frame in screenshot-on-load test |
+| 10 | Vanilla example works from plain HTML with only the built CSS + ESM runtime. | e2e on `examples/vanilla` |
+| 11 | Angular 20 example uses `provideThemeGraft()` + `ThemeGraftService`; theme switching works. | e2e on `examples/angular` + `ng-packagr` build exit 0 |
+| 12 | Build, lint, typecheck, unit and e2e tests pass in CI on Node 22 and 24. | green CI run on a clean clone |
+| 13 | Packages build with correct `exports`, types, and `sideEffects: false`; tarball install works in a fresh project. | `pnpm pack` + install smoke test script |
+| 14 | Docs site builds; install guides for vanilla and Angular followed verbatim in a fresh project work. | `pnpm --filter docs build` exit 0 + manual smoke noted in release checklist |
+| 15 | Repo has LICENSE (MIT), README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue/PR templates, changesets config. | file existence check in CI |
+
+## v0.2 — CLI + MCP (basic)
+
+- `@themegraft/cli`: `validate`, `build`, `themes` (list) — thin over core (shared with MCP).
+- `@themegraft/mcp`: stdio server (ADR 0010). Tools: `list_themes`, `get_theme`, `validate_theme`, `generate_theme_css`, `compare_themes`, `compose_theme`, `get_tokens`, `create_theme`/`update_tokens` (explicit write mode, path-restricted). Resources: schema, catalog, docs. No LLM calls, no API keys.
+- Accessibility check tool: contrast report (deterministic).
+- Acceptance: tools covered by tests using the SDK in-memory transport; read-only by default; path traversal tests.
+
+## v0.3 — React
+
+- `@themegraft/react`: `ThemeGraftProvider`, `useTheme`, `useThemeMode`; SSR-safe.
+- Example with Tailwind and one with shadcn/ui token mapping.
+- Acceptance: same e2e suite as Angular, run against a React example.
+
+## v0.4 — Integrations and layouts (exploratory)
+
+- Optional mapping packages: Angular Material, PrimeNG, Tailwind.
+- Layout presets (classes/config only, no routing).
+- Streamable HTTP transport for MCP if a real need appears.
+
+## Later (unscheduled)
+
+Studio (visual editor), Theme Registry (Git-based first), Inspector (extract tokens from existing CSS), Migration Assistant, Vue/Svelte/Web Components adapters, Figma import, visual regression.
+
+## Rules for changing the roadmap
+
+- A phase is added or reordered by PR editing this file; rationale goes in the PR description.
+- Scope moves out of a phase freely; scope moves in only with a matching cut.
