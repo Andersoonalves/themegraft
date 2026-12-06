@@ -21,11 +21,15 @@ export function antiFlashSnippet(options: AntiFlashOptions): string {
   if (!THEME_ID_PATTERN.test(options.defaultTheme)) {
     throw new Error(`Invalid default theme id "${options.defaultTheme}".`);
   }
+  const mode = options.defaultMode ?? 'system';
+  if (!['light', 'dark', 'system'].includes(mode)) {
+    throw new Error(`Invalid default mode "${String(mode)}"; use light, dark or system.`);
+  }
   const keys = options.storageKeys ?? STORAGE_KEYS;
   const args = [
     js([keys.theme, keys.mode]),
     js(options.defaultTheme),
-    js(options.defaultMode ?? 'system'),
+    js(mode),
     js(options.themes ?? null),
   ].join(',');
   return (

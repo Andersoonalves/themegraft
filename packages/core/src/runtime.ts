@@ -102,6 +102,8 @@ export function createRuntime(options: RuntimeOptions): ThemeRuntime {
 
   if (!isTheme(options.defaultTheme))
     throw new Error(`Unknown default theme "${options.defaultTheme}".`);
+  if (options.defaultMode !== undefined && !isMode(options.defaultMode))
+    throw new Error(`Invalid mode "${String(options.defaultMode)}"; use light, dark or system.`);
   const storedTheme = read(keys.theme);
   const storedMode = read(keys.mode);
   let theme = isTheme(storedTheme) ? storedTheme : options.defaultTheme;

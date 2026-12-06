@@ -65,5 +65,8 @@ describe('antiFlashSnippet', () => {
       new TextEncoder().encode(antiFlashSnippet({ defaultTheme: 'minimal' })).length,
     ).toBeLessThan(1024);
     expect(() => antiFlashSnippet({ defaultTheme: 'Bad Id' })).toThrow();
+    expect(() =>
+      antiFlashSnippet({ defaultTheme: 'minimal', defaultMode: 'auto' as 'light' }),
+    ).toThrow('Invalid default mode "auto"; use light, dark or system.');
   });
 });
