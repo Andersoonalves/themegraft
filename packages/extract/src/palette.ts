@@ -19,7 +19,7 @@ export {
   type Rgb,
 } from './color.js';
 export { mergeSwatches, quantize, type QuantizeOptions, type Swatch } from './quantize.js';
-export { observationsFromPalette } from './image.js';
+export { imageObservations, observationsFromPalette, themeFromPixels } from './image.js';
 export {
   collectPageSample,
   observationsFromPage,
@@ -35,6 +35,7 @@ export {
   fixContrast,
   pushContrast,
   slugify,
+  summarizeExtraction,
   type SourceInfo,
 } from './build.js';
 export {

@@ -38,6 +38,9 @@ describe('buildTheme', () => {
     const v = (p: string, m: 'light' | 'dark') =>
       resolved.tokens.find((t) => t.path === p)!.values[m];
     expect(v('color.primary', 'light')).toBe('#0f766e');
+    // Optional tokens of the base: the accent follows primary, the rest is copied.
+    expect(v('color.accent', 'light')).toBe('#0f766e');
+    expect(v('color.success', 'light')).toBeDefined();
     expect(v('color.background', 'light')).toBe('#f8fafc');
     expect(isDark(c(v('color.background', 'dark') as string))).toBe(true);
     expect(report.measuredModes).toEqual(['light']);

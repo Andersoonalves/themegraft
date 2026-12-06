@@ -2,6 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { compileCss, resolveTheme, validateTheme, type ThemeIssue } from '@themegraft/core';
 import {
+  summarizeExtraction,
   ExtractError,
   extractFromImage,
   extractFromUrl,
@@ -50,36 +51,8 @@ const isUrl = (source: string) =>
   /^[a-z][a-z0-9+.-]+:/i.test(source) && !/^[a-z]:[\\/]/i.test(source);
 
 function summary(result: ExtractResult, written: string[]): string {
-  const { theme, report } = result;
-  const meta = theme.$extensions['dev.themegraft'];
-  const mode = meta.defaultMode ?? 'light';
-  const colors = report.tokens
-    .filter(
-      (t) =>
-        t.mode === mode &&
-        [
-          'color.background',
-          'color.foreground',
-          'color.surface',
-          'color.primary',
-          'color.danger',
-        ].includes(t.path),
-    )
-    .map((t) => `${t.path.slice(6)} ${String(t.value)}`)
-    .join(', ');
-  const weak = report.tokens.filter((t) => t.confidence < 0.5).length;
   const lines = [
-    `Theme "${meta.name}" (${meta.id}), default mode ${mode}; measured: ${report.measuredModes.join(', ') || 'none'}; ${report.tokens.length} values.`,
-    `Key colours (${mode}): ${colors}.`,
-    `Contrast fixes: ${report.contrastAdjustments.length}${report.contrastAdjustments
-      .map(
-        (a) =>
-          `\n  ${a.mode} ${a.token} ${a.from} -> ${a.to} (${a.ratioBefore} -> ${a.ratioAfter}, min ${a.min} on ${a.against})`,
-      )
-      .join('')}`,
-    `Low confidence (base theme or derived): ${weak} of ${report.tokens.length} values.`,
-    `AI: ${report.ai.note}`,
-    ...report.notes.map((n) => `Note: ${n}`),
+    ...summarizeExtraction(result),
     ...(written.length ? [`Wrote ${written.join(', ')}`] : []),
   ];
   return `${lines.join('\n')}\n`;

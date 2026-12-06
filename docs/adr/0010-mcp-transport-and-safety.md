@@ -1,6 +1,6 @@
 # ADR 0010 — MCP (v0.2): stdio transport, deterministic, read-only by default
 
-Status: Accepted (2026-12-05) — for implementation in v0.2
+Status: Accepted (2026-12-05) — for implementation in v0.2. Amended by [ADR 0016](0016-mcp-and-playground-extraction.md): the server ships earlier with a smaller tool set, `--root` instead of `--themes-dir`, and opt-in network access for extraction.
 
 ## Context
 

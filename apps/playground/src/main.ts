@@ -1,5 +1,6 @@
 import { compileCss, resolveTheme, validateTheme, type ThemeIssue } from '@themegraft/core';
 import { createRuntime, type ModePreference, type RuntimeState } from '@themegraft/core/runtime';
+import { themeFromPixels, type ExtractResult } from '@themegraft/extract/palette';
 import ember from '../../../themes/ember.json';
 import enterprise from '../../../themes/enterprise.json';
 import grove from '../../../themes/grove.json';
@@ -186,18 +187,200 @@ editor.addEventListener('input', () => {
 });
 $<HTMLButtonElement>('#load-theme').addEventListener('click', loadSelectedTheme);
 stopButton.addEventListener('click', stopPreview);
-downloadButton.addEventListener('click', () => {
-  if (!exported) return;
-  const url = URL.createObjectURL(new Blob([exported.css], { type: 'text/css' }));
-  const link = Object.assign(document.createElement('a'), {
-    href: url,
-    download: `${exported.id}.css`,
-  });
-  link.click();
+function download(name: string, content: string, type: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url));
+}
+downloadButton.addEventListener('click', () => {
+  if (exported) download(`${exported.id}.css`, exported.css, 'text/css');
 });
 // The demo form only shows field states.
 $<HTMLFormElement>('form').addEventListener('submit', (event) => event.preventDefault());
+
+// --- Generate from image or website -------------------------------------------------------
+
+const result = $<HTMLElement>('#generate-result');
+const dropzone = $<HTMLLabelElement>('#generate .dropzone');
+const imageInput = $<HTMLInputElement>('#image-input');
+const urlForm = $<HTMLFormElement>('#url-form');
+const urlInput = $<HTMLInputElement>('#url-input');
+const urlSubmit = $<HTMLButtonElement>('#url-submit');
+const KEY_ROLES = ['background', 'surface', 'foreground', 'primary', 'danger'];
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+
+function busy(message: string) {
+  result.setAttribute('aria-busy', 'true');
+  result.replaceChildren(el('p', 'status status-busy', message));
+}
+
+function showGenerateError(message: string, extra?: Node) {
+  result.removeAttribute('aria-busy');
+  result.replaceChildren(el('p', 'status status-error', message));
+  if (extra) result.append(extra);
+}
+
+/** Opens the generated theme in the editor (live preview) and shows its report. */
+function showGenerated({ theme, report }: Pick<ExtractResult, 'theme' | 'report'>) {
+  const meta = theme.$extensions['dev.themegraft'];
+  const mode = meta.defaultMode ?? 'light';
+  editor.value = JSON.stringify(theme, null, 2);
+  dirty = true;
+  update(true);
+
+  const chips = el('ul', 'key-colors', '');
+  chips.setAttribute('aria-label', `Key colours (${mode} mode)`);
+  for (const role of KEY_ROLES) {
+    const value = String(
+      report.tokens.find((t) => t.path === `color.${role}` && t.mode === mode)?.value,
+    );
+    const chip = el('li', 'key-color', '');
+    const dot = el('span', 'key-dot', '');
+    dot.style.background = value;
+    chip.append(dot, el('span', 'key-name', role), el('code', 'key-value', value));
+    chips.append(chip);
+  }
+  const weak = report.tokens.filter((t) => t.confidence < 0.5).length;
+  const facts = el('ul', 'facts small', '');
+  facts.append(
+    el('li', '', `Measured: ${report.measuredModes.join(' and ') || 'nothing'} (the rest derived)`),
+    el('li', '', `${weak} of ${report.tokens.length} values from the base theme or derived`),
+    el('li', '', `${report.contrastAdjustments.length} contrast fix(es) · ${report.ai.note}`),
+  );
+  const fixes = el('ul', 'issues', '');
+  for (const a of report.contrastAdjustments) {
+    const item = el('li', 'issue', '');
+    item.append(
+      el('code', '', a.token),
+      ` ${a.mode}: ${a.from} → ${a.to} (${a.ratioBefore} → ${a.ratioAfter}:1 on `,
+      el('code', '', a.against),
+      ')',
+    );
+    fixes.append(item);
+  }
+
+  const table = document.createElement('table');
+  table.className = 'report-table';
+  const head = table.createTHead().insertRow();
+  for (const h of ['Token', 'Mode', 'Value', 'Source', 'Confidence']) {
+    head.append(Object.assign(document.createElement('th'), { scope: 'col', textContent: h }));
+  }
+  const body = table.createTBody();
+  for (const t of report.tokens) {
+    const row = body.insertRow();
+    for (const cell of [
+      t.path,
+      t.mode ?? '',
+      JSON.stringify(t.value),
+      t.source,
+      t.confidence.toFixed(2),
+    ]) {
+      row.insertCell().textContent = cell;
+    }
+  }
+  const details = el('details', 'report-details', '');
+  details.append(el('summary', '', 'Full report'), el('div', 'report-scroll', ''));
+  details.lastElementChild!.append(table);
+
+  const actions = el('div', 'actions', '');
+  const jsonButton = el('button', 'btn btn-sm', 'Download JSON') as HTMLButtonElement;
+  jsonButton.type = 'button';
+  jsonButton.dataset['testid'] = 'download-generated-json';
+  jsonButton.addEventListener('click', () =>
+    download(`${meta.id}.json`, `${JSON.stringify(theme, null, 2)}\n`, 'application/json'),
+  );
+  const cssButton = el('button', 'btn btn-sm', 'Download CSS') as HTMLButtonElement;
+  cssButton.type = 'button';
+  cssButton.dataset['testid'] = 'download-generated-css';
+  cssButton.addEventListener('click', () =>
+    download(`${meta.id}.css`, compileCss(resolveTheme(theme)), 'text/css'),
+  );
+  actions.append(jsonButton, cssButton);
+
+  result.removeAttribute('aria-busy');
+  result.replaceChildren(
+    el('p', 'status status-ok', `Generated "${meta.name}", previewing on the gallery.`),
+    el('p', 'muted small', `Key colours, ${mode} mode`),
+    chips,
+    facts,
+  );
+  if (fixes.childElementCount) result.append(fixes);
+  result.append(details, actions);
+}
+
+async function fromImage(file: File) {
+  if (file.size > MAX_IMAGE_BYTES) return showGenerateError('Image is larger than 20 MB.');
+  busy(`Reading ${file.name}…`);
+  try {
+    const bitmap = await createImageBitmap(file);
+    // The palette samples at most 256 px a side; 1024 keeps small UI details.
+    const scale = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+    const canvas = Object.assign(document.createElement('canvas'), {
+      width: Math.max(1, Math.round(bitmap.width * scale)),
+      height: Math.max(1, Math.round(bitmap.height * scale)),
+    });
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    ctx.imageSmoothingEnabled = false; // keep flat UI colours exact
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const name = file.name.replace(/\.[a-z0-9]+$/i, '') || 'Extracted';
+    showGenerated(themeFromPixels(data, canvas.width, canvas.height, { name, ref: file.name }));
+  } catch {
+    showGenerateError(`Cannot read "${file.name}" as an image.`);
+  }
+}
+
+imageInput.addEventListener('change', () => {
+  const file = imageInput.files?.[0];
+  if (file) void fromImage(file);
+  imageInput.value = '';
+});
+dropzone.addEventListener('dragover', (event) => {
+  event.preventDefault();
+  dropzone.classList.add('is-dragging');
+});
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragging'));
+dropzone.addEventListener('drop', (event) => {
+  event.preventDefault();
+  dropzone.classList.remove('is-dragging');
+  const file = event.dataTransfer?.files[0];
+  if (file) void fromImage(file);
+});
+
+urlForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const url = urlInput.value.trim();
+  if (!/^https?:\/\/\S+$/i.test(url)) {
+    urlInput.setAttribute('aria-invalid', 'true');
+    return showGenerateError('Enter a full http:// or https:// address.');
+  }
+  urlInput.removeAttribute('aria-invalid');
+  urlSubmit.disabled = true;
+  busy(`Reading ${url} in a headless browser…`);
+  try {
+    const res = await fetch('./api/extract', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ url, dark: $<HTMLInputElement>('#url-dark').checked }),
+    }).catch(() => undefined);
+    if (!res || !res.headers.get('content-type')?.includes('application/json')) {
+      // Static build: no server to open pages.
+      const hint = el('p', 'muted small', 'Run ');
+      hint.append(
+        el('code', '', 'pnpm --filter playground dev'),
+        ' to read websites here, or use the command line: ',
+        el('code', '', `npx themegraft extract ${url} -o theme.json`),
+        '.',
+      );
+      return showGenerateError('Reading websites needs the local playground server.', hint);
+    }
+    const body = (await res.json()) as ExtractResult & { error?: string };
+    if (!res.ok) return showGenerateError(body.error ?? `The server answered ${res.status}.`);
+    showGenerated(body);
+  } finally {
+    urlSubmit.disabled = false;
+  }
+});
 
 render({
   theme: runtime.getTheme(),

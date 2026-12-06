@@ -26,6 +26,7 @@ import {
   type ColorRole,
   type ContrastAdjustment,
   type ExtractReport,
+  type ExtractResult,
   type Finding,
   type Observations,
   type ShadowLayer,
@@ -36,6 +37,19 @@ type Palette = Record<ColorRole, Finding<Rgb>>;
 
 const MODES: ThemeMode[] = ['light', 'dark'];
 const SPACE_STEPS = [1, 2, 3, 4, 6, 8, 12, 16];
+/** Optional tokens copied when the base theme has them, so apps that read them (the playground's
+ * accent, status colours, larger sizes) do not fall back to another theme's values. */
+const OPTIONAL_TOKENS = [
+  'color.accent',
+  'color.success',
+  'color.successForeground',
+  'color.warning',
+  'color.warningForeground',
+  'font.size.xl',
+  'font.weight.medium',
+  'font.tracking.heading',
+  'shadow.lg',
+];
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const round = (v: number, d = 2) => Number(v.toFixed(d));
 const px = (v: number) => `${round(v)}px`;
@@ -86,7 +100,7 @@ function baseReader(base: ThemeDocument) {
     const [r, g, b] = c.components.map((x) => Math.round(x * 255));
     return { r: r!, g: g!, b: b!, a: c.alpha ?? 1 };
   };
-  return { value, color, id: resolved.id };
+  return { value, color, id: resolved.id, type: (path: string) => byPath.get(path)?.type };
 }
 
 type Base = ReturnType<typeof baseReader>;
@@ -439,6 +453,26 @@ export function buildTheme(
     },
   };
 
+  for (const path of OPTIONAL_TOKENS) {
+    const type = base.type(path);
+    if (!type) continue;
+    // The accent follows the extracted primary; the rest keeps the base theme's values.
+    const accent = path === 'color.accent';
+    const values = Object.fromEntries(
+      MODES.map((m) => [m, accent ? toHex(finalColors[m].primary) : base.value(path, m)]),
+    ) as Record<ThemeMode, unknown>;
+    tokens.push({
+      path,
+      value: values[measuredMode],
+      source: accent ? 'same as primary' : `base theme "${base.id}" (optional token)`,
+      confidence: accent ? 0.3 : 0,
+    });
+    const segments = path.split('.');
+    let group = theme as Record<string, unknown>;
+    for (const seg of segments.slice(0, -1)) group = (group[seg] ??= {}) as Record<string, unknown>;
+    group[segments.at(-1)!] = { $type: type, ...token(values) };
+  }
+
   const result = validateTheme(theme, { strict: true });
   if (!result.ok) {
     const issues = result.errors.map((e) => `${e.path}: ${e.message}`).join('; ');
@@ -455,4 +489,36 @@ export function buildTheme(
       notes,
     },
   };
+}
+
+/** Plain-text summary of an extraction, one line per item (CLI, MCP and playground use it). */
+export function summarizeExtraction(result: ExtractResult): string[] {
+  const { theme, report } = result;
+  const meta = theme.$extensions['dev.themegraft'];
+  const mode = meta.defaultMode ?? 'light';
+  const key = [
+    'color.background',
+    'color.foreground',
+    'color.surface',
+    'color.primary',
+    'color.danger',
+  ];
+  const colors = report.tokens
+    .filter((t) => t.mode === mode && key.includes(t.path))
+    .map((t) => `${t.path.slice(6)} ${String(t.value)}`)
+    .join(', ');
+  const weak = report.tokens.filter((t) => t.confidence < 0.5).length;
+  return [
+    `Theme "${meta.name}" (${meta.id}), default mode ${mode}; measured: ${report.measuredModes.join(', ') || 'none'}; ${report.tokens.length} values.`,
+    `Key colours (${mode}): ${colors}.`,
+    `Contrast fixes: ${report.contrastAdjustments.length}${report.contrastAdjustments
+      .map(
+        (a) =>
+          `\n  ${a.mode} ${a.token} ${a.from} -> ${a.to} (${a.ratioBefore} -> ${a.ratioAfter}, min ${a.min} on ${a.against})`,
+      )
+      .join('')}`,
+    `Low confidence (base theme or derived): ${weak} of ${report.tokens.length} values.`,
+    `AI: ${report.ai.note}`,
+    ...report.notes.map((n) => `Note: ${n}`),
+  ];
 }

@@ -2,13 +2,21 @@ import { defineConfig } from '@playwright/test';
 
 // examples.spec.ts runs against both examples (built output), so they stay behaviourally
 // identical; playground.spec.ts runs against the built playground; extract.spec.ts reads the
-// fixture pages with @themegraft/extract.
-const apps = [
+// fixture pages with @themegraft/extract; playground-generate.spec.ts runs against the built
+// playground on `vite preview`, whose /api/extract middleware reads the fixture pages.
+const apps: { name: string; dir: string; port: number; spec: string; command?: string }[] = [
   { name: 'vanilla', dir: 'examples/vanilla/dist', port: 4173, spec: 'examples.spec.ts' },
   { name: 'angular', dir: 'examples/angular/dist', port: 4174, spec: 'examples.spec.ts' },
   { name: 'playground', dir: 'apps/playground/dist', port: 4175, spec: 'playground.spec.ts' },
   // Local pages that @themegraft/extract reads (no internet in tests).
   { name: 'extract', dir: 'packages/extract/fixtures', port: 4176, spec: 'extract.spec.ts' },
+  {
+    name: 'playground-server',
+    dir: 'apps/playground/dist',
+    port: 4177,
+    spec: 'playground-generate.spec.ts',
+    command: 'pnpm --filter playground exec vite preview --port 4177 --strictPort --host 127.0.0.1',
+  },
 ];
 
 export default defineConfig({
@@ -24,7 +32,7 @@ export default defineConfig({
     use: { baseURL: `http://127.0.0.1:${app.port}`, browserName: 'chromium' as const },
   })),
   webServer: apps.map((app) => ({
-    command: `node tooling/scripts/serve-static.mjs ${app.dir} ${app.port}`,
+    command: app.command ?? `node tooling/scripts/serve-static.mjs ${app.dir} ${app.port}`,
     cwd: '..',
     url: `http://127.0.0.1:${app.port}/`,
     reuseExistingServer: false,
