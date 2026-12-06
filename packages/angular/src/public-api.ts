@@ -1,5 +1,5 @@
-export { THEMEGRAFT_CONFIG, type ThemeGraftConfig } from './config.js';
-export { provideThemeGraft } from './provide-themegraft.js';
-export { ThemeGraftService } from './themegraft.service.js';
-export { ThemeGraftScopeDirective } from './scope.directive.js';
+export { THEMEGRAFT_CONFIG, type ThemeGraftConfig } from './config';
+export { provideThemeGraft } from './provide-themegraft';
+export { ThemeGraftService } from './themegraft.service';
+export { ThemeGraftScopeDirective } from './scope.directive';
 export type { ModePreference, ThemeMode } from '@themegraft/core/runtime';

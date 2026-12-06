@@ -4,8 +4,8 @@ import {
   provideAppInitializer,
   type EnvironmentProviders,
 } from '@angular/core';
-import { THEMEGRAFT_CONFIG, type ThemeGraftConfig } from './config.js';
-import { ThemeGraftService } from './themegraft.service.js';
+import { THEMEGRAFT_CONFIG, type ThemeGraftConfig } from './config';
+import { ThemeGraftService } from './themegraft.service';
 
 /**
  * Registers ThemeGraft. The runtime starts with the app, before the first render, and does

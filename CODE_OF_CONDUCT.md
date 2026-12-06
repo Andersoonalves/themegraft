@@ -38,7 +38,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at the maintainers (a private contact address will be listed here when the public repository is created; until then, contact the project owner directly). All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement: the maintainers listed in [GOVERNANCE.md](GOVERNANCE.md). Report privately by contacting a maintainer through their GitHub profile (a private message where available, or a private security advisory on the repository); do not post reports in public issues. No personal email address is published. All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 

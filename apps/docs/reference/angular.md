@@ -1,6 +1,6 @@
 # `@themegraft/angular`
 
-A thin adapter for Angular 20+ (built with Angular 22, partial compilation; only 22.x is tested). All theme logic stays in `@themegraft/core`; the adapter wraps the core runtime. Decisions are recorded in ADR 0014 in the repository.
+A thin adapter for Angular 20, 21 and 22 (built with Angular 22, partial compilation; the unit tests run against all three majors in CI). All theme logic stays in `@themegraft/core`; the adapter wraps the core runtime. Decisions are recorded in ADR 0014 in the repository.
 
 ## `provideThemeGraft(config)`
 

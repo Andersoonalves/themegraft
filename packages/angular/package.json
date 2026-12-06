@@ -2,7 +2,7 @@
   "name": "@themegraft/angular",
   "version": "0.0.0",
   "private": true,
-  "description": "ThemeGraft adapter for Angular 20+: provider, signal service and scope directive.",
+  "description": "ThemeGraft adapter for Angular 20, 21 and 22: provider, signal service and scope directive.",
   "license": "MIT",
   "sideEffects": false,
   "scripts": {
@@ -11,8 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "peerDependencies": {
-    "@angular/common": ">=20.0.0",
-    "@angular/core": ">=20.0.0"
+    "@angular/common": "^20.0.0 || ^21.0.0 || ^22.0.0",
+    "@angular/core": "^20.0.0 || ^21.0.0 || ^22.0.0"
   },
   "dependencies": {
     "@themegraft/core": "workspace:*",
