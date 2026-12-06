@@ -16,7 +16,7 @@
  Themes    (themes/*.json — plain DTCG files)
 ```
 
-Later layers (not in v0.1): `@themegraft/cli` and `@themegraft/mcp` both call the same core functions; Studio and Registry sit on top.
+After v0.1: `@themegraft/extract` builds a theme from a web page or an image and `@themegraft/cli` exposes it with `validate` and `build` (ADR 0015); `@themegraft/mcp` (v0.2) will call the same functions; Studio and Registry sit on top.
 
 Rule: **anything that decides what a theme means lives in core.** Adapters, CLI and MCP only call it.
 
@@ -60,7 +60,9 @@ themegraft/
 │   └── docs/              # VitePress site
 ├── packages/
 │   ├── core/              # @themegraft/core
-│   └── angular/           # @themegraft/angular
+│   ├── angular/           # @themegraft/angular
+│   ├── extract/           # @themegraft/extract (theme from a URL or an image, ADR 0015)
+│   └── cli/               # @themegraft/cli (the `themegraft` command)
 ├── themes/                # official themes as DTCG .json (minimal, enterprise, midnight)
 ├── examples/
 │   ├── vanilla/           # plain HTML + built CSS
@@ -73,7 +75,7 @@ themegraft/
 └── LICENSE  README.md  CONTRIBUTING.md  CODE_OF_CONDUCT.md  SECURITY.md  GOVERNANCE.md
 ```
 
-Reserved for later: `packages/cli`, `packages/mcp`, `packages/react`, `apps/studio`, `apps/registry`.
+Reserved for later: `packages/mcp`, `packages/react`, `apps/studio`, `apps/registry`.
 
 `docs/` (project documents, read on GitHub) is separate from `apps/docs` (the published VitePress site that pulls guides and may link to `docs/`).
 

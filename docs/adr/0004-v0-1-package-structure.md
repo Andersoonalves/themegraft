@@ -1,6 +1,6 @@
 # ADR 0004 — v0.1 package structure: two packages
 
-Status: Accepted (2026-12-05)
+Status: Accepted (2026-12-05); package list amended by [ADR 0015](0015-theme-extraction.md), which adds `@themegraft/extract` and `@themegraft/cli`
 
 ## Context
 

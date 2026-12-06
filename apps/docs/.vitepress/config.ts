@@ -42,6 +42,7 @@ export default defineConfig({
           { text: 'Modes, composition and scope', link: '/guide/modes-composition-scope' },
           { text: 'SSR and no flash', link: '/guide/ssr-and-no-flash' },
           { text: 'Playground', link: '/guide/playground' },
+          { text: 'Theme from a website or image', link: '/guide/extract' },
         ],
       },
       {
