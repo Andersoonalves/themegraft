@@ -27,23 +27,23 @@ runtime / snippet      → sets data-tg-theme and data-tg-mode on <html> or on a
 
 The runtime never generates styles. It only toggles attributes and remembers the choice. The CSS works with zero JavaScript if you set the attributes yourself.
 
-## What exists today (v0.1, pre-alpha)
+## What exists today (v0.1.0)
 
-| Piece                                                                                                     | State                          |
-| --------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Theme format, validation, composition, CSS compiler                                                       | in `@themegraft/core`          |
-| Browser runtime (theme, mode, system preference, persistence, scopes)                                     | `@themegraft/core/runtime`     |
-| Anti-flash inline snippet                                                                                 | `@themegraft/core/snippet`     |
-| Angular 20–22 adapter (provider, signals service, `[tgScope]`)                                            | `@themegraft/angular`          |
-| Official themes: `minimal`, `enterprise`, `midnight`, `ember`, `prism`, `grove` (light and dark, WCAG AA) | `themes/` in the repository    |
-| Examples: plain HTML and Angular; a [playground](./playground)                                            | `examples/`, `apps/playground` |
-| npm packages                                                                                              | **not published yet**          |
+| Piece                                                                                                     | State                               |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Theme format, validation, composition, CSS compiler                                                       | in `@themegraft/core`               |
+| Browser runtime (theme, mode, system preference, persistence, scopes)                                     | `@themegraft/core/runtime`          |
+| Anti-flash inline snippet                                                                                 | `@themegraft/core/snippet`          |
+| Angular 20–22 adapter (provider, signals service, `[tgScope]`)                                            | `@themegraft/angular`               |
+| Official themes: `minimal`, `enterprise`, `midnight`, `ember`, `prism`, `grove` (light and dark, WCAG AA) | `themes/` in the repository         |
+| Theme from a website or an image; CLI and MCP server                                                      | `@themegraft/extract`, `cli`, `mcp` |
+| Examples: plain HTML and Angular; a [playground](./playground)                                            | `examples/`, `apps/playground`      |
+| npm packages                                                                                              | **published, 0.1.0**                |
 
 ## What does not exist yet
 
 These are **planned**, not shipped. See the [roadmap](/project/roadmap).
 
-- A CLI and an MCP server for AI agents (v0.2).
 - A React adapter (v0.3). Vue, Svelte and Web Components adapters are unscheduled.
 - A visual theme studio, a theme registry, mappings for Angular Material, PrimeNG or Tailwind.
 

@@ -4,7 +4,7 @@ Phases are ordered by value and risk. Only v0.1 has binding acceptance criteria;
 
 ## v0.1 — Core + vanilla + Angular + playground
 
-**Status (2026-12-05):** built and reviewed. 13 of 15 criteria pass; 12 (CI on GitHub, Node 22) and 14 (guides in a fresh project) are partial until the repository is public and the packages are published. See `docs/release-checklist-v0.1.md` in the repository. Not published.
+**Status (2026-12-07):** released as v0.1.0 (tag `v0.1.0`, five packages on npm). All 15 criteria pass: 12 (CI green on Node 22 and 24 and Angular 20, 21, 22) and 14 (guides followed in fresh projects against the published packages). See `docs/release-checklist-v0.1.md` in the repository.
 
 ### Scope
 
@@ -45,12 +45,12 @@ Each item names the command or test that proves it.
 | 14  | Docs site builds; install guides for vanilla and Angular followed verbatim in a fresh project work.                                                             | `pnpm --filter docs build` exit 0 + manual smoke noted in release checklist                                     |
 | 15  | Repo has LICENSE (MIT), README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue/PR templates, changesets config.                                                 | file existence check in CI                                                                                      |
 
-## Theme extraction (ADR 0015, 0016) — done, not published
+## Theme extraction (ADR 0015, 0016) — done, published in 0.1.0
 
 Owner request: given a website, a link or an image, generate the theme (a faithful copy, or the closest possible). Deterministic by default; AI vision only when a key is configured.
 
-- Phase A (done on `main`, not published): `@themegraft/extract` (`extractFromUrl` with Playwright, `extractFromImage` with an own median-cut palette, WCAG AA contrast fixes, per-token source/confidence report, optional AI vision provider) and `@themegraft/cli` (`themegraft extract`, `validate`, `build`). Proof: `pnpm test` (heuristics, images, CLI) and `pnpm e2e` project `extract` (local fixture pages, visual palette comparison).
-- Phase B (done on `main`, not published; ADR 0016): `@themegraft/mcp` (stdio, `themegraft-mcp`) with `list_themes`, `get_theme`, `validate_theme`, `build_css`, `extract_theme_from_url` (`--allow-network`, private addresses refused unless `--allow-private-network`) and `extract_theme_from_image` (path under `--root` or base64), read-only unless `--allow-write`; and the playground panel "Generate from image or website" (image read in the browser with `themeFromPixels`, URL through a dev/preview server middleware, CLI hint on the static build). Proof: `pnpm test` (MCP tools through the SDK in-memory transport) and `pnpm e2e` projects `playground` and `playground-server`.
+- Phase A (done, published in 0.1.0): `@themegraft/extract` (`extractFromUrl` with Playwright, `extractFromImage` with an own median-cut palette, WCAG AA contrast fixes, per-token source/confidence report, optional AI vision provider) and `@themegraft/cli` (`themegraft extract`, `validate`, `build`). Proof: `pnpm test` (heuristics, images, CLI) and `pnpm e2e` project `extract` (local fixture pages, visual palette comparison).
+- Phase B (done, published in 0.1.0; ADR 0016): `@themegraft/mcp` (stdio, `themegraft-mcp`) with `list_themes`, `get_theme`, `validate_theme`, `build_css`, `extract_theme_from_url` (`--allow-network`, private addresses refused unless `--allow-private-network`) and `extract_theme_from_image` (path under `--root` or base64), read-only unless `--allow-write`; and the playground panel "Generate from image or website" (image read in the browser with `themeFromPixels`, URL through a dev/preview server middleware, CLI hint on the static build). Proof: `pnpm test` (MCP tools through the SDK in-memory transport) and `pnpm e2e` projects `playground` and `playground-server`.
 - Limits stay documented in the guide "Generate a theme from a website or image".
 
 ## v0.2 — CLI + MCP (basic)

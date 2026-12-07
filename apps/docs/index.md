@@ -57,6 +57,6 @@ const themes = [
   </div>
 </section>
 
-::: warning Pre-alpha
-ThemeGraft is not published to npm yet and its APIs may change. You can try it from a clone of the repository today; see [Getting started](/guide/getting-started).
+::: tip v0.1.0 is on npm
+Install with `npm i @themegraft/core`; see [Getting started](/guide/getting-started). It is an early release: APIs may still change before 1.0, so pin the version.
 :::

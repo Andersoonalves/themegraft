@@ -2,13 +2,20 @@
 
 A universal theme engine for web apps. Describe a theme once as [DTCG](https://www.designtokens.org/) design tokens, compile it to plain CSS custom properties, and switch themes and light/dark at runtime without reloading the page or rewriting your screens.
 
-> **Status: pre-alpha.** The repository is being set up and nothing is published to npm yet. APIs, package names and file formats may change. Do not use it in production.
+> **Status: v0.1.0, early release.** The five packages are on npm. APIs, package names and file formats may still change before 1.0, so pin the version if you use it in production.
+
+```sh
+npm i @themegraft/core                  # theme format, compiler, runtime
+npm i @themegraft/angular               # Angular 20, 21 and 22 adapter
+npx @themegraft/cli --help              # validate, build, extract a theme from a site or image
+npx -y @themegraft/mcp                  # MCP server for AI assistants
+```
 
 ## Why
 
 Theming is usually tied to one component library or one framework. ThemeGraft keeps the theme as data (a JSON file) and the integration as plain CSS: your styles read `var(--tg-*)`, and ThemeGraft swaps the values. No component takeover.
 
-## Planned for v0.1
+## What v0.1 includes
 
 - Theme file format: DTCG tokens plus a small `dev.themegraft` extension, with validation and clear errors.
 - Compiler from theme JSON to CSS variables (`--tg-*`), with light and dark modes.
@@ -20,13 +27,13 @@ Not in v0.1: React, Vue, Svelte, visual studio, registry (the CLI and the MCP se
 
 ## Packages
 
-| Package               | State                                                                              |
-| --------------------- | ---------------------------------------------------------------------------------- |
-| `@themegraft/core`    | pre-alpha: validate, resolve, compile to CSS, runtime, anti-flash snippet          |
-| `@themegraft/angular` | pre-alpha: `provideThemeGraft`, `ThemeGraftService` (signals), `tgScope` directive |
-| `@themegraft/extract` | pre-alpha: generate a theme from a website or an image (optional AI vision)        |
-| `@themegraft/cli`     | pre-alpha: `themegraft extract`, `validate`, `build`                               |
-| `@themegraft/mcp`     | pre-alpha: MCP server (stdio) for AI assistants: themes, validation, extraction    |
+| Package               | What it does                                                            |
+| --------------------- | ----------------------------------------------------------------------- |
+| `@themegraft/core`    | validate, resolve, compile to CSS, runtime, anti-flash snippet          |
+| `@themegraft/angular` | `provideThemeGraft`, `ThemeGraftService` (signals), `tgScope` directive |
+| `@themegraft/extract` | generate a theme from a website or an image (optional AI vision)        |
+| `@themegraft/cli`     | `themegraft extract`, `validate`, `build`                               |
+| `@themegraft/mcp`     | MCP server (stdio) for AI assistants: themes, validation, extraction    |
 
 ## Documentation
 

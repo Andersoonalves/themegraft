@@ -2,8 +2,8 @@
 
 `@themegraft/mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server. It lets an AI assistant (Claude Code, Claude Desktop, Cursor, VS Code and other MCP clients) list, validate and compile themes, and generate a theme from a website or an image. Every tool runs ThemeGraft's own deterministic code; the server calls no AI model unless you ask for AI vision and give it a key.
 
-::: warning Pre-alpha
-The packages are not published to npm yet. Until they are, build the repository (`pnpm install && pnpm build`) and replace `npx -y @themegraft/mcp` below with `node /path/to/themegraft/packages/mcp/dist/cli.js`.
+::: tip On npm
+`@themegraft/mcp` 0.1.0 is published: `npx -y @themegraft/mcp` below runs it directly. It is an early release, so pin the version in your client config if you need stability.
 :::
 
 ## Set it up

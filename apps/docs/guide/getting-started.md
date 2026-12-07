@@ -1,8 +1,14 @@
 # Getting started
 
-::: warning Not on npm yet
-The packages are not published. Today you can run the examples from a clone of the repository, or link the workspace packages into your own project. Install commands will appear here when the packages are released.
-:::
+## Install
+
+```sh
+npm i @themegraft/core                    # every project
+npm i @themegraft/angular                 # Angular 20, 21 or 22 only
+npm i -D @themegraft/cli                  # optional: themegraft validate | build | extract
+```
+
+The guides below were followed verbatim in fresh projects against the published 0.1.0 packages: plain Node and HTML for vanilla, and a new Angular 22 app (`ng new`) for Angular. The official themes are JSON files in the [`themes/`](https://github.com/Andersoonalves/themegraft/tree/main/themes) folder of the repository (copy the ones you want; they are not part of the npm packages).
 
 ## Try it from the repository
 
