@@ -1,6 +1,6 @@
 # @themegraft/material
 
-[ThemeGraft](https://github.com/Andersoonalves/themegraft) for Angular Material (M3, versions 20 to 22): defines every `--mat-sys-*` system token from the ThemeGraft `--tg-*` tokens, so stock Material components follow the active theme and mode live. Pre-alpha.
+[ThemeGraft](https://github.com/Andersoonalves/themegraft) for Angular Material (M3, versions 21 and 22): defines every `--mat-sys-*` system token from the ThemeGraft `--tg-*` tokens, so stock Material components follow the active theme and mode live. Pre-alpha.
 
 ```sh
 npm install @themegraft/core @themegraft/angular @themegraft/material

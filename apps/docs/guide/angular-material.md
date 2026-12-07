@@ -1,6 +1,6 @@
 # Angular Material
 
-`@themegraft/material` defines Angular Material's M3 system tokens (`--mat-sys-*`) from the ThemeGraft tokens. Stock Material components then follow the active theme and mode live: no Sass theme per theme, no change to your templates. Works with Angular Material 20, 21 and 22.
+`@themegraft/material` defines Angular Material's M3 system tokens (`--mat-sys-*`) from the ThemeGraft tokens. Stock Material components then follow the active theme and mode live: no Sass theme per theme, no change to your templates. Tested with Angular Material 21 (the example and its end-to-end tests) and 22 (the unit test compiles `mat.theme()` and checks every token). The peer range names only those two majors; Angular Material 20 is not tested here yet.
 
 ::: warning Not on npm yet
 `@themegraft/material` is merged but not released. Until it is, use it from the repository (`packages/material`).

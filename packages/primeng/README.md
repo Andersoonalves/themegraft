@@ -16,7 +16,7 @@ providePrimeNG({
 ```
 
 - `ThemeGraftPreset` is Aura; `withThemeGraft(base)` works with any PrimeUIX preset; `themeGraftTokens(base)` gives only the overrides.
-- Peer `@primeuix/themes` 2 or 3 (PrimeNG 20, 21, 22). **PrimeNG 22 and `@primeuix/themes` 3 are under the commercial PrimeUI License**; PrimeNG 20 and 21 are MIT. This package is MIT and bundles no PrimeUI code.
+- Peer `@primeuix/themes` `^2.0.3` (PrimeNG 20 and 21, MIT; tested with 21). **PrimeNG 22 and `@primeuix/themes` 3 are under the commercial PrimeUI License** and are outside the supported range. This package is MIT and bundles no PrimeUI code.
 - Scoped themes do not reach PrimeNG components (PrimeNG declares its variables on `:root`).
 - Guide: [PrimeNG](https://github.com/Andersoonalves/themegraft/blob/main/apps/docs/guide/primeng.md).
 

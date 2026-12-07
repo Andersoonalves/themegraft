@@ -25,7 +25,7 @@ A ThemeGraft theme styles an app whose own CSS reads `--tg-*`. Most apps are bui
 - Since v19 Material components read `--mat-sys-*` with no Sass needed at runtime. `material.css` defines every system token that `mat.theme()` emits (a unit test compiles `mat.theme()` with the installed Material and fails on any missing name) from `--tg-*`, using `color-mix()` for container tints.
 - It is declared on `:root, [data-tg-theme]`, so scoped themes restyle Material components inside the scope.
 - One deliberate choice beyond the system tokens: M3 buttons are pills; ThemeGraft sets the five button shapes and the button toggle to `--tg-radius-md` so buttons match the theme's controls. `corner-full` stays round.
-- Peer range `@angular/material` 20–22 (the system token names are stable since v19). The unit test runs against Material 22; the example runs Material 21.
+- Peer range `@angular/material` `^21 || ^22`, the majors the tests cover: the unit test runs against Material 22, the example and its e2e run Material 21. Material 20 shares the token names (stable since v19) but is not tested, so it is outside the range until it is.
 
 ### PrimeNG: a preset on top of Aura
 
@@ -38,8 +38,10 @@ A ThemeGraft theme styles an app whose own CSS reads `--tg-*`. Most apps are bui
 
 PrimeNG 22, `@primeuix/themes` 3 and their dependencies use the commercial "PrimeUI License" (a Community License is free for small organizations and non-commercial open source, but needs a license key; without one PrimeNG shows an "Invalid PrimeUI License" banner). PrimeNG 21 and `@primeuix/themes` 2 are MIT. Therefore:
 
-- `@themegraft/primeng` ships only MIT code: it imports `@primeuix/themes` as a peer (`^2 || ^3`) and bundles nothing from it.
-- The repository installs only the MIT versions: the example runs Angular 21 + PrimeNG 21, and unit tests use `@primeuix/themes` 2. Support for `@primeuix/themes` 3 was checked once by generating the PrimeUIX CSS outside the repository; it is not exercised in CI.
+- `@themegraft/primeng` ships only MIT code: it imports `@primeuix/themes` as a peer (`^2.0.3`) and bundles nothing from it.
+- The repository installs only the MIT versions: the example runs Angular 21 + PrimeNG 21, and unit tests use `@primeuix/themes` 2. `@primeuix/themes` 3 was only checked once by generating its CSS outside the repository, so it is outside the peer range (`^2.0.3`) until it is tested.
+
+Peer ranges across the three packages follow ADR 0006: a version is in the range only if a test or the example covers it (Tailwind `^4.3.5`, Material `^21 || ^22`, `@primeuix/themes` `^2.0.3`).
 
 ### Examples and proof
 

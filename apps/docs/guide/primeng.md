@@ -57,6 +57,6 @@ PrimeUIX picks palette steps with `light-dark()` (PrimeNG 22) or a dark selector
 
 ## Versions
 
-Peer `@primeuix/themes` 2 or 3, which covers PrimeNG 20, 21 and 22. The tests and the example use the MIT line (PrimeNG 21, `@primeuix/themes` 2); version 3 was checked by generating its CSS, not in CI.
+Peer `@primeuix/themes` `^2.0.3` (the MIT line: PrimeNG 20 and 21). The tests and the example run PrimeNG 21 with `@primeuix/themes` 2. `@primeuix/themes` 3 and PrimeNG 22 are under the PrimeUI License and are not tested here, so they are outside the range; the code for their token shape exists but is unverified.
 
 Example: [`examples/angular-libraries`](https://github.com/Andersoonalves/themegraft/tree/main/examples/angular-libraries), route `#/primeng`. Decision record: ADR 0019.

@@ -45,7 +45,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "peerDependencies": {
-    "@primeuix/themes": "^2.0.0 || ^3.0.0"
+    "@primeuix/themes": "^2.0.3"
   },
   "publishConfig": {
     "access": "public",
