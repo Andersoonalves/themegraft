@@ -10,7 +10,7 @@
     "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
   },
   "scripts": {
-    "prepare": "pnpm --filter @themegraft/core --filter @themegraft/angular --filter @themegraft/extract build",
+    "prepare": "pnpm --filter @themegraft/core --filter @themegraft/angular --filter @themegraft/extract --filter @themegraft/primeng build",
     "build": "pnpm -r --if-present build",
     "test": "vitest run --passWithNoTests",
     "lint": "eslint . && prettier --check .",
