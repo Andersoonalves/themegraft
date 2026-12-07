@@ -1,6 +1,6 @@
 {
   "name": "@themegraft/mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ThemeGraft MCP server (stdio): list, validate and build themes, extract a theme from a URL or an image.",
   "license": "MIT",
   "author": {

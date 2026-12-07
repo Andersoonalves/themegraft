@@ -1,6 +1,6 @@
 {
   "name": "@themegraft/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ThemeGraft core: theme schema, validation, resolution, CSS compiler, runtime, anti-flash snippet and end-user personalization (themeFromColor, <tg-theme-picker>).",
   "license": "MIT",
   "author": {

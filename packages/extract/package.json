@@ -1,6 +1,6 @@
 {
   "name": "@themegraft/extract",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ThemeGraft extract: build a theme from a web page or an image (deterministic heuristics, optional AI vision).",
   "license": "MIT",
   "author": {

@@ -1,6 +1,6 @@
 {
   "name": "@themegraft/material",
-  "version": "0.0.0",
+  "version": "0.2.0",
   "description": "ThemeGraft for Angular Material (M3): maps --tg-* tokens to the --mat-sys-* system tokens, live with theme and mode.",
   "license": "MIT",
   "author": {

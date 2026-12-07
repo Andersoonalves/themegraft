@@ -1,6 +1,6 @@
 {
   "name": "@themegraft/tailwind",
-  "version": "0.0.0",
+  "version": "0.2.0",
   "description": "ThemeGraft for Tailwind CSS v4: utilities such as bg-primary, rounded-md and font-heading follow the active theme and mode.",
   "license": "MIT",
   "author": {

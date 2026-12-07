@@ -1,6 +1,6 @@
 {
   "name": "@themegraft/angular",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ThemeGraft adapter for Angular 20, 21 and 22: provider, signal service and scope directive.",
   "license": "MIT",
   "author": {

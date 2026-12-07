@@ -1,6 +1,6 @@
 {
   "name": "@themegraft/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ThemeGraft command line: validate and build themes, extract a theme from a URL or an image.",
   "license": "MIT",
   "author": {

@@ -1,6 +1,6 @@
 {
   "name": "@themegraft/primeng",
-  "version": "0.0.0",
+  "version": "0.2.0",
   "description": "ThemeGraft for PrimeNG: a styled-mode preset whose design tokens read --tg-* variables, live with theme and mode.",
   "license": "MIT",
   "author": {

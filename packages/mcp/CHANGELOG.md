@@ -1,5 +1,18 @@
 # @themegraft/mcp
 
+## 0.2.0
+
+### Minor Changes
+
+- bc3425b: Authoring rail for AI-made themes (ADR 0017). Core: `createTheme`, `patchTheme`, `authorTheme` (validate and repair WCAG AA contrast), `checkContrast`, `standaloneTheme`, `diffThemes`, the colour toolkit, and a new `@themegraft/core/themes` entry with the official themes. MCP: `create_theme`, `update_tokens`, `compose_theme`, `get_tokens`, `compare_themes`, `check_contrast`, the `themegraft://authoring-guide` resource and the `author_theme` prompt. CLI: `themegraft themes` and `themegraft contrast`; `validate`, `build` and `contrast` resolve `extends` against the official themes. Extract: the colour helpers now come from core (same exports).
+
+### Patch Changes
+
+- Updated dependencies [bc3425b]
+- Updated dependencies [df44730]
+  - @themegraft/core@0.2.0
+  - @themegraft/extract@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
