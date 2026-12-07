@@ -1,7 +1,8 @@
 // Turns observations into a complete, valid theme: fills gaps from a base theme, derives the
 // missing mode, fixes contract contrast pairs and records where every value came from.
 import {
-  CONTRAST_PAIRS,
+  fixContrastPairs,
+  pushContrast,
   resolveTheme,
   validateTheme,
   type ThemeDocument,
@@ -10,8 +11,6 @@ import {
 import minimal from '../../../themes/minimal.json' with { type: 'json' };
 import {
   BLACK,
-  contrastRatio,
-  isDark,
   mix,
   parseColor,
   readableOn,
@@ -212,19 +211,7 @@ function deriveMode(from: Palette, fromMode: ThemeMode, to: ThemeMode): Palette 
   return out;
 }
 
-/** Moves `fg` in lightness until it reaches `min` contrast on `bg`. */
-export function pushContrast(fg: Rgb, bg: Rgb, min: number): Rgb {
-  const target = min + 0.02;
-  if (contrastRatio(fg, bg) >= target) return fg;
-  const { l } = toOklch(fg);
-  for (const dir of isDark(bg) ? [1, -1] : [-1, 1]) {
-    for (let next = l + dir * 0.01; next >= 0 && next <= 1; next += dir * 0.01) {
-      const c = withLightness(fg, next);
-      if (contrastRatio(c, bg) >= target) return c;
-    }
-  }
-  return readableOn(bg);
-}
+export { pushContrast };
 
 /**
  * Makes every contract pair (`CONTRAST_PAIRS`) meet its minimum by moving the foreground side,
@@ -234,30 +221,9 @@ export function fixContrast(
   palette: Record<ColorRole, Rgb>,
   mode: ThemeMode,
 ): ContrastAdjustment[] {
-  const changes: ContrastAdjustment[] = [];
-  for (let pass = 0; pass < 3; pass++) {
-    let changed = false;
-    for (const pair of CONTRAST_PAIRS) {
-      const fgRole = pair.foreground.slice(6) as ColorRole;
-      const bgRole = pair.background.slice(6) as ColorRole;
-      const before = contrastRatio(palette[fgRole], palette[bgRole]);
-      if (before >= pair.min) continue;
-      const next = pushContrast(palette[fgRole], palette[bgRole], pair.min);
-      changes.push({
-        mode,
-        token: pair.foreground,
-        against: pair.background,
-        from: toHex(palette[fgRole]),
-        to: toHex(next),
-        ratioBefore: round(before),
-        ratioAfter: round(contrastRatio(next, palette[bgRole])),
-        min: pair.min,
-      });
-      palette[fgRole] = next;
-      changed = true;
-    }
-    if (!changed) break;
-  }
+  const byPath = Object.fromEntries(COLOR_ROLES.map((r) => [`color.${r}`, palette[r]]));
+  const changes = fixContrastPairs(byPath, mode);
+  for (const r of COLOR_ROLES) palette[r] = byPath[`color.${r}`]!;
   return changes;
 }
 

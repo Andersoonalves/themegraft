@@ -41,7 +41,7 @@ claude mcp add themegraft -- npx -y @themegraft/mcp --allow-network --allow-writ
 }
 ```
 
-Then ask, for example: _"Make a ThemeGraft theme from screenshot.png and save it to themes/brand.json"_, or _"Validate themes/brand.json and fix the errors"_.
+Then ask, for example: _"Create a ThemeGraft theme based on grove with a teal primary"_, _"Make a ThemeGraft theme from screenshot.png and save it to themes/brand.json"_, or _"Validate themes/brand.json and fix the errors"_.
 
 ## Options
 
@@ -59,6 +59,12 @@ For AI vision (`ai: true` in an extraction call), set `ANTHROPIC_API_KEY` in the
 
 | Tool                       | What it does                                                                                                           |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `create_theme`             | A theme from a partial token map on an official base; validates, repairs WCAG AA contrast, returns theme, CSS, report. |
+| `update_tokens`            | Changes tokens of a theme (JSON, official `id` or `path` under the root), with the same guarantees.                    |
+| `compose_theme`            | Layers themes and a token map into one standalone theme.                                                               |
+| `get_tokens`               | Every resolved token: path, `$type`, CSS variable, value per mode.                                                     |
+| `compare_themes`           | Token-by-token difference of two themes, per mode.                                                                     |
+| `check_contrast`           | Ratio and pass/fail of every contract pair in every mode.                                                              |
 | `list_themes`              | Official themes: id, name, description, modes, tags.                                                                   |
 | `get_theme`                | Full JSON of an official theme.                                                                                        |
 | `validate_theme`           | Checks a theme (object or JSON string; `strict` for required tokens). Returns errors and warnings with codes.          |
@@ -68,7 +74,9 @@ For AI vision (`ai: true` in an extraction call), set `ANTHROPIC_API_KEY` in the
 
 Extraction answers with a short summary, the theme and the report (source and confidence of every value, contrast fixes). See [Theme from a website or image](./extract) for how it works and its limits.
 
-Resources: `themegraft://themes/{id}` (each official theme), `themegraft://contract` (required tokens, contrast pairs) and `themegraft://schema` (the theme JSON Schema).
+The authoring tools are described in [Create themes with AI](./ai-authoring).
+
+Resources: `themegraft://authoring-guide` (the contract and the authoring workflow, for an assistant), `themegraft://themes/{id}` (each official theme), `themegraft://contract` (required tokens with their `$type`, contrast pairs) and `themegraft://schema` (the theme JSON Schema). Prompt: `author_theme` (a brief and an optional base theme).
 
 ## Safety
 

@@ -1,4 +1,4 @@
-import type { ThemeDocument, ThemeIssue, ThemeMode } from '@themegraft/core';
+import type { ContrastFix, ThemeDocument, ThemeIssue, ThemeMode } from '@themegraft/core';
 import type { Rgb } from './color.js';
 
 /** Colour roles of the contract (`color.<role>`). */
@@ -65,16 +65,7 @@ export interface TokenReport {
 }
 
 /** A colour changed so a contract pair meets WCAG 2.2 AA. */
-export interface ContrastAdjustment {
-  mode: ThemeMode;
-  token: string;
-  against: string;
-  from: string;
-  to: string;
-  ratioBefore: number;
-  ratioAfter: number;
-  min: number;
-}
+export type ContrastAdjustment = ContrastFix;
 
 export interface AiReport {
   used: boolean;

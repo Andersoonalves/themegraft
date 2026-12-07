@@ -44,6 +44,7 @@ export default defineConfig({
           { text: 'Playground', link: '/guide/playground' },
           { text: 'Theme from a website or image', link: '/guide/extract' },
           { text: 'Use from an AI assistant (MCP)', link: '/guide/mcp' },
+          { text: 'Create themes with AI', link: '/guide/ai-authoring' },
         ],
       },
       {

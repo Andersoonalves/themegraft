@@ -124,3 +124,58 @@ describe('usage', () => {
     expect(v).toMatchObject({ code: EXIT.ok, stdout: `${version}\n` });
   });
 });
+
+describe('themegraft themes', () => {
+  it('lists the official themes', async () => {
+    const r = await cli('themes');
+    expect(r.code).toBe(EXIT.ok);
+    for (const id of ['minimal', 'enterprise', 'midnight', 'ember', 'prism', 'grove']) {
+      expect(r.stdout).toMatch(new RegExp(`^${id} `, 'm'));
+    }
+  });
+});
+
+describe('themegraft contrast', () => {
+  it('passes an official theme by id or file', async () => {
+    for (const source of ['grove', minimal]) {
+      const r = await cli('contrast', source);
+      expect(r.code, source).toBe(EXIT.ok);
+      expect(r.stdout.match(/^pass /gm)).toHaveLength(14);
+      expect(r.stderr).toMatch(/All 14 pairs pass/);
+    }
+  });
+
+  it('lists failing pairs and exits 1', async () => {
+    const file = join(dir, 'low.json');
+    const theme = JSON.parse(readFileSync(minimal, 'utf8'));
+    theme.color.mutedForeground = { $value: '#cccccc' };
+    writeFileSync(file, JSON.stringify(theme));
+    const r = await cli('contrast', file);
+    expect(r.code).toBe(EXIT.failed);
+    expect(r.stdout).toMatch(/^FAIL {2}light {2}color\.mutedForeground on color\.muted +\d/m);
+    expect(r.stderr).toMatch(/pair\(s\) fail/);
+  });
+
+  it('validates and builds a theme that extends an official one', async () => {
+    const file = join(dir, 'child.json');
+    writeFileSync(
+      file,
+      JSON.stringify({
+        $extensions: {
+          'dev.themegraft': {
+            contract: '0.1',
+            id: 'child',
+            name: 'Child',
+            version: '1.0.0',
+            modes: ['light', 'dark'],
+            extends: ['minimal'],
+          },
+        },
+        radius: { md: { $value: '9px' } },
+      }),
+    );
+    expect((await cli('validate', file)).code).toBe(EXIT.ok);
+    expect((await cli('build', file)).stdout).toContain('--tg-radius-md: 9px');
+    expect((await cli('contrast', file)).code).toBe(EXIT.ok);
+  });
+});

@@ -65,18 +65,36 @@ describe('themegraft MCP server', () => {
     const tools = (await c.listTools()).tools.map((t) => t.name).sort();
     expect(tools).toEqual([
       'build_css',
+      'check_contrast',
+      'compare_themes',
+      'compose_theme',
+      'create_theme',
       'extract_theme_from_image',
       'extract_theme_from_url',
       'get_theme',
+      'get_tokens',
       'list_themes',
+      'update_tokens',
       'validate_theme',
     ]);
+    const create = (await c.listTools()).tools.find((t) => t.name === 'create_theme')!;
+    expect(create.description).toMatch(/color\.primaryForeground/);
+    expect(create.description).toMatch(/fontFamily/);
     const uris = (await c.listResources()).resources.map((r) => r.uri);
     expect(uris).toContain('themegraft://themes/minimal');
     expect(uris).toContain('themegraft://contract');
     const contract = await c.readResource({ uri: 'themegraft://contract' });
-    expect(JSON.parse((contract.contents[0] as { text: string }).text).requiredTokens).toContain(
-      'color.primary',
+    const parsed = JSON.parse((contract.contents[0] as { text: string }).text);
+    expect(parsed.requiredTokens).toContain('color.primary');
+    expect(parsed.requiredTokenTypes['motion.easing.standard']).toBe('cubicBezier');
+    const guide = await c.readResource({ uri: 'themegraft://authoring-guide' });
+    expect((guide.contents[0] as { text: string }).text).toMatch(/## Required tokens/);
+    const prompt = await c.getPrompt({
+      name: 'author_theme',
+      arguments: { brief: 'calm teal', base: 'grove' },
+    });
+    expect((prompt.messages[0]!.content as { text: string }).text).toMatch(
+      /on top of "grove"[\s\S]*Brief: calm teal/,
     );
   });
 
@@ -202,5 +220,213 @@ describe('themegraft MCP server', () => {
     expect(await call(on, 'extract_theme_from_url', { url: 'file:///etc/passwd' })).toMatchObject({
       isError: true,
     });
+  });
+
+  it('creates a theme on a base, repairs contrast and returns CSS', async () => {
+    const c = await connect();
+    const r = await call(c, 'create_theme', {
+      id: 'acme',
+      name: 'Acme',
+      extends: ['minimal'],
+      tokens: {
+        'color.primary': { light: '#9ca3af', dark: '#60a5fa' },
+        'color.primaryForeground': '#ffffff',
+        'radius.md': '10px',
+      },
+    });
+    expect(r.isError).toBe(false);
+    const out = JSON.parse(r.text);
+    expect(out).toMatchObject({ ok: true, complete: true, accessible: true, contrastFailures: [] });
+    expect(out.fixes).toContainEqual(
+      expect.objectContaining({ token: 'color.primaryForeground', mode: 'light' }),
+    );
+    expect(out.summary).toMatch(/Fixed color\.primaryForeground \(light\)/);
+    expect(out.css).toContain('--tg-radius-md: 10px');
+    expect(out.theme.$extensions['dev.themegraft'].extends).toEqual(['minimal']);
+    expect(
+      validateTheme(out.theme, { themes: Object.values(OFFICIAL_THEMES), strict: true }).ok,
+    ).toBe(true);
+
+    const report = JSON.parse(
+      (
+        await call(c, 'create_theme', {
+          id: 'acme',
+          name: 'Acme',
+          extends: ['minimal'],
+          tokens: { 'color.primaryForeground': '#9ca3af' },
+          fixContrast: false,
+          standalone: true,
+        })
+      ).text,
+    );
+    expect(report).toMatchObject({ ok: true, accessible: false, fixes: [] });
+    expect(report.contrastFailures[0]).toMatchObject({ foreground: 'color.primaryForeground' });
+    expect(report.theme.$extensions['dev.themegraft'].extends).toBeUndefined();
+    expect(validateTheme(report.theme, { strict: true }).ok).toBe(true);
+  });
+
+  it('reports invalid input as tool errors', async () => {
+    const c = await connect();
+    const bad = await call(c, 'create_theme', {
+      id: 'Bad Id',
+      name: 'Bad',
+      tokens: { 'color.primary': 'red' },
+    });
+    expect(bad.isError).toBe(true);
+    expect(JSON.parse(bad.text).errors.map((e: { code: string }) => e.code)).toContain(
+      'INVALID_VALUE',
+    );
+    expect(
+      await call(c, 'create_theme', { id: 'x', name: 'X', tokens: { '__proto__.x': '#000000' } }),
+    ).toMatchObject({ isError: true, text: expect.stringMatching(/not a token path/) });
+    expect(await call(c, 'create_theme', { id: 'x', name: 'X', extends: ['nope'] })).toMatchObject({
+      isError: true,
+    });
+  });
+
+  it('updates tokens of an official theme, a JSON theme or a file', async () => {
+    const c = await connect();
+    const byId = JSON.parse(
+      (
+        await call(c, 'update_tokens', {
+          id: 'ember',
+          tokens: { 'color.background': { dark: '#101010' }, 'shadow.lg': null },
+        })
+      ).text,
+    );
+    expect(byId).toMatchObject({ ok: true, accessible: true });
+    expect(byId.css).toMatch(/--tg-color-background: #101010/);
+    expect(byId.css).not.toContain('--tg-shadow-lg');
+    writeFileSync(join(root, 'mine.json'), JSON.stringify(OFFICIAL_THEMES['grove']));
+    const byPath = JSON.parse(
+      (await call(c, 'update_tokens', { path: 'mine.json', tokens: { 'radius.sm': '1px' } })).text,
+    );
+    expect(byPath.css).toContain('--tg-radius-sm: 1px');
+    expect(
+      await call(c, 'update_tokens', { path: 'mine.json', id: 'grove', tokens: {} }),
+    ).toMatchObject({ isError: true, text: 'Give exactly one of theme, id or path.' });
+    expect(
+      await call(c, 'update_tokens', { id: 'grove', tokens: { 'color.nope': null } }),
+    ).toMatchObject({ isError: true, text: expect.stringMatching(/not defined in this theme/) });
+  });
+
+  it('composes layers into one standalone theme', async () => {
+    const c = await connect();
+    const custom = {
+      $extensions: {
+        'dev.themegraft': {
+          contract: '0.1',
+          id: 'brand-colors',
+          name: 'Brand',
+          version: '1.0.0',
+          modes: ['light', 'dark'],
+        },
+      },
+      color: { $type: 'color', primary: { $value: '#7c3aed' } },
+    };
+    const out = JSON.parse(
+      (
+        await call(c, 'compose_theme', {
+          id: 'composed',
+          name: 'Composed',
+          layers: ['minimal', custom],
+          tokens: { 'radius.lg': '20px' },
+        })
+      ).text,
+    );
+    expect(out).toMatchObject({ ok: true, complete: true, accessible: true });
+    expect(out.theme.$extensions['dev.themegraft'].extends).toBeUndefined();
+    expect(out.theme.color.primary.$value).toBe('#7c3aed');
+    expect(validateTheme(out.theme, { strict: true }).ok).toBe(true);
+  });
+
+  it('lists tokens, compares themes and checks contrast', async () => {
+    const c = await connect();
+    const tokens = JSON.parse(
+      (await call(c, 'get_tokens', { id: 'midnight', prefix: 'color.primary' })).text,
+    );
+    expect(tokens.tokens.map((t: { path: string }) => t.path)).toContain('color.primaryForeground');
+    expect(tokens.tokens[0]).toMatchObject({
+      type: 'color',
+      cssVar: expect.stringMatching(/^--tg-color-primary/),
+    });
+    expect(tokens.tokens[0].values).toHaveProperty('dark');
+
+    const diff = JSON.parse(
+      (await call(c, 'compare_themes', { a: { id: 'minimal' }, b: { id: 'ember' } })).text,
+    );
+    expect(diff).toMatchObject({ a: 'minimal', b: 'ember', contrastFailures: { a: [], b: [] } });
+    expect(diff.changed.some((d: { path: string }) => d.path === 'color.primary')).toBe(true);
+    expect(await call(c, 'compare_themes', { a: {}, b: { id: 'ember' } })).toMatchObject({
+      isError: true,
+      text: 'Give exactly one of a.theme, a.id or a.path.',
+    });
+
+    const ok = JSON.parse((await call(c, 'check_contrast', { id: 'prism' })).text);
+    expect(ok.accessible).toBe(true);
+    expect(ok.checks).toHaveLength(14);
+    const low = structuredClone(OFFICIAL_THEMES['minimal']!) as unknown as {
+      color: { mutedForeground: Record<string, unknown> };
+    };
+    low.color.mutedForeground = { $value: '#cccccc' };
+    const bad = JSON.parse((await call(c, 'check_contrast', { theme: low })).text);
+    expect(bad.accessible).toBe(false);
+    expect(bad.checks.find((x: { pass: boolean }) => !x.pass)).toMatchObject({
+      foreground: 'color.mutedForeground',
+      mode: 'light',
+    });
+  });
+
+  it('authoring tools read and write only under the root', async () => {
+    const ro = await connect();
+    expect(
+      await call(ro, 'create_theme', {
+        id: 'x',
+        name: 'X',
+        extends: ['minimal'],
+        outputPath: 'out/x.json',
+      }),
+    ).toMatchObject({ isError: true, text: expect.stringMatching(/--allow-write/) });
+    for (const path of [
+      '../' + outside.split('/').pop() + '/secret.png',
+      join(outside, 'secret.png'),
+      'link.png',
+    ]) {
+      expect(await call(ro, 'get_tokens', { path }), path).toMatchObject({
+        isError: true,
+        text: expect.stringMatching(/outside the server root/),
+      });
+    }
+    await ro.close();
+
+    const c = await connect({ allowWrite: true });
+    const r = JSON.parse(
+      (
+        await call(c, 'create_theme', {
+          id: 'x',
+          name: 'X',
+          extends: ['minimal'],
+          outputPath: 'out/x.json',
+        })
+      ).text,
+    );
+    expect(r.written).toBe(join(root, 'out/x.json'));
+    expect(
+      JSON.parse(readFileSync(join(root, 'out/x.json'), 'utf8')).$extensions['dev.themegraft'].id,
+    ).toBe('x');
+    for (const outputPath of ['../escape.json', join(outside, 'x.json'), 'link.png']) {
+      expect(
+        await call(c, 'update_tokens', { id: 'minimal', tokens: {}, outputPath }),
+        outputPath,
+      ).toMatchObject({ isError: true, text: expect.stringMatching(/outside the server root/) });
+    }
+    const invalid = await call(c, 'create_theme', {
+      id: 'Bad Id',
+      name: 'X',
+      outputPath: 'out/bad.json',
+    });
+    expect(invalid.isError).toBe(true);
+    expect(JSON.parse(invalid.text).summary).toMatch(/Not written/);
+    expect(() => readFileSync(join(root, 'out/bad.json'))).toThrow();
   });
 });

@@ -1,19 +1,30 @@
 // ThemeGraft MCP server (ADR 0010, 0015). Every tool is a thin wrapper over @themegraft/core and
 // @themegraft/extract: no theme logic here, no LLM call unless a caller asks for `ai` and the
 // server has a key.
-import { realpath, stat, writeFile } from 'node:fs/promises';
+import { readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
+  authorTheme,
+  checkContrast,
   compileCss,
   CONTRAST_PAIRS,
+  createTheme,
+  cssVarName,
+  diffThemes,
+  patchTheme,
   REQUIRED_TOKENS,
   resolveTheme,
+  standaloneTheme,
   SUPPORTED_CONTRACTS,
+  ThemeGraftError,
+  THEME_MODES,
   validateTheme,
-  type ThemeDocument,
+  type AuthorResult,
+  type ThemeMode,
 } from '@themegraft/core';
+import { OFFICIAL_THEMES } from '@themegraft/core/themes';
 import {
   ExtractError,
   extractFromImage,
@@ -22,24 +33,19 @@ import {
   type ExtractResult,
 } from '@themegraft/extract';
 import { z } from 'zod';
-import ember from '../../../themes/ember.json' with { type: 'json' };
-import enterprise from '../../../themes/enterprise.json' with { type: 'json' };
-import grove from '../../../themes/grove.json' with { type: 'json' };
-import midnight from '../../../themes/midnight.json' with { type: 'json' };
-import minimal from '../../../themes/minimal.json' with { type: 'json' };
-import prism from '../../../themes/prism.json' with { type: 'json' };
+import {
+  authoringGuide,
+  contrastPairsText,
+  REQUIRED_TOKEN_TYPES,
+  requiredTokensText,
+} from './guide.js';
 import pkg from '../package.json' with { type: 'json' };
 
 // require, not `import … with { type: 'json' }`: the bundler drops the attribute on external imports.
 const schema: unknown = createRequire(import.meta.url)('@themegraft/core/schema.json');
 
-/** Official themes, bundled at build time. */
-export const OFFICIAL_THEMES = Object.fromEntries(
-  [minimal, enterprise, midnight, ember, prism, grove].map((t) => {
-    const theme = t as unknown as ThemeDocument;
-    return [theme.$extensions['dev.themegraft'].id, theme];
-  }),
-) as Record<string, ThemeDocument>;
+/** Official themes, bundled at build time (re-exported from `@themegraft/core/themes`). */
+export { OFFICIAL_THEMES };
 
 export interface ServerOptions {
   /** Directory that image paths are read from and files are written to. Default: cwd. */
@@ -84,6 +90,27 @@ const outputPath = z
     'Optional file to write, relative to the server root. Needs the server started with --allow-write; paths outside the root are refused.',
   );
 
+const tokenPatch = z
+  .record(z.string(), z.unknown())
+  .optional()
+  .describe(
+    'Tokens by dot path. Value: a literal ("#1d4ed8", "8px", 600), an alias ("{color.brand.600}"), per mode ({ "light": "#1d4ed8", "dark": "#93c5fd" }), a full token ({ "$type": "color", "$value": "#1d4ed8" }) or null to remove a token the theme defines.',
+  );
+const fixContrast = z
+  .boolean()
+  .optional()
+  .describe('Repair contrast pairs that fail WCAG AA (default true). false: only report them.');
+const standalone = z
+  .boolean()
+  .optional()
+  .describe('Return a file with no extends and no aliases (every value resolved).');
+const sourceShape = {
+  theme: themeInput.optional(),
+  id: z.string().optional().describe('Official theme id, instead of theme.'),
+  path: z.string().optional().describe('Theme JSON file under the server root, instead of theme.'),
+};
+type Source = { theme?: unknown; id?: string | undefined; path?: string | undefined };
+
 /** Builds the server. Connect it to a transport (stdio in `cli.ts`, in-memory in tests). */
 export function createServer(options: ServerOptions = {}): McpServer {
   const rootPromise = realpath(resolve(options.root ?? process.cwd()));
@@ -91,7 +118,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     { name: 'themegraft', version: pkg.version },
     {
       instructions:
-        "ThemeGraft themes are DTCG token files compiled to CSS variables (--tg-*). Use list_themes/get_theme to see official themes, validate_theme before build_css, and extract_theme_from_url / extract_theme_from_image to start a theme from a website or a picture. Extracted themes are a starting point: review the report (source and confidence of each value). Copying another organisation's identity can infringe its rights.",
+        "ThemeGraft themes are DTCG token files compiled to CSS variables (--tg-*). To write or edit a theme, use create_theme / update_tokens / compose_theme rather than hand-written JSON: they validate against the contract and repair WCAG AA contrast (read themegraft://authoring-guide first). Use list_themes/get_theme to see official themes, get_tokens / check_contrast / compare_themes to inspect, validate_theme before build_css, and extract_theme_from_url / extract_theme_from_image to start a theme from a website or a picture. Extracted themes are a starting point: review the report (source and confidence of each value). Copying another organisation's identity can infringe its rights.",
     },
   );
 
@@ -138,6 +165,12 @@ export function createServer(options: ServerOptions = {}): McpServer {
       try {
         return await fn(args);
       } catch (error) {
+        if (error instanceof ThemeGraftError) {
+          return {
+            ...text(error.issues.map((i) => `${i.path || '(root)'}: ${i.message}`).join('\n')),
+            isError: true,
+          };
+        }
         const known = error instanceof ToolError || error instanceof ExtractError;
         const message = error instanceof Error ? error.message.split('\n')[0]! : String(error);
         return { ...text(known ? message : `Unexpected error: ${message}`), isError: true };
@@ -258,6 +291,295 @@ export function createServer(options: ServerOptions = {}): McpServer {
     ),
   );
 
+  /** A theme from exactly one of: an object or JSON string, an official id, a file under the root. */
+  async function loadTheme(src: Source, label = ''): Promise<unknown> {
+    const given = [src.theme, src.id, src.path].filter((v) => v !== undefined).length;
+    if (given !== 1)
+      throw new ToolError(`Give exactly one of ${label}theme, ${label}id or ${label}path.`);
+    if (src.id !== undefined) {
+      const theme = OFFICIAL_THEMES[src.id];
+      if (!theme) {
+        throw new ToolError(
+          `No official theme "${src.id}". Known: ${Object.keys(OFFICIAL_THEMES).join(', ')}.`,
+        );
+      }
+      return theme;
+    }
+    if (src.path === undefined) return parseTheme(src.theme);
+    const file = await inside(src.path, false);
+    if ((await stat(file)).size > MAX_THEME_CHARS)
+      throw new ToolError('Theme file is larger than 1 MB.');
+    return parseTheme(await readFile(file, 'utf8'));
+  }
+
+  const officialList = Object.values(OFFICIAL_THEMES);
+
+  /** Resolves a theme against the official ones, or fails with its validation errors. */
+  function resolved(theme: unknown, themes: readonly unknown[] = officialList) {
+    const result = validateTheme(theme, { themes });
+    if (!result.ok) {
+      throw new ToolError(
+        `Invalid theme: ${result.errors.map((e) => `${e.path || '(root)'}: ${e.message} [${e.code}]`).join('; ')}`,
+      );
+    }
+    return resolveTheme(theme, { themes });
+  }
+
+  /** The answer of create_theme, update_tokens and compose_theme. */
+  async function authored(
+    r: AuthorResult,
+    opts: { standalone?: boolean | undefined; outputPath?: string | undefined },
+  ) {
+    const theme = opts.standalone && r.resolved ? standaloneTheme(r.resolved) : r.theme;
+    const meta = r.resolved?.meta;
+    const failing = r.contrast.filter((c) => !c.pass);
+    const summary = [
+      `Theme "${meta?.name ?? '?'}" (${meta?.id ?? '?'}): ${
+        r.ok
+          ? `valid; ${r.complete ? 'contract complete' : 'required tokens missing (see warnings)'}; ${
+              r.accessible
+                ? 'every contrast pair passes WCAG AA'
+                : `${failing.length} contrast pair(s) fail`
+            }.`
+          : `${r.errors.length} error(s), not compiled.`
+      }`,
+      ...r.fixes.map(
+        (f) =>
+          `Fixed ${f.token} (${f.mode}) on ${f.against}: ${f.from} -> ${f.to}, ${f.ratioBefore}:1 -> ${f.ratioAfter}:1.`,
+      ),
+    ];
+    let written: string | undefined;
+    if (opts.outputPath) {
+      if (!r.ok) summary.push(`Not written to ${opts.outputPath}: the theme has errors.`);
+      else written = await write(opts.outputPath, `${JSON.stringify(theme, null, 2)}\n`);
+    }
+    const body = json({
+      summary: summary.join('\n'),
+      ok: r.ok,
+      complete: r.complete,
+      accessible: r.accessible,
+      ...(written ? { written } : {}),
+      errors: r.errors,
+      warnings: r.warnings,
+      fixes: r.fixes,
+      contrastFailures: failing,
+      theme,
+      ...(r.resolved ? { css: compileCss(r.resolved) } : {}),
+    });
+    return r.ok ? body : { ...body, isError: true };
+  }
+
+  const guarantees =
+    ' The result is validated against the contract; unless fixContrast is false, every contrast pair that fails WCAG 2.2 AA is repaired by moving the foreground colour (backgrounds stay). Answers with summary, ok, complete, accessible, errors, warnings, fixes, contrastFailures, the theme JSON and its CSS.';
+
+  server.registerTool(
+    'create_theme',
+    {
+      title: 'Create a theme',
+      description: `Creates a ThemeGraft theme from a partial token map, usually on top of an official theme (extends). Give only the tokens you want to differ from the base.${guarantees}\n\nTokens are keyed by dot path. Required tokens and their $type:\n${requiredTokensText()}\nContrast pairs:\n${contrastPairsText()}`,
+      inputSchema: {
+        id: z
+          .string()
+          .describe('Theme id: lowercase letters, digits and dashes, e.g. "acme-dark".'),
+        name: z.string().max(80).describe('Display name.'),
+        description: z.string().max(500).optional(),
+        extends: z
+          .array(z.string())
+          .optional()
+          .describe(
+            `Official themes to build on, lowest precedence first: ${Object.keys(OFFICIAL_THEMES).join(', ')}. Without a base, give every required token.`,
+          ),
+        modes: z.array(z.enum(THEME_MODES)).optional().describe('Default ["light", "dark"].'),
+        defaultMode: z.enum(THEME_MODES).optional(),
+        tokens: tokenPatch,
+        fixContrast,
+        standalone,
+        outputPath,
+      },
+      annotations: { readOnlyHint: false },
+    },
+    guard(
+      async (args: {
+        id: string;
+        name: string;
+        description?: string | undefined;
+        extends?: string[] | undefined;
+        modes?: ThemeMode[] | undefined;
+        defaultMode?: ThemeMode | undefined;
+        tokens?: Record<string, unknown> | undefined;
+        fixContrast?: boolean | undefined;
+        standalone?: boolean | undefined;
+        outputPath?: string | undefined;
+      }) => {
+        const doc = createTheme(
+          {
+            id: args.id,
+            name: args.name,
+            ...(args.description ? { description: args.description } : {}),
+            ...(args.extends ? { extends: args.extends } : {}),
+            ...(args.modes ? { modes: args.modes } : {}),
+            ...(args.defaultMode ? { defaultMode: args.defaultMode } : {}),
+            tokens: args.tokens ?? {},
+          },
+          { themes: officialList },
+        );
+        return authored(
+          authorTheme(doc, { themes: officialList, fixContrast: args.fixContrast !== false }),
+          args,
+        );
+      },
+    ),
+  );
+
+  server.registerTool(
+    'update_tokens',
+    {
+      title: 'Change tokens of a theme',
+      description: `Applies a token map to an existing theme (theme JSON, an official id or a file under the server root) and returns the new theme. null removes a token the theme defines.${guarantees}`,
+      inputSchema: { ...sourceShape, tokens: tokenPatch, fixContrast, standalone, outputPath },
+      annotations: { readOnlyHint: false },
+    },
+    guard(
+      async (
+        args: Source & {
+          tokens?: Record<string, unknown> | undefined;
+          fixContrast?: boolean | undefined;
+          standalone?: boolean | undefined;
+          outputPath?: string | undefined;
+        },
+      ) => {
+        const doc = patchTheme(await loadTheme(args), args.tokens ?? {}, { themes: officialList });
+        return authored(
+          authorTheme(doc, { themes: officialList, fixContrast: args.fixContrast !== false }),
+          args,
+        );
+      },
+    ),
+  );
+
+  server.registerTool(
+    'compose_theme',
+    {
+      title: 'Compose themes into one',
+      description: `Layers themes in order (official ids or theme JSON objects; later layers win), applies an optional token map on top and returns one standalone theme (no extends, no aliases).${guarantees}`,
+      inputSchema: {
+        id: z.string().describe('Id of the composed theme.'),
+        name: z.string().max(80),
+        layers: z
+          .array(z.union([z.string(), z.record(z.string(), z.unknown())]))
+          .min(1)
+          .max(8)
+          .describe('Official theme ids or theme documents, lowest precedence first.'),
+        modes: z.array(z.enum(THEME_MODES)).optional().describe('Default ["light", "dark"].'),
+        tokens: tokenPatch,
+        fixContrast,
+        outputPath,
+      },
+      annotations: { readOnlyHint: false },
+    },
+    guard(
+      async (args: {
+        id: string;
+        name: string;
+        layers: (string | Record<string, unknown>)[];
+        modes?: ThemeMode[] | undefined;
+        tokens?: Record<string, unknown> | undefined;
+        fixContrast?: boolean | undefined;
+        outputPath?: string | undefined;
+      }) => {
+        const custom = args.layers.filter((l) => typeof l !== 'string');
+        const themes = [...officialList, ...custom];
+        const ids = args.layers.map((l) => {
+          if (typeof l === 'string') return l;
+          const id = (l.$extensions as Record<string, { id?: unknown }> | undefined)?.[
+            'dev.themegraft'
+          ]?.id;
+          if (typeof id !== 'string')
+            throw new ToolError('Every theme layer needs $extensions["dev.themegraft"].id.');
+          return id;
+        });
+        const doc = createTheme(
+          {
+            id: args.id,
+            name: args.name,
+            extends: ids,
+            ...(args.modes ? { modes: args.modes } : {}),
+            tokens: args.tokens ?? {},
+          },
+          { themes },
+        );
+        const r = authorTheme(doc, { themes, fixContrast: args.fixContrast !== false });
+        return authored(r, { standalone: true, outputPath: args.outputPath });
+      },
+    ),
+  );
+
+  server.registerTool(
+    'get_tokens',
+    {
+      title: 'List the tokens of a theme',
+      description:
+        'Resolves a theme (extends and aliases included) and lists every token: path, $type, CSS variable and its value in each mode. Optional prefix filters by path, e.g. "color." .',
+      inputSchema: {
+        ...sourceShape,
+        prefix: z.string().optional().describe('Only tokens whose path starts with this.'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    guard(async (args: Source & { prefix?: string | undefined }) => {
+      const r = resolved(await loadTheme(args));
+      return json({
+        id: r.id,
+        modes: r.modes,
+        defaultMode: r.defaultMode,
+        tokens: r.tokens
+          .filter((t) => !args.prefix || t.path.startsWith(args.prefix))
+          .map((t) => ({
+            path: t.path,
+            type: t.type,
+            cssVar: cssVarName(t.path),
+            values: t.values,
+          })),
+      });
+    }),
+  );
+
+  server.registerTool(
+    'compare_themes',
+    {
+      title: 'Compare two themes',
+      description:
+        'Token-by-token difference between theme a and theme b (each a theme JSON, an official id or a file under the root), after extends and aliases: added (only in b), removed (only in a), changed (path, mode, from, to) and the unchanged count. Also both contrast results.',
+      inputSchema: { a: z.object(sourceShape), b: z.object(sourceShape) },
+      annotations: { readOnlyHint: true },
+    },
+    guard(async (args: { a: Source; b: Source }) => {
+      const a = resolved(await loadTheme(args.a, 'a.'));
+      const b = resolved(await loadTheme(args.b, 'b.'));
+      const failing = (t: typeof a) => checkContrast(t).filter((c) => !c.pass);
+      return json({
+        a: a.id,
+        b: b.id,
+        ...diffThemes(a, b),
+        contrastFailures: { a: failing(a), b: failing(b) },
+      });
+    }),
+  );
+
+  server.registerTool(
+    'check_contrast',
+    {
+      title: 'Check contrast',
+      description: `Measures every contract pair in every mode (WCAG 2.2 contrast ratio) and says which pass. Deterministic; changes nothing (create_theme and update_tokens repair). Pairs:\n${contrastPairsText()}`,
+      inputSchema: sourceShape,
+      annotations: { readOnlyHint: true },
+    },
+    guard(async (args: Source) => {
+      const checks = checkContrast(resolved(await loadTheme(args)));
+      return json({ accessible: checks.every((c) => c.pass), checks });
+    }),
+  );
+
   server.registerTool(
     'extract_theme_from_url',
     {
@@ -365,7 +687,8 @@ export function createServer(options: ServerOptions = {}): McpServer {
     'themegraft://contract',
     {
       title: 'ThemeGraft contract',
-      description: 'Required tokens, WCAG contrast pairs and supported contract versions.',
+      description:
+        'Required tokens and their $type, WCAG contrast pairs and supported contract versions.',
       mimeType: 'application/json',
     },
     async (uri) => ({
@@ -377,6 +700,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
             {
               supportedContracts: SUPPORTED_CONTRACTS,
               requiredTokens: REQUIRED_TOKENS,
+              requiredTokenTypes: REQUIRED_TOKEN_TYPES,
               contrastPairs: CONTRAST_PAIRS,
               cssVariables:
                 'Each token path maps to --tg-<path with dashes>, e.g. color.primary -> --tg-color-primary.',
@@ -384,6 +708,42 @@ export function createServer(options: ServerOptions = {}): McpServer {
             null,
             2,
           ),
+        },
+      ],
+    }),
+  );
+  server.registerResource(
+    'authoring-guide',
+    'themegraft://authoring-guide',
+    {
+      title: 'How to write a ThemeGraft theme',
+      description: 'The contract and the tool workflow for creating and editing themes.',
+      mimeType: 'text/markdown',
+    },
+    async (uri) => ({
+      contents: [{ uri: uri.href, mimeType: 'text/markdown', text: authoringGuide() }],
+    }),
+  );
+  server.registerPrompt(
+    'author_theme',
+    {
+      title: 'Create a ThemeGraft theme',
+      description: 'Starts a theme from a brief, with the contract and the tool workflow.',
+      argsSchema: {
+        brief: z.string().max(2000).describe('What the theme should look and feel like.'),
+        base: z.string().optional().describe('Official theme id to start from.'),
+      },
+    },
+    ({ brief, base }) => ({
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: `${authoringGuide()}\n## Task\n\nCreate a ThemeGraft theme with create_theme${
+              base ? ` on top of "${base}"` : ' on top of the closest official theme (list_themes)'
+            }, then iterate with update_tokens until ok, complete and accessible are all true. Tell me which contrast fixes the server made.\n\nBrief: ${brief}`,
+          },
         },
       ],
     }),

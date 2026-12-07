@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/index.ts', 'src/runtime.ts', 'src/snippet.ts'],
+  entry: ['src/index.ts', 'src/runtime.ts', 'src/snippet.ts', 'src/themes.ts'],
   format: ['esm'],
   dts: true,
   clean: true,
