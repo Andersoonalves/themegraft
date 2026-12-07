@@ -3,6 +3,7 @@ import minimal from '../../../themes/minimal.json' with { type: 'json' };
 import { themeCssFromColor, themeFromColor } from './brand.js';
 import { contrastRatio, parseColor } from './color.js';
 import { compileCss } from './compile.js';
+import { checkContrast } from './contrast.js';
 import { CONTRAST_PAIRS, REQUIRED_TOKENS } from './constants.js';
 import { resolveTheme } from './resolve.js';
 import { validateTheme } from './validate.js';
@@ -32,6 +33,13 @@ describe('themeFromColor', () => {
     expect(resolved.modes).toEqual(['light', 'dark']);
     const paths = resolved.tokens.map((t) => t.path);
     for (const required of REQUIRED_TOKENS) expect(paths).toContain(required);
+  });
+
+  it('passes the same contract contrast check the authoring rail uses', () => {
+    for (const color of [...EDGE, ...colours(25)]) {
+      const failing = checkContrast(resolveTheme(themeFromColor(color))).filter((c) => !c.pass);
+      expect(failing, color).toEqual([]);
+    }
   });
 
   it('compiles to the same CSS with or without the validator', () => {
