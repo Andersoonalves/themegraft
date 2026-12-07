@@ -1,4 +1,10 @@
-import { MODE_ATTRIBUTE, STORAGE_KEYS, THEME_ATTRIBUTE, THEME_ID_PATTERN } from './constants.js';
+import {
+  CUSTOM_STYLE_ID,
+  MODE_ATTRIBUTE,
+  STORAGE_KEYS,
+  THEME_ATTRIBUTE,
+  THEME_ID_PATTERN,
+} from './constants.js';
 import type { ModePreference } from './types.js';
 
 export interface AntiFlashOptions {
@@ -7,6 +13,11 @@ export interface AntiFlashOptions {
   defaultMode?: ModePreference;
   themes?: readonly string[];
   storageKeys?: { theme: string; mode: string };
+  /**
+   * Also paints the theme the user generated from a brand colour (ADR 0018), stored by
+   * `createPersonalizer`. `true` reads `tg:brand`; give `{ storageKey }` when it is customised.
+   */
+  customTheme?: boolean | { storageKey: string };
 }
 
 // JSON is valid JS; escape "<" so the value can never close the surrounding <script>.
@@ -26,6 +37,13 @@ export function antiFlashSnippet(options: AntiFlashOptions): string {
     throw new Error(`Invalid default mode "${String(mode)}"; use light, dark or system.`);
   }
   const keys = options.storageKeys ?? STORAGE_KEYS;
+  const custom = options.customTheme;
+  const brandKey = custom === true ? STORAGE_KEYS.brand : custom ? custom.storageKey : undefined;
+  // The stored CSS is ThemeGraft's own output; textContent keeps it out of the HTML parser.
+  const paintCustom = brandKey
+    ? `;try{r=JSON.parse(localStorage.getItem(${js(brandKey)}));if(r&&typeof r.css==="string"){` +
+      `var s=document.createElement("style");s.id="${CUSTOM_STYLE_ID}";s.textContent=r.css;document.head.appendChild(s)}}catch(e){}`
+    : '';
   const args = [
     js([keys.theme, keys.mode]),
     js(options.defaultTheme),
@@ -37,6 +55,6 @@ export function antiFlashSnippet(options: AntiFlashOptions): string {
     `try{r=localStorage.getItem(k[0]);if(r&&(T?T.indexOf(r)>=0:${THEME_ID_PATTERN}.test(r)))t=r;` +
     `r=localStorage.getItem(k[1]);if(r==="light"||r==="dark"||r==="system")m=r}catch(e){}` +
     `if(m==="system")m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";` +
-    `d.setAttribute("${THEME_ATTRIBUTE}",t);d.setAttribute("${MODE_ATTRIBUTE}",m)})(${args});`
+    `d.setAttribute("${THEME_ATTRIBUTE}",t);d.setAttribute("${MODE_ATTRIBUTE}",m)${paintCustom}})(${args});`
   );
 }

@@ -1,6 +1,6 @@
 # @themegraft/angular
 
-[ThemeGraft](https://github.com/Andersoonalves/themegraft) adapter for Angular 20, 21 and 22: a provider, a signal-based service and a scope directive. Pre-alpha.
+[ThemeGraft](https://github.com/Andersoonalves/themegraft) adapter for Angular 20, 21 and 22: a provider, a signal-based service, a scope directive and a ready-made theme picker. Pre-alpha.
 
 ```sh
 npm install @themegraft/core @themegraft/angular
@@ -26,6 +26,8 @@ import { ThemeGraftService } from '@themegraft/angular';
 const tg = inject(ThemeGraftService);
 tg.setTheme('midnight'); // tg.theme(), tg.mode() are signals
 ```
+
+Add `<themegraft-theme-picker />` (`ThemeGraftPickerComponent`) to let your users pick the theme, light/dark/system and, with `'custom'` in `themes`, a brand colour of their own.
 
 Use the `tgScope` directive to show a part of the page in another theme. Server rendering is safe: storage and `matchMedia` are never touched on the server.
 

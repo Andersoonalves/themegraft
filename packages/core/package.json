@@ -1,7 +1,7 @@
 {
   "name": "@themegraft/core",
   "version": "0.1.0",
-  "description": "ThemeGraft core: theme schema, validation, resolution, CSS compiler, runtime and anti-flash snippet.",
+  "description": "ThemeGraft core: theme schema, validation, resolution, CSS compiler, runtime, anti-flash snippet and end-user personalization (themeFromColor, <tg-theme-picker>).",
   "license": "MIT",
   "author": {
     "name": "Anderson",
@@ -26,7 +26,10 @@
     "themes"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/picker.js",
+    "./dist/chunk-*.js"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -43,6 +46,18 @@
     "./themes": {
       "types": "./dist/themes.d.ts",
       "import": "./dist/themes.js"
+    },
+    "./color": {
+      "types": "./dist/color.d.ts",
+      "import": "./dist/color.js"
+    },
+    "./personalize": {
+      "types": "./dist/personalize.d.ts",
+      "import": "./dist/personalize.js"
+    },
+    "./picker": {
+      "types": "./dist/picker.d.ts",
+      "import": "./dist/picker.js"
     },
     "./schema.json": "./dist/schema.json"
   },

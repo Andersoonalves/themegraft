@@ -21,3 +21,4 @@ One short file per decision: context, decision, alternatives, consequences. Stat
 | [0015](0015-theme-extraction.md)              | Theme extraction from a URL or an image (`extract`, `cli`)   | Accepted                  |
 | [0016](0016-mcp-and-playground-extraction.md) | MCP server and playground panel for extraction               | Accepted, amended by 0017 |
 | [0017](0017-ai-authoring-rail.md)             | Authoring tools: ThemeGraft as the rail for AI-made themes   | Accepted                  |
+| [0018](0018-end-user-personalization.md)      | End-user personalization: `themeFromColor`, theme picker     | Accepted                  |

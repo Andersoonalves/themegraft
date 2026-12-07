@@ -1,4 +1,12 @@
 import { compileCss, resolveTheme, validateTheme, type ThemeIssue } from '@themegraft/core';
+import {
+  CUSTOM_THEME_ID,
+  DEFAULT_BRAND_COLOR,
+  createPersonalizer,
+  pickerController,
+  themeFromColor,
+} from '@themegraft/core/personalize';
+import { type ThemePickerElement } from '@themegraft/core/picker';
 import { createRuntime, type ModePreference, type RuntimeState } from '@themegraft/core/runtime';
 import { themeFromPixels, type ExtractResult } from '@themegraft/extract/palette';
 import ember from '../../../themes/ember.json';
@@ -16,10 +24,17 @@ const PREVIEW_ID = 'playground-preview';
 
 // Must match the snippet options in vite.config.ts (the preview id is only ever used as a scope).
 const runtime = createRuntime({
-  themes: [...THEMES, PREVIEW_ID],
+  themes: [...THEMES, CUSTOM_THEME_ID, PREVIEW_ID],
   defaultTheme: 'minimal',
   defaultMode: 'system',
 });
+// End-user personalization (ADR 0018): the drop-in picker drives the same runtime.
+const personalizer = createPersonalizer(runtime);
+document.querySelector<ThemePickerElement>('tg-theme-picker')!.controller = pickerController(
+  runtime,
+  personalizer,
+  [...THEMES, CUSTOM_THEME_ID],
+);
 
 const $ = <T extends Element>(selector: string) => document.querySelector(selector) as T;
 const swatches = $<HTMLElement>('#swatches');
@@ -51,10 +66,7 @@ for (const id of THEMES) {
     name: 'theme',
     value: id,
   });
-  radio.addEventListener('change', () => {
-    runtime.setTheme(id);
-    if (!dirty) loadSelectedTheme();
-  });
+  radio.addEventListener('change', () => runtime.setTheme(id));
   const preview = el('span', 'swatch-preview', '');
   preview.setAttribute('aria-hidden', 'true');
   const chips = el('span', 'swatch-chips', '');
@@ -80,6 +92,16 @@ function render({ theme, mode, resolvedMode }: RuntimeState) {
   if (!previewing) previewLabel.textContent = `Page theme: ${theme}`;
 }
 runtime.subscribe(render);
+// The editor follows the page theme (picked here or in <tg-theme-picker>) while it has no edits.
+let shown = '';
+const follow = () => {
+  const key = `${runtime.getTheme()} ${personalizer.getColor() ?? ''}`;
+  if (dirty || key === shown) return;
+  shown = key;
+  loadSelectedTheme();
+};
+runtime.subscribe(follow);
+personalizer.subscribe(follow);
 
 // --- Theme editor --------------------------------------------------------------------------
 
@@ -173,7 +195,9 @@ function update(preview: boolean) {
 }
 
 function loadSelectedTheme() {
-  editor.value = JSON.stringify(OFFICIAL[runtime.getTheme()], null, 2);
+  const id = runtime.getTheme();
+  const theme = OFFICIAL[id] ?? themeFromColor(personalizer.getColor() ?? DEFAULT_BRAND_COLOR);
+  editor.value = JSON.stringify(theme, null, 2);
   dirty = false;
   stopPreview();
   update(false);
@@ -387,4 +411,4 @@ render({
   mode: runtime.getMode(),
   resolvedMode: runtime.getResolvedMode(),
 });
-loadSelectedTheme();
+follow();

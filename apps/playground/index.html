@@ -76,6 +76,34 @@
     </fieldset>
 
     <main class="layout">
+      <section class="generate personalize" id="personalize" aria-labelledby="personalize-title">
+        <div class="generate-intro">
+          <h2 id="personalize-title">Let your users personalize</h2>
+          <p class="muted small">
+            <code>&lt;tg-theme-picker&gt;</code> is a ready-made control: your users pick a theme,
+            light, dark or system, and a brand colour of their own. ThemeGraft generates a complete
+            theme from that one colour in the browser, keeps every text pair at WCAG AA and
+            remembers the choice across reloads.
+          </p>
+          <p class="muted small">
+            Try it: everything on this page follows the picker, including the live preview below.
+          </p>
+        </div>
+        <tg-theme-picker
+          data-testid="theme-picker"
+          aria-label="Personalize this page"
+        ></tg-theme-picker>
+        <pre
+          class="code-output personalize-code"
+          aria-label="Usage"
+        ><code>&lt;script type="module"&gt;
+  import '@themegraft/core/picker';
+&lt;/script&gt;
+&lt;tg-theme-picker
+  themes="minimal midnight custom"
+  default-theme="minimal"&gt;
+&lt;/tg-theme-picker&gt;</code></pre>
+      </section>
       <section class="generate" id="generate" aria-labelledby="generate-title">
         <div class="generate-intro">
           <h2 id="generate-title">Generate from image or website</h2>

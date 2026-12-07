@@ -1,20 +1,9 @@
 import { MODE_ATTRIBUTE, STORAGE_KEYS, THEME_ATTRIBUTE, THEME_ID_PATTERN } from './constants.js';
+import { browserEnv, type RuntimeEnv, type StorageLike } from './env.js';
 import type { ModePreference, ThemeMode } from './types.js';
 
 export type { ModePreference, ThemeMode } from './types.js';
-
-/** Minimal storage interface; `localStorage`, `sessionStorage` or a cookie adapter fit. */
-export interface StorageLike {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-}
-
-/** Browser pieces the runtime may touch. Missing pieces turn the matching feature off. */
-export interface RuntimeEnv {
-  document?: Document;
-  storage?: StorageLike | null;
-  matchMedia?: (query: string) => MediaQueryList;
-}
+export type { RuntimeEnv, StorageLike } from './env.js';
 
 export interface RuntimeOptions {
   /** Theme used when nothing valid is stored. */
@@ -57,20 +46,6 @@ export interface ThemeRuntime {
 
 const MODES: readonly string[] = ['light', 'dark', 'system'];
 const DARK_QUERY = '(prefers-color-scheme: dark)';
-
-function browserEnv(): RuntimeEnv {
-  const g = globalThis as Partial<Window & typeof globalThis>;
-  if (typeof g.document === 'undefined') return {};
-  let storage: StorageLike | null = null;
-  try {
-    storage = g.localStorage ?? null;
-  } catch {
-    // Storage can throw when blocked (privacy settings, sandboxed iframes).
-  }
-  const env: RuntimeEnv = { document: g.document, storage };
-  if (typeof g.matchMedia === 'function') env.matchMedia = g.matchMedia.bind(g);
-  return env;
-}
 
 /**
  * Switches themes and modes by setting `data-tg-theme` / `data-tg-mode` (no reload, no generated

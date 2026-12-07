@@ -10,8 +10,15 @@ export const THEME_ATTRIBUTE = `data-${PREFIX}-theme`;
 /** Attribute that selects the resolved mode (`light` | `dark`). */
 export const MODE_ATTRIBUTE = `data-${PREFIX}-mode`;
 
-/** Default `localStorage` keys for the persisted choice (ADR 0009). */
-export const STORAGE_KEYS = { theme: `${PREFIX}:theme`, mode: `${PREFIX}:mode` } as const;
+/** Default `localStorage` keys for the persisted choice (ADR 0009); `brand` holds a generated theme (ADR 0018). */
+export const STORAGE_KEYS = {
+  theme: `${PREFIX}:theme`,
+  mode: `${PREFIX}:mode`,
+  brand: `${PREFIX}:brand`,
+} as const;
+
+/** `id` of the `<style>` holding a theme generated from a brand colour (ADR 0018). */
+export const CUSTOM_STYLE_ID = `${PREFIX}-custom-theme`;
 
 /** Contract versions this core can validate. */
 export const SUPPORTED_CONTRACTS = ['0.1'] as const;
@@ -21,6 +28,28 @@ export const THEME_MODES = ['light', 'dark'] as const;
 
 /** Theme ids are lowercase `[a-z0-9-]` (ADR 0002). */
 export const THEME_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** DTCG named font weights and their numeric values. */
+export const FONT_WEIGHT_NAMES = {
+  thin: 100,
+  hairline: 100,
+  'extra-light': 200,
+  'ultra-light': 200,
+  light: 300,
+  normal: 400,
+  regular: 400,
+  book: 400,
+  medium: 500,
+  'semi-bold': 600,
+  'demi-bold': 600,
+  bold: 700,
+  'extra-bold': 800,
+  'ultra-bold': 800,
+  black: 900,
+  heavy: 900,
+  'extra-black': 950,
+  'ultra-black': 950,
+} as const;
 
 /** DTCG `$type` values supported in v0.1 (ADR 0001). */
 export const TOKEN_TYPES = [

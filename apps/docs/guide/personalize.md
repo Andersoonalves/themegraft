@@ -1,0 +1,92 @@
+# Let users personalize the theme
+
+Your users can pick a theme, choose light, dark or system, and brand the app with a colour of their own. ThemeGraft generates a complete theme from that one colour in the browser, keeps every text pair at WCAG 2.2 AA and remembers the choice across reloads. No build step and no server call.
+
+![The theme picker](https://raw.githubusercontent.com/Andersoonalves/themegraft/main/docs/screenshots/personalize-light.png)
+
+## Drop in the picker (plain HTML)
+
+`<tg-theme-picker>` is a framework-free custom element. List the themes you ship CSS for, plus `custom` to offer the brand colour control:
+
+```html
+<head>
+  <!-- before your stylesheets: paints the saved choice, generated theme included -->
+  <script>
+    /* antiFlashSnippet({ defaultTheme: 'minimal', themes: [...], customTheme: true }) */
+  </script>
+  <link rel="stylesheet" href="/themes/minimal.css" />
+  <link rel="stylesheet" href="/themes/midnight.css" />
+</head>
+<body>
+  <tg-theme-picker themes="minimal midnight custom" default-theme="minimal"></tg-theme-picker>
+  <script type="module">
+    import '@themegraft/core/picker';
+  </script>
+</body>
+```
+
+With the `themes` attribute the element runs on its own: it creates the runtime, applies the choice to `<html>` and saves it in `localStorage` (`tg:theme`, `tg:mode`, `tg:brand`). Optional attributes: `default-theme` (first listed theme by default) and `default-mode` (`system` by default).
+
+If your app already has a runtime, give the picker a controller instead of attributes, so there is a single source of truth:
+
+```js
+import { createRuntime } from '@themegraft/core/runtime';
+import { createPersonalizer, pickerController } from '@themegraft/core/personalize';
+import '@themegraft/core/picker';
+
+const themes = ['minimal', 'midnight', 'custom'];
+const runtime = createRuntime({ themes, defaultTheme: 'minimal' });
+const personalizer = createPersonalizer(runtime);
+document.querySelector('tg-theme-picker').controller = pickerController(
+  runtime,
+  personalizer,
+  themes,
+);
+```
+
+## Angular
+
+Add `'custom'` to the configured themes and drop in the component. It wraps `<tg-theme-picker>` and drives it with `ThemeGraftService`, so `theme()`, `mode()` and `brandColor()` follow every pick.
+
+```ts
+provideThemeGraft({ themes: ['minimal', 'midnight', 'custom'], defaultTheme: 'minimal' });
+```
+
+```ts
+import { ThemeGraftPickerComponent } from '@themegraft/angular';
+
+@Component({
+  imports: [ThemeGraftPickerComponent],
+  template: `<themegraft-theme-picker />`,
+})
+export class SettingsPage {}
+```
+
+Without the picker, call `inject(ThemeGraftService).setBrandColor('#7c3aed')` from your own UI. On the server the element renders empty and fills itself in on the client.
+
+## Without any UI: `themeFromColor`
+
+```js
+import { themeFromColor, themeCssFromColor } from '@themegraft/core';
+
+const theme = themeFromColor('#7c3aed', { id: 'acme', name: 'Acme' }); // DTCG theme file
+const css = themeCssFromColor('#7c3aed', { id: 'acme' }); // [data-tg-theme="acme"] { ... }
+```
+
+- **Deterministic**: the same colour always gives the same theme.
+- **Contract complete**, light and dark, with `accent`, `success` and `warning` too. Fonts, sizes, radii, spacing, shadows and motion come from the official `minimal` theme.
+- **WCAG 2.2 AA guaranteed** on every contract pair (`CONTRAST_PAIRS`) in both modes. The brand colour stays the primary whenever its text can read on it; otherwise its lightness moves the least possible. In dark mode, very deep or very light brand colours are brought into a readable band.
+- Also available in Node, so a server can store or prerender the generated CSS.
+
+## No flash after a reload
+
+`createPersonalizer` stores the colour and its CSS under `tg:brand`. Pass `customTheme: true` to `antiFlashSnippet` and the snippet injects that CSS before the first paint, so a returning user never sees the default theme first. The runtime then regenerates the CSS from the colour alone, so a tampered store cannot change more than the theme.
+
+## Accessibility
+
+- Native radio groups: Tab reaches each group, arrow keys move inside it.
+- Every control has a visible label; the colour field reports invalid input through `aria-invalid` and a polite live hint.
+- Focus rings use `--tg-color-focus-ring`, targets are at least 24 px, motion stops under `prefers-reduced-motion`.
+- The element is styled only with `--tg-*` tokens, in light DOM and with low specificity (`:where`), so your own CSS can restyle it.
+
+Decision record: ADR 0018 in the repository.
