@@ -27,8 +27,7 @@
   ],
   "type": "module",
   "sideEffects": [
-    "./dist/picker.js",
-    "./dist/chunk-*.js"
+    "./dist/picker.js"
   ],
   "exports": {
     ".": {
