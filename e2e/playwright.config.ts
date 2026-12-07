@@ -3,7 +3,8 @@ import { defineConfig } from '@playwright/test';
 // examples.spec.ts runs against both examples (built output), so they stay behaviourally
 // identical; playground.spec.ts runs against the built playground; extract.spec.ts reads the
 // fixture pages with @themegraft/extract; playground-generate.spec.ts runs against the built
-// playground on `vite preview`, whose /api/extract middleware reads the fixture pages.
+// playground on `vite preview`, whose /api/extract middleware reads the fixture pages;
+// tailwind.spec.ts and libraries.spec.ts run against the integration examples (built output).
 const apps: { name: string; dir: string; port: number; spec: string; command?: string }[] = [
   { name: 'vanilla', dir: 'examples/vanilla/dist', port: 4173, spec: 'examples.spec.ts' },
   { name: 'angular', dir: 'examples/angular/dist', port: 4174, spec: 'examples.spec.ts' },
@@ -16,6 +17,13 @@ const apps: { name: string; dir: string; port: number; spec: string; command?: s
     port: 4177,
     spec: 'playground-generate.spec.ts',
     command: 'pnpm --filter playground exec vite preview --port 4177 --strictPort --host 127.0.0.1',
+  },
+  { name: 'tailwind', dir: 'examples/tailwind/dist', port: 4178, spec: 'tailwind.spec.ts' },
+  {
+    name: 'libraries',
+    dir: 'examples/angular-libraries/dist',
+    port: 4179,
+    spec: 'libraries.spec.ts',
   },
 ];
 

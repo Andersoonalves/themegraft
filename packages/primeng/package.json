@@ -1,0 +1,58 @@
+{
+  "name": "@themegraft/primeng",
+  "version": "0.0.0",
+  "description": "ThemeGraft for PrimeNG: a styled-mode preset whose design tokens read --tg-* variables, live with theme and mode.",
+  "license": "MIT",
+  "author": {
+    "name": "Anderson",
+    "url": "https://github.com/Andersoonalves"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Andersoonalves/themegraft.git",
+    "directory": "packages/primeng"
+  },
+  "homepage": "https://github.com/Andersoonalves/themegraft#readme",
+  "bugs": {
+    "url": "https://github.com/Andersoonalves/themegraft/issues"
+  },
+  "keywords": [
+    "themegraft",
+    "angular",
+    "primeng",
+    "primeuix",
+    "design-tokens",
+    "theming",
+    "css-variables",
+    "dark-mode"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@primeuix/themes": "^2.0.0 || ^3.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": false
+  },
+  "devDependencies": {
+    "@primeuix/themes": "^2.0.3",
+    "@themegraft/core": "workspace:*"
+  }
+}

@@ -1,0 +1,279 @@
+/*
+ * @themegraft/material: Angular Material (M3) system tokens read the ThemeGraft --tg-* variables.
+ *
+ * Load it after the ThemeGraft theme CSS and instead of `mat.theme()` (or after it: this file
+ * wins on specificity). Every --mat-sys-* variable that `mat.theme()` emits is defined here, so
+ * Material components need nothing else. The values are `var(--tg-*)` references, declared on
+ * every element that carries a theme (`:root` and `[data-tg-theme]`), so they follow theme and
+ * mode switches live and scoped themes (`tgScope`) too.
+ *
+ * Optional ThemeGraft tokens (accent, success, shadow.lg, font.size.xl, font.size.2xl, ...) are
+ * used with a fallback to a required one, so any contract-complete theme works.
+ */
+:root,
+[data-tg-theme] {
+  /* Color roles. Containers are tints of the role on the surface; text on them is the
+     foreground, so contrast follows the theme's own AA pairs. */
+  --mat-sys-primary: var(--tg-color-primary);
+  --mat-sys-on-primary: var(--tg-color-primary-foreground);
+  --mat-sys-primary-container: color-mix(
+    in srgb,
+    var(--tg-color-primary) 16%,
+    var(--tg-color-surface)
+  );
+  --mat-sys-on-primary-container: var(--tg-color-surface-foreground);
+  --mat-sys-primary-fixed: color-mix(in srgb, var(--tg-color-primary) 16%, var(--tg-color-surface));
+  --mat-sys-primary-fixed-dim: color-mix(
+    in srgb,
+    var(--tg-color-primary) 32%,
+    var(--tg-color-surface)
+  );
+  --mat-sys-on-primary-fixed: var(--tg-color-surface-foreground);
+  --mat-sys-on-primary-fixed-variant: var(--tg-color-muted-foreground);
+  --mat-sys-inverse-primary: color-mix(
+    in srgb,
+    var(--tg-color-primary) 60%,
+    var(--tg-color-background)
+  );
+
+  --mat-sys-secondary: var(--tg-color-accent, var(--tg-color-primary));
+  --mat-sys-on-secondary: var(--tg-color-primary-foreground);
+  --mat-sys-secondary-container: color-mix(
+    in srgb,
+    var(--tg-color-primary) 12%,
+    var(--tg-color-muted)
+  );
+  --mat-sys-on-secondary-container: var(--tg-color-foreground);
+  --mat-sys-secondary-fixed: color-mix(in srgb, var(--tg-color-primary) 12%, var(--tg-color-muted));
+  --mat-sys-secondary-fixed-dim: color-mix(
+    in srgb,
+    var(--tg-color-primary) 24%,
+    var(--tg-color-muted)
+  );
+  --mat-sys-on-secondary-fixed: var(--tg-color-foreground);
+  --mat-sys-on-secondary-fixed-variant: var(--tg-color-muted-foreground);
+
+  --mat-sys-tertiary: var(--tg-color-accent, var(--tg-color-primary));
+  --mat-sys-on-tertiary: var(--tg-color-primary-foreground);
+  --mat-sys-tertiary-container: color-mix(
+    in srgb,
+    var(--tg-color-accent, var(--tg-color-primary)) 16%,
+    var(--tg-color-surface)
+  );
+  --mat-sys-on-tertiary-container: var(--tg-color-surface-foreground);
+  --mat-sys-tertiary-fixed: color-mix(
+    in srgb,
+    var(--tg-color-accent, var(--tg-color-primary)) 16%,
+    var(--tg-color-surface)
+  );
+  --mat-sys-tertiary-fixed-dim: color-mix(
+    in srgb,
+    var(--tg-color-accent, var(--tg-color-primary)) 32%,
+    var(--tg-color-surface)
+  );
+  --mat-sys-on-tertiary-fixed: var(--tg-color-surface-foreground);
+  --mat-sys-on-tertiary-fixed-variant: var(--tg-color-muted-foreground);
+
+  --mat-sys-error: var(--tg-color-danger);
+  --mat-sys-on-error: var(--tg-color-danger-foreground);
+  --mat-sys-error-container: color-mix(
+    in srgb,
+    var(--tg-color-danger) 14%,
+    var(--tg-color-surface)
+  );
+  --mat-sys-on-error-container: var(--tg-color-surface-foreground);
+
+  --mat-sys-background: var(--tg-color-background);
+  --mat-sys-on-background: var(--tg-color-foreground);
+  --mat-sys-surface: var(--tg-color-surface);
+  --mat-sys-on-surface: var(--tg-color-surface-foreground);
+  --mat-sys-surface-variant: var(--tg-color-muted);
+  --mat-sys-on-surface-variant: var(--tg-color-muted-foreground);
+  --mat-sys-surface-container-lowest: var(--tg-color-surface);
+  --mat-sys-surface-container-low: color-mix(
+    in srgb,
+    var(--tg-color-muted) 35%,
+    var(--tg-color-surface)
+  );
+  --mat-sys-surface-container: color-mix(
+    in srgb,
+    var(--tg-color-muted) 60%,
+    var(--tg-color-surface)
+  );
+  --mat-sys-surface-container-high: var(--tg-color-muted);
+  --mat-sys-surface-container-highest: color-mix(
+    in srgb,
+    var(--tg-color-border) 60%,
+    var(--tg-color-muted)
+  );
+  --mat-sys-surface-dim: color-mix(in srgb, var(--tg-color-border) 70%, var(--tg-color-background));
+  --mat-sys-surface-bright: var(--tg-color-surface);
+  --mat-sys-surface-tint: var(--tg-color-primary);
+  --mat-sys-inverse-surface: var(--tg-color-foreground);
+  --mat-sys-inverse-on-surface: var(--tg-color-background);
+  --mat-sys-outline: color-mix(
+    in srgb,
+    var(--tg-color-muted-foreground) 75%,
+    var(--tg-color-border)
+  );
+  --mat-sys-outline-variant: var(--tg-color-border);
+  --mat-sys-shadow: #000000;
+  --mat-sys-scrim: #000000;
+  --mat-sys-neutral10: var(--tg-color-foreground);
+  --mat-sys-neutral-variant20: color-mix(
+    in srgb,
+    var(--tg-color-foreground) 80%,
+    var(--tg-color-muted-foreground)
+  );
+
+  /* Elevation: the theme's own shadows. */
+  --mat-sys-level0: none;
+  --mat-sys-level1: var(--tg-shadow-sm);
+  --mat-sys-level2: var(--tg-shadow-md);
+  --mat-sys-level3: var(--tg-shadow-md);
+  --mat-sys-level4: var(--tg-shadow-lg, var(--tg-shadow-md));
+  --mat-sys-level5: var(--tg-shadow-lg, var(--tg-shadow-md));
+
+  /* Shape: the theme's radius scale. `corner-full` stays round (switch handles, badges). */
+  --mat-sys-corner-none: 0;
+  --mat-sys-corner-extra-small: var(--tg-radius-sm);
+  --mat-sys-corner-extra-small-top: var(--tg-radius-sm) var(--tg-radius-sm) 0 0;
+  --mat-sys-corner-small: var(--tg-radius-md);
+  --mat-sys-corner-medium: var(--tg-radius-lg);
+  --mat-sys-corner-large: calc(var(--tg-radius-lg) * 1.5);
+  --mat-sys-corner-large-top: calc(var(--tg-radius-lg) * 1.5) calc(var(--tg-radius-lg) * 1.5) 0 0;
+  --mat-sys-corner-large-start: calc(var(--tg-radius-lg) * 1.5) 0 0 calc(var(--tg-radius-lg) * 1.5);
+  --mat-sys-corner-large-end: 0 calc(var(--tg-radius-lg) * 1.5) calc(var(--tg-radius-lg) * 1.5) 0;
+  --mat-sys-corner-extra-large: calc(var(--tg-radius-lg) * 2);
+  --mat-sys-corner-extra-large-top: calc(var(--tg-radius-lg) * 2) calc(var(--tg-radius-lg) * 2) 0 0;
+  --mat-sys-corner-full: 9999px;
+  /* M3 buttons are pills by default; ThemeGraft buttons take the theme's control radius. */
+  --mat-button-filled-container-shape: var(--tg-radius-md);
+  --mat-button-outlined-container-shape: var(--tg-radius-md);
+  --mat-button-protected-container-shape: var(--tg-radius-md);
+  --mat-button-text-container-shape: var(--tg-radius-md);
+  --mat-button-tonal-container-shape: var(--tg-radius-md);
+  --mat-button-toggle-shape: var(--tg-radius-md);
+
+  /* State layers keep the M3 defaults. */
+  --mat-sys-hover-state-layer-opacity: 0.08;
+  --mat-sys-focus-state-layer-opacity: 0.12;
+  --mat-sys-pressed-state-layer-opacity: 0.12;
+  --mat-sys-dragged-state-layer-opacity: 0.16;
+
+  /* Typography: headings use the heading family, everything else the body family. Sizes follow
+     the theme's scale; line heights are unitless so they scale with the size. */
+  --mat-sys-display-large-font: var(--tg-font-family-heading);
+  --mat-sys-display-large-size: calc(var(--tg-font-size-2xl, 2.25rem) * 1.5);
+  --mat-sys-display-large-weight: var(--tg-font-weight-bold);
+  --mat-sys-display-large-line-height: 1.12;
+  --mat-sys-display-large-tracking: var(--tg-font-tracking-heading, 0);
+  --mat-sys-display-large: var(--mat-sys-display-large-weight) var(--mat-sys-display-large-size) /
+    var(--mat-sys-display-large-line-height) var(--mat-sys-display-large-font);
+  --mat-sys-display-medium-font: var(--tg-font-family-heading);
+  --mat-sys-display-medium-size: calc(var(--tg-font-size-2xl, 2.25rem) * 1.25);
+  --mat-sys-display-medium-weight: var(--tg-font-weight-bold);
+  --mat-sys-display-medium-line-height: 1.15;
+  --mat-sys-display-medium-tracking: var(--tg-font-tracking-heading, 0);
+  --mat-sys-display-medium: var(--mat-sys-display-medium-weight)
+    var(--mat-sys-display-medium-size) / var(--mat-sys-display-medium-line-height)
+    var(--mat-sys-display-medium-font);
+  --mat-sys-display-small-font: var(--tg-font-family-heading);
+  --mat-sys-display-small-size: var(--tg-font-size-2xl, 2.25rem);
+  --mat-sys-display-small-weight: var(--tg-font-weight-bold);
+  --mat-sys-display-small-line-height: 1.2;
+  --mat-sys-display-small-tracking: var(--tg-font-tracking-heading, 0);
+  --mat-sys-display-small: var(--mat-sys-display-small-weight) var(--mat-sys-display-small-size) /
+    var(--mat-sys-display-small-line-height) var(--mat-sys-display-small-font);
+  --mat-sys-headline-large-font: var(--tg-font-family-heading);
+  --mat-sys-headline-large-size: var(--tg-font-size-xl, 1.75rem);
+  --mat-sys-headline-large-weight: var(--tg-font-weight-bold);
+  --mat-sys-headline-large-line-height: 1.25;
+  --mat-sys-headline-large-tracking: var(--tg-font-tracking-heading, 0);
+  --mat-sys-headline-large: var(--mat-sys-headline-large-weight)
+    var(--mat-sys-headline-large-size) / var(--mat-sys-headline-large-line-height)
+    var(--mat-sys-headline-large-font);
+  --mat-sys-headline-medium-font: var(--tg-font-family-heading);
+  --mat-sys-headline-medium-size: calc(
+    (var(--tg-font-size-lg) + var(--tg-font-size-xl, 1.75rem)) / 2
+  );
+  --mat-sys-headline-medium-weight: var(--tg-font-weight-bold);
+  --mat-sys-headline-medium-line-height: 1.3;
+  --mat-sys-headline-medium-tracking: var(--tg-font-tracking-heading, 0);
+  --mat-sys-headline-medium: var(--mat-sys-headline-medium-weight)
+    var(--mat-sys-headline-medium-size) / var(--mat-sys-headline-medium-line-height)
+    var(--mat-sys-headline-medium-font);
+  --mat-sys-headline-small-font: var(--tg-font-family-heading);
+  --mat-sys-headline-small-size: var(--tg-font-size-lg);
+  --mat-sys-headline-small-weight: var(--tg-font-weight-bold);
+  --mat-sys-headline-small-line-height: 1.33;
+  --mat-sys-headline-small-tracking: var(--tg-font-tracking-heading, 0);
+  --mat-sys-headline-small: var(--mat-sys-headline-small-weight)
+    var(--mat-sys-headline-small-size) / var(--mat-sys-headline-small-line-height)
+    var(--mat-sys-headline-small-font);
+  --mat-sys-title-large-font: var(--tg-font-family-heading);
+  --mat-sys-title-large-size: var(--tg-font-size-lg);
+  --mat-sys-title-large-weight: var(--tg-font-weight-bold);
+  --mat-sys-title-large-line-height: 1.33;
+  --mat-sys-title-large-tracking: 0;
+  --mat-sys-title-large: var(--mat-sys-title-large-weight) var(--mat-sys-title-large-size) /
+    var(--mat-sys-title-large-line-height) var(--mat-sys-title-large-font);
+  --mat-sys-title-medium-font: var(--tg-font-family-body);
+  --mat-sys-title-medium-size: calc(var(--tg-font-size-md) * 1.07);
+  --mat-sys-title-medium-weight: var(--tg-font-weight-medium, var(--tg-font-weight-bold));
+  --mat-sys-title-medium-line-height: 1.5;
+  --mat-sys-title-medium-tracking: 0.009rem;
+  --mat-sys-title-medium: var(--mat-sys-title-medium-weight) var(--mat-sys-title-medium-size) /
+    var(--mat-sys-title-medium-line-height) var(--mat-sys-title-medium-font);
+  --mat-sys-title-small-font: var(--tg-font-family-body);
+  --mat-sys-title-small-size: var(--tg-font-size-md);
+  --mat-sys-title-small-weight: var(--tg-font-weight-medium, var(--tg-font-weight-bold));
+  --mat-sys-title-small-line-height: 1.43;
+  --mat-sys-title-small-tracking: 0.006rem;
+  --mat-sys-title-small: var(--mat-sys-title-small-weight) var(--mat-sys-title-small-size) /
+    var(--mat-sys-title-small-line-height) var(--mat-sys-title-small-font);
+  --mat-sys-body-large-font: var(--tg-font-family-body);
+  --mat-sys-body-large-size: calc(var(--tg-font-size-md) * 1.07);
+  --mat-sys-body-large-weight: var(--tg-font-weight-regular);
+  --mat-sys-body-large-line-height: var(--tg-font-line-height-body);
+  --mat-sys-body-large-tracking: 0.031rem;
+  --mat-sys-body-large: var(--mat-sys-body-large-weight) var(--mat-sys-body-large-size) /
+    var(--mat-sys-body-large-line-height) var(--mat-sys-body-large-font);
+  --mat-sys-body-medium-font: var(--tg-font-family-body);
+  --mat-sys-body-medium-size: var(--tg-font-size-md);
+  --mat-sys-body-medium-weight: var(--tg-font-weight-regular);
+  --mat-sys-body-medium-line-height: var(--tg-font-line-height-body);
+  --mat-sys-body-medium-tracking: 0.016rem;
+  --mat-sys-body-medium: var(--mat-sys-body-medium-weight) var(--mat-sys-body-medium-size) /
+    var(--mat-sys-body-medium-line-height) var(--mat-sys-body-medium-font);
+  --mat-sys-body-small-font: var(--tg-font-family-body);
+  --mat-sys-body-small-size: var(--tg-font-size-sm);
+  --mat-sys-body-small-weight: var(--tg-font-weight-regular);
+  --mat-sys-body-small-line-height: var(--tg-font-line-height-body);
+  --mat-sys-body-small-tracking: 0.025rem;
+  --mat-sys-body-small: var(--mat-sys-body-small-weight) var(--mat-sys-body-small-size) /
+    var(--mat-sys-body-small-line-height) var(--mat-sys-body-small-font);
+  --mat-sys-label-large-font: var(--tg-font-family-body);
+  --mat-sys-label-large-size: var(--tg-font-size-md);
+  --mat-sys-label-large-weight: var(--tg-font-weight-medium, var(--tg-font-weight-bold));
+  --mat-sys-label-large-weight-prominent: var(--tg-font-weight-bold);
+  --mat-sys-label-large-line-height: 1.43;
+  --mat-sys-label-large-tracking: 0.006rem;
+  --mat-sys-label-large: var(--mat-sys-label-large-weight) var(--mat-sys-label-large-size) /
+    var(--mat-sys-label-large-line-height) var(--mat-sys-label-large-font);
+  --mat-sys-label-medium-font: var(--tg-font-family-body);
+  --mat-sys-label-medium-size: var(--tg-font-size-sm);
+  --mat-sys-label-medium-weight: var(--tg-font-weight-medium, var(--tg-font-weight-bold));
+  --mat-sys-label-medium-weight-prominent: var(--tg-font-weight-bold);
+  --mat-sys-label-medium-line-height: 1.33;
+  --mat-sys-label-medium-tracking: 0.031rem;
+  --mat-sys-label-medium: var(--mat-sys-label-medium-weight) var(--mat-sys-label-medium-size) /
+    var(--mat-sys-label-medium-line-height) var(--mat-sys-label-medium-font);
+  --mat-sys-label-small-font: var(--tg-font-family-body);
+  --mat-sys-label-small-size: calc(var(--tg-font-size-sm) * 0.92);
+  --mat-sys-label-small-weight: var(--tg-font-weight-medium, var(--tg-font-weight-bold));
+  --mat-sys-label-small-line-height: 1.45;
+  --mat-sys-label-small-tracking: 0.031rem;
+  --mat-sys-label-small: var(--mat-sys-label-small-weight) var(--mat-sys-label-small-size) /
+    var(--mat-sys-label-small-line-height) var(--mat-sys-label-small-font);
+}

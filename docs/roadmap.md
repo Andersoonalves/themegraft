@@ -67,7 +67,7 @@ Owner request: given a website, a link or an image, generate the theme (a faithf
 
 ## v0.4 — Integrations and layouts (exploratory)
 
-- Optional mapping packages: Angular Material, PrimeNG, Tailwind.
+- Optional mapping packages: Angular Material, PrimeNG, Tailwind. Done early (ADR 0019): `@themegraft/material`, `@themegraft/primeng`, `@themegraft/tailwind`, unreleased; proof: `pnpm e2e` projects `tailwind` and `libraries`.
 - Layout presets (classes/config only, no routing).
 - Streamable HTTP transport for MCP if a real need appears.
 
