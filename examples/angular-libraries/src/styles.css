@@ -1,0 +1,154 @@
+/* Angular Material system tokens from the ThemeGraft --tg-* variables (instead of mat.theme()). */
+@import '@themegraft/material';
+
+/* The example's own shell, written against the ThemeGraft contract. */
+html {
+  background: var(--tg-color-background);
+}
+body {
+  margin: 0;
+  color: var(--tg-color-foreground);
+  font-family: var(--tg-font-family-body);
+  font-size: var(--tg-font-size-md);
+  line-height: var(--tg-font-line-height-body);
+  -webkit-font-smoothing: antialiased;
+}
+.shell {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: var(--tg-space-7) var(--tg-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tg-space-5);
+}
+.hero h1 {
+  margin: 0;
+  font-family: var(--tg-font-family-heading);
+  font-size: var(--tg-font-size-2xl, 2.25rem);
+  letter-spacing: var(--tg-font-tracking-heading, 0);
+  line-height: 1.15;
+}
+.eyebrow {
+  margin: 0 0 var(--tg-space-2);
+  color: var(--tg-color-primary);
+  font-size: var(--tg-font-size-sm);
+  font-weight: var(--tg-font-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lead {
+  max-width: 44rem;
+  margin: var(--tg-space-3) 0 0;
+  color: var(--tg-color-muted-foreground);
+  font-size: var(--tg-font-size-lg);
+}
+code {
+  font-family: var(--tg-font-family-mono);
+  font-size: 0.9em;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tg-space-4);
+  padding: var(--tg-space-3) var(--tg-space-4);
+  background: var(--tg-color-surface);
+  color: var(--tg-color-surface-foreground);
+  border: 1px solid var(--tg-color-border);
+  border-radius: var(--tg-radius-lg);
+  box-shadow: var(--tg-shadow-sm);
+}
+.tabs,
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--tg-color-muted);
+  border-radius: var(--tg-radius-md);
+}
+.tabs a,
+.segmented button {
+  padding: var(--tg-space-1) var(--tg-space-3);
+  border: 0;
+  border-radius: var(--tg-radius-sm);
+  background: transparent;
+  color: var(--tg-color-muted-foreground);
+  font: inherit;
+  font-size: var(--tg-font-size-sm);
+  font-weight: var(--tg-font-weight-medium, var(--tg-font-weight-bold));
+  text-decoration: none;
+  cursor: pointer;
+}
+.tabs a.active,
+.segmented button[aria-pressed='true'] {
+  background: var(--tg-color-surface);
+  color: var(--tg-color-foreground);
+  box-shadow: var(--tg-shadow-sm);
+}
+:is(.tabs a, .segmented button, select):focus-visible {
+  outline: 2px solid var(--tg-color-focus-ring);
+  outline-offset: 2px;
+}
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tg-space-2);
+  color: var(--tg-color-muted-foreground);
+  font-size: var(--tg-font-size-sm);
+}
+select {
+  padding: var(--tg-space-1) var(--tg-space-3);
+  border: 1px solid var(--tg-color-border);
+  border-radius: var(--tg-radius-md);
+  background: var(--tg-color-background);
+  color: var(--tg-color-foreground);
+  font: inherit;
+}
+.badge {
+  margin-left: auto;
+  padding: var(--tg-space-1) var(--tg-space-3);
+  border-radius: 999px;
+  background: var(--tg-color-muted);
+  color: var(--tg-color-muted-foreground);
+  font-family: var(--tg-font-family-mono);
+  font-size: var(--tg-font-size-sm);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--tg-space-5);
+  align-items: start;
+}
+.figure {
+  margin: var(--tg-space-3) 0;
+  font-family: var(--tg-font-family-heading);
+  font-size: var(--tg-font-size-2xl, 2.25rem);
+  font-weight: var(--tg-font-weight-bold);
+  letter-spacing: var(--tg-font-tracking-heading, 0);
+}
+.note {
+  margin: var(--tg-space-2) 0 var(--tg-space-4);
+  color: var(--tg-color-muted-foreground);
+  font-size: var(--tg-font-size-sm);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tg-space-4);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tg-space-2);
+}
+.row.end {
+  justify-content: flex-end;
+}
+.p-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tg-space-2);
+  font-size: var(--tg-font-size-sm);
+  font-weight: var(--tg-font-weight-medium, var(--tg-font-weight-bold));
+}

@@ -1,0 +1,60 @@
+{
+  "name": "@themegraft/tailwind",
+  "version": "0.0.0",
+  "description": "ThemeGraft for Tailwind CSS v4: utilities such as bg-primary, rounded-md and font-heading follow the active theme and mode.",
+  "license": "MIT",
+  "author": {
+    "name": "Anderson",
+    "url": "https://github.com/Andersoonalves"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Andersoonalves/themegraft.git",
+    "directory": "packages/tailwind"
+  },
+  "homepage": "https://github.com/Andersoonalves/themegraft#readme",
+  "bugs": {
+    "url": "https://github.com/Andersoonalves/themegraft/issues"
+  },
+  "keywords": [
+    "themegraft",
+    "tailwindcss",
+    "tailwind",
+    "design-tokens",
+    "theming",
+    "css-variables",
+    "dark-mode"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "style": "./theme.css",
+      "default": "./theme.css"
+    },
+    "./theme.css": "./theme.css",
+    "./package.json": "./package.json"
+  },
+  "style": "./theme.css",
+  "files": [
+    "theme.css",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "tailwindcss": "^4.3.5"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": false
+  },
+  "devDependencies": {
+    "@tailwindcss/node": "^4.3.5",
+    "@themegraft/core": "workspace:*",
+    "tailwindcss": "^4.3.5"
+  }
+}

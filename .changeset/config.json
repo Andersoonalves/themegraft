@@ -7,7 +7,14 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["docs", "playground", "example-angular", "example-vanilla"],
+  "ignore": [
+    "docs",
+    "playground",
+    "example-angular",
+    "example-vanilla",
+    "example-tailwind",
+    "example-angular-libraries"
+  ],
   "privatePackages": {
     "version": true,
     "tag": false

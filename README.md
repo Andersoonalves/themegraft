@@ -9,6 +9,9 @@ npm i @themegraft/core                  # theme format, compiler, runtime
 npm i @themegraft/angular               # Angular 20, 21 and 22 adapter
 npx @themegraft/cli --help              # validate, build, extract a theme from a site or image
 npx -y @themegraft/mcp                  # MCP server for AI assistants
+npm i @themegraft/tailwind              # Tailwind CSS v4 utilities follow the theme (unreleased)
+npm i @themegraft/material              # Angular Material M3 tokens follow the theme (unreleased)
+npm i @themegraft/primeng               # PrimeNG preset that follows the theme (unreleased)
 ```
 
 ## Why
@@ -33,13 +36,16 @@ Drop `<tg-theme-picker>` (or `<themegraft-theme-picker />` in Angular) into your
 
 ## Packages
 
-| Package               | What it does                                                                                          |
-| --------------------- | ----------------------------------------------------------------------------------------------------- |
-| `@themegraft/core`    | validate, resolve, compile to CSS, runtime, anti-flash snippet, `themeFromColor`, `<tg-theme-picker>` |
-| `@themegraft/angular` | `provideThemeGraft`, `ThemeGraftService` (signals), `tgScope`, theme picker                           |
-| `@themegraft/extract` | generate a theme from a website or an image (optional AI vision)                                      |
-| `@themegraft/cli`     | `themegraft extract`, `validate`, `build`                                                             |
-| `@themegraft/mcp`     | MCP server (stdio) for AI assistants: themes, validation, extraction                                  |
+| Package                | What it does                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `@themegraft/core`     | validate, resolve, compile to CSS, runtime, anti-flash snippet, `themeFromColor`, `<tg-theme-picker>` |
+| `@themegraft/angular`  | `provideThemeGraft`, `ThemeGraftService` (signals), `tgScope`, theme picker                           |
+| `@themegraft/extract`  | generate a theme from a website or an image (optional AI vision)                                      |
+| `@themegraft/cli`      | `themegraft extract`, `validate`, `build`                                                             |
+| `@themegraft/mcp`      | MCP server (stdio) for AI assistants: themes, validation, extraction                                  |
+| `@themegraft/tailwind` | Tailwind CSS v4: `bg-primary`, `rounded-md`, `font-heading` read the theme                            |
+| `@themegraft/material` | Angular Material (M3): `--mat-sys-*` system tokens from the theme                                     |
+| `@themegraft/primeng`  | PrimeNG: a preset whose design tokens read the theme                                                  |
 
 ## Documentation
 
@@ -56,7 +62,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 pnpm exec playwright install chromium && pnpm e2e   # end-to-end tests on the examples
 ```
 
-Examples: [`examples/vanilla`](examples/vanilla) (plain HTML + `@themegraft/core`) and [`examples/angular`](examples/angular).
+Examples: [`examples/vanilla`](examples/vanilla) (plain HTML + `@themegraft/core`), [`examples/angular`](examples/angular), [`examples/tailwind`](examples/tailwind) and [`examples/angular-libraries`](examples/angular-libraries) (Angular Material and PrimeNG).
 
 ### Playground and docs site (local only, nothing is hosted yet)
 

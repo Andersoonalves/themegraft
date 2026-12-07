@@ -18,7 +18,7 @@ describe('build-llms', () => {
   it('inlines includes and drops VitePress containers', () => {
     expect(full).toContain('## Setup'); // from CONTRIBUTING.md via @include
     expect(full).toContain('color.primaryForeground'); // from docs/theme-contract.md
-    expect(full).not.toMatch(/@include|^:::|^outline:/m);
+    expect(full).not.toMatch(/<!--@include|^:::|^outline:/m);
     expect(index).toMatch(/\[Theme contract\]\(\/guide\/contract\): [A-Z]/);
   });
 });

@@ -21,7 +21,7 @@ Phases are ordered by value and risk. Only v0.1 has binding acceptance criteria;
 
 ### Out of v0.1
 
-CLI, MCP, React, Vue, Svelte, Studio, Registry, Layout Engine, Angular Material/PrimeNG/Tailwind adapters, visual regression suite, Inspector, Migration Assistant.
+(The CLI and MCP server shipped in 0.1.0 with theme extraction; the integrations are merged but unreleased.) CLI, MCP, React, Vue, Svelte, Studio, Registry, Layout Engine, Angular Material/PrimeNG/Tailwind adapters, visual regression suite, Inspector, Migration Assistant.
 
 ### Acceptance criteria (verifiable)
 
@@ -45,6 +45,16 @@ Each item names the command or test that proves it.
 | 14  | Docs site builds; install guides for vanilla and Angular followed verbatim in a fresh project work.                                                             | `pnpm --filter docs build` exit 0 + manual smoke noted in release checklist                                     |
 | 15  | Repo has LICENSE (MIT), README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue/PR templates, changesets config.                                                 | file existence check in CI                                                                                      |
 
+## Direction after 0.1.0 (2026-12-07)
+
+The product now has three rails on top of the v0.1 core. All three are merged on `main` and **unreleased**: nothing below is on npm yet (0.1.0 is the latest release).
+
+1. **AI authoring rail** (ADR 0017): an assistant creates and edits themes through MCP tools and CLI commands that validate against the contract and repair WCAG AA contrast. Done, unreleased.
+2. **End-user personalization** (ADR 0018): `themeFromColor`, the personalizer and `<tg-theme-picker>` (plus the Angular picker component) let the people using an app pick a theme, light/dark/system and a brand colour of their own. Done, unreleased.
+3. **Library integrations** (ADR 0019): `@themegraft/tailwind`, `@themegraft/material` and `@themegraft/primeng` map each library's tokens to `--tg-*`. Done, unreleased; peer ranges list only the versions the tests cover (PrimeNG 22 and `@primeuix/themes` 3 are under the commercial PrimeUI License and are not supported).
+
+**Layout switching** (presets that change structure, not only colour and type) is **deferred to a later phase**; it needs its own decision record before any code. React, Studio and the Registry stay on the unscheduled list.
+
 ## Theme extraction (ADR 0015, 0016) — done, published in 0.1.0
 
 Owner request: given a website, a link or an image, generate the theme (a faithful copy, or the closest possible). Deterministic by default; AI vision only when a key is configured.
@@ -67,8 +77,9 @@ Owner request: given a website, a link or an image, generate the theme (a faithf
 
 ## v0.4 — Integrations and layouts (exploratory)
 
-- Optional mapping packages: Angular Material, PrimeNG, Tailwind.
-- Layout presets (classes/config only, no routing).
+- Optional mapping packages: Angular Material, PrimeNG, Tailwind. Done early (ADR 0019): `@themegraft/material`, `@themegraft/primeng`, `@themegraft/tailwind`, unreleased; proof: `pnpm e2e` projects `tailwind` and `libraries`.
+- End-user personalization (ADR 0018), done early and unreleased; proof: `pnpm test` (core, Angular) and `pnpm e2e` project `playground`.
+- Layout presets (classes/config only, no routing): deferred to a later phase.
 - Streamable HTTP transport for MCP if a real need appears.
 
 ## Later (unscheduled)

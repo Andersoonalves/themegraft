@@ -1,0 +1,75 @@
+/*
+ * @themegraft/tailwind: Tailwind CSS v4 theme variables that read the ThemeGraft --tg-* tokens.
+ *
+ *   @import "tailwindcss";
+ *   @import "@themegraft/tailwind";
+ *
+ * `@theme inline` makes every utility use `var(--tg-*)` directly, so `bg-primary`, `rounded-md`
+ * or `font-heading` follow the active theme and mode with no rebuild, including scoped themes
+ * (`data-tg-theme` on any element). Optional ThemeGraft tokens fall back to required ones.
+ */
+
+/* `dark:` follows the ThemeGraft mode (the resolved one, so "system" works too). */
+@custom-variant dark (&:where([data-tg-mode="dark"], [data-tg-mode="dark"] *));
+
+@theme inline {
+  --color-background: var(--tg-color-background);
+  --color-foreground: var(--tg-color-foreground);
+  --color-surface: var(--tg-color-surface);
+  --color-surface-foreground: var(--tg-color-surface-foreground);
+  --color-muted: var(--tg-color-muted);
+  --color-muted-foreground: var(--tg-color-muted-foreground);
+  --color-border: var(--tg-color-border);
+  --color-primary: var(--tg-color-primary);
+  --color-primary-foreground: var(--tg-color-primary-foreground);
+  --color-danger: var(--tg-color-danger);
+  --color-danger-foreground: var(--tg-color-danger-foreground);
+  --color-focus-ring: var(--tg-color-focus-ring);
+  --color-accent: var(--tg-color-accent, var(--tg-color-primary));
+  --color-success: var(--tg-color-success, var(--tg-color-primary));
+  --color-success-foreground: var(
+    --tg-color-success-foreground,
+    var(--tg-color-primary-foreground)
+  );
+  --color-warning: var(--tg-color-warning, var(--tg-color-danger));
+  --color-warning-foreground: var(--tg-color-warning-foreground, var(--tg-color-danger-foreground));
+
+  --font-sans: var(--tg-font-family-body);
+  --font-body: var(--tg-font-family-body);
+  --font-heading: var(--tg-font-family-heading);
+  --font-mono: var(--tg-font-family-mono);
+
+  --text-sm: var(--tg-font-size-sm);
+  --text-base: var(--tg-font-size-md);
+  --text-md: var(--tg-font-size-md);
+  --text-md--line-height: var(--tg-font-line-height-body);
+  --text-lg: var(--tg-font-size-lg);
+  --text-xl: var(--tg-font-size-xl, calc(var(--tg-font-size-lg) * 1.25));
+  --text-2xl: var(--tg-font-size-2xl, calc(var(--tg-font-size-lg) * 1.6));
+  --font-weight-normal: var(--tg-font-weight-regular);
+  --font-weight-medium: var(--tg-font-weight-medium, var(--tg-font-weight-bold));
+  --font-weight-bold: var(--tg-font-weight-bold);
+  --leading-body: var(--tg-font-line-height-body);
+  --tracking-heading: var(--tg-font-tracking-heading, 0);
+
+  --radius-sm: var(--tg-radius-sm);
+  --radius-md: var(--tg-radius-md);
+  --radius-lg: var(--tg-radius-lg);
+  --radius-xl: calc(var(--tg-radius-lg) * 1.5);
+
+  --shadow-sm: var(--tg-shadow-sm);
+  --shadow-md: var(--tg-shadow-md);
+  --shadow-lg: var(--tg-shadow-lg, var(--tg-shadow-md));
+
+  --ease-standard: var(--tg-motion-easing-standard);
+
+  /* The theme's spacing scale as named steps: `p-tg-4`, `gap-tg-2`, `mt-tg-6`. */
+  --spacing-tg-1: var(--tg-space-1);
+  --spacing-tg-2: var(--tg-space-2);
+  --spacing-tg-3: var(--tg-space-3);
+  --spacing-tg-4: var(--tg-space-4);
+  --spacing-tg-5: var(--tg-space-5);
+  --spacing-tg-6: var(--tg-space-6);
+  --spacing-tg-7: var(--tg-space-7);
+  --spacing-tg-8: var(--tg-space-8);
+}

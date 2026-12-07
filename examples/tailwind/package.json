@@ -1,0 +1,20 @@
+{
+  "name": "example-tailwind",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "themes": "node ../../tooling/scripts/build-theme-css.mjs --out public/themegraft/themes",
+    "dev": "pnpm run themes && vite",
+    "build": "pnpm run themes && vite build"
+  },
+  "dependencies": {
+    "@themegraft/core": "workspace:*",
+    "@themegraft/tailwind": "workspace:*"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1"
+  }
+}

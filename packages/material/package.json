@@ -1,0 +1,62 @@
+{
+  "name": "@themegraft/material",
+  "version": "0.0.0",
+  "description": "ThemeGraft for Angular Material (M3): maps --tg-* tokens to the --mat-sys-* system tokens, live with theme and mode.",
+  "license": "MIT",
+  "author": {
+    "name": "Anderson",
+    "url": "https://github.com/Andersoonalves"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Andersoonalves/themegraft.git",
+    "directory": "packages/material"
+  },
+  "homepage": "https://github.com/Andersoonalves/themegraft#readme",
+  "bugs": {
+    "url": "https://github.com/Andersoonalves/themegraft/issues"
+  },
+  "keywords": [
+    "themegraft",
+    "angular",
+    "angular-material",
+    "material-3",
+    "design-tokens",
+    "theming",
+    "css-variables",
+    "dark-mode"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "style": "./material.css",
+      "default": "./material.css"
+    },
+    "./material.css": "./material.css",
+    "./package.json": "./package.json"
+  },
+  "style": "./material.css",
+  "files": [
+    "material.css",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@angular/material": "^21.0.0 || ^22.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": false
+  },
+  "devDependencies": {
+    "@angular/cdk": "^22.3.2",
+    "@angular/material": "^22.3.2",
+    "@themegraft/core": "workspace:*",
+    "sass": "^1.108.2"
+  }
+}

@@ -49,6 +49,14 @@ export default defineConfig({
         ],
       },
       {
+        text: 'Integrations',
+        items: [
+          { text: 'Tailwind CSS', link: '/guide/tailwind' },
+          { text: 'Angular Material', link: '/guide/angular-material' },
+          { text: 'PrimeNG', link: '/guide/primeng' },
+        ],
+      },
+      {
         text: 'API reference',
         items: [
           { text: '@themegraft/core', link: '/reference/core' },
