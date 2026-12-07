@@ -19,4 +19,5 @@ One short file per decision: context, decision, alternatives, consequences. Stat
 | [0013](0013-core-v0-1-details.md)             | Core v0.1: value shorthands, layer merge, default-mode block | Accepted                  |
 | [0014](0014-angular-adapter-details.md)       | Angular adapter and examples: details                        | Accepted                  |
 | [0015](0015-theme-extraction.md)              | Theme extraction from a URL or an image (`extract`, `cli`)   | Accepted                  |
-| [0016](0016-mcp-and-playground-extraction.md) | MCP server and playground panel for extraction               | Accepted                  |
+| [0016](0016-mcp-and-playground-extraction.md) | MCP server and playground panel for extraction               | Accepted, amended by 0017 |
+| [0017](0017-ai-authoring-rail.md)             | Authoring tools: ThemeGraft as the rail for AI-made themes   | Accepted                  |

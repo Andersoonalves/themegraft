@@ -40,6 +40,10 @@
       "types": "./dist/snippet.d.ts",
       "import": "./dist/snippet.js"
     },
+    "./themes": {
+      "types": "./dist/themes.d.ts",
+      "import": "./dist/themes.js"
+    },
     "./schema.json": "./dist/schema.json"
   },
   "files": [

@@ -82,6 +82,34 @@ serializeValue('fontFamily', ['Inter', 'JetBrains Mono']); // 'Inter, "JetBrains
 
 `cssVariables` throws if two token paths map to the same variable name.
 
+## Authoring
+
+Build and change themes so they stay valid and readable. The MCP tools and the CLI use these; see [Create themes with AI](/guide/ai-authoring).
+
+```ts
+import { OFFICIAL_THEMES } from '@themegraft/core/themes';
+const themes = Object.values(OFFICIAL_THEMES);
+
+const doc = createTheme(
+  { id: 'reader', name: 'Reader', extends: ['grove'], tokens: { 'color.primary': '#2a9d8f' } },
+  { themes },
+);
+const result = authorTheme(doc, { themes }); // { theme, ok, complete, accessible, errors, warnings, contrast, fixes, resolved }
+const next = patchTheme(
+  result.theme,
+  { 'color.background': { dark: '#14171a' }, 'shadow.lg': null },
+  { themes },
+);
+```
+
+- `createTheme(input, options?)`: a theme from metadata (`id`, `name`, optional `modes`, `defaultMode`, `extends`, `description`…) and a token map.
+- `patchTheme(theme, tokens, options?)`: a copy with a token map applied. Keys are dot paths; a value is a literal or alias (every mode), `{ light?, dark? }` (those modes), a DTCG token with `$value` (replaces it) or `null` (removes a token the theme defines). New tokens get a `$type` inferred from the value. Throws `ThemeGraftError` for a path that is not a token path.
+- `authorTheme(theme, options?)`: validates and, unless `fixContrast: false`, moves the foreground of every failing contrast pair until it passes (`fixes` lists each change). Never throws.
+- `checkContrast(resolved)`: every `CONTRAST_PAIRS` entry in every mode, with `ratio` and `pass`.
+- `standaloneTheme(resolved, meta?)`: a document with no `extends` and no aliases.
+- `diffThemes(a, b)`: `{ added, removed, changed: { path, mode?, from, to }[], unchanged }`.
+- `@themegraft/core/themes` exports `OFFICIAL_THEMES`, the official themes by id. The colour helpers (`parseColor`, `contrastRatio`, `toHex`, `toOklch`, `fixContrastPairs`, `pushContrast`…) are exported from the main entry.
+
 ## `ThemeGraftError`
 
 `Error` subclass thrown by `resolveTheme` (and by anything that calls it). `error.issues: ThemeIssue[]`; the message lists every issue.

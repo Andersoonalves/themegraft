@@ -55,9 +55,8 @@ Owner request: given a website, a link or an image, generate the theme (a faithf
 
 ## v0.2 — CLI + MCP (basic)
 
-- `@themegraft/cli`: `validate` and `build` exist (ADR 0015); v0.2 adds `themes` (list) — thin over core (shared with MCP).
-- `@themegraft/mcp`: the server exists (ADR 0016: list, get, validate, build CSS, extraction). v0.2 adds `compare_themes`, `compose_theme`, `get_tokens`, `create_theme`/`update_tokens` (explicit write mode, path-restricted) and `check_contrast`. No LLM calls by default.
-- Accessibility check tool: contrast report (deterministic).
+- Authoring rail for AI-made themes (ADR 0017) — done, not yet released: core `createTheme`/`patchTheme`/`authorTheme`/`checkContrast`/`standaloneTheme`/`diffThemes`; MCP `create_theme`, `update_tokens`, `compose_theme`, `get_tokens`, `compare_themes`, `check_contrast`, the `themegraft://authoring-guide` resource and the `author_theme` prompt; CLI `themes` and `contrast`; `llms.txt` / `llms-full.txt` on the docs site. Proof: `pnpm test` (core authoring, every MCP tool through the SDK in-memory transport incl. read-only default and path traversal, CLI commands, llms generator).
+- No LLM calls by default.
 - Acceptance: tools covered by tests using the SDK in-memory transport; read-only by default; path traversal tests.
 
 ## v0.3 — React

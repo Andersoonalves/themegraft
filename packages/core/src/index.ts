@@ -21,6 +21,44 @@ export {
   serializeValue,
   type CompileOptions,
 } from './compile.js';
+export {
+  authorTheme,
+  createTheme,
+  diffThemes,
+  patchTheme,
+  standaloneTheme,
+  type AuthorResult,
+  type NewTheme,
+  type ThemeDiff,
+  type TokenPatch,
+} from './author.js';
+export {
+  checkContrast,
+  colorToRgb,
+  fixContrastPairs,
+  pairColors,
+  type ContrastCheck,
+  type ContrastFix,
+} from './contrast.js';
+export {
+  BLACK,
+  WHITE,
+  chroma,
+  composite,
+  contrastRatio,
+  deltaE,
+  fromOklch,
+  isDark,
+  luminance,
+  mix,
+  parseColor,
+  pushContrast,
+  readableOn,
+  toHex,
+  toOklch,
+  withLightness,
+  type Rgb,
+} from './color.js';
 export type {
   IssueCode,
   ModePreference,

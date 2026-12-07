@@ -1,0 +1,73 @@
+// What an assistant must know to write a ThemeGraft theme, generated from the contract constants
+// and the Minimal theme (for each type's example value), so it cannot drift from the code.
+import {
+  CONTRAST_PAIRS,
+  REQUIRED_TOKENS,
+  resolveTheme,
+  SUPPORTED_CONTRACTS,
+  type ResolvedToken,
+} from '@themegraft/core';
+import { OFFICIAL_THEMES } from '@themegraft/core/themes';
+
+const minimal = new Map(resolveTheme(OFFICIAL_THEMES['minimal']).tokens.map((t) => [t.path, t]));
+
+/** `$type` of each required token, from the Minimal theme. */
+export const REQUIRED_TOKEN_TYPES = Object.fromEntries(
+  REQUIRED_TOKENS.map((p) => [p, minimal.get(p)!.type]),
+) as Record<(typeof REQUIRED_TOKENS)[number], ResolvedToken['type']>;
+
+/** One line per type: the required paths and an example value. */
+export function requiredTokensText(): string {
+  const byType = new Map<string, string[]>();
+  for (const [path, type] of Object.entries(REQUIRED_TOKEN_TYPES)) {
+    byType.set(type, [...(byType.get(type) ?? []), path]);
+  }
+  return [...byType]
+    .map(
+      ([type, paths]) =>
+        `- ${type} (e.g. ${JSON.stringify(minimal.get(paths[0]!)!.values.light)}): ${paths.join(', ')}`,
+    )
+    .join('\n');
+}
+
+export const contrastPairsText = () =>
+  CONTRAST_PAIRS.map((p) => `- ${p.foreground} on ${p.background}: at least ${p.min}:1`).join('\n');
+
+/** The authoring guide served as `themegraft://authoring-guide` and by the `author_theme` prompt. */
+export function authoringGuide(): string {
+  return `# Writing a ThemeGraft theme
+
+ThemeGraft themes are DTCG JSON compiled to CSS variables. Each token path maps to a variable: \`color.primary\` becomes \`--tg-color-primary\`. Apps read only those variables, so a theme that passes the contract drops into any ThemeGraft app.
+
+## Use the tools, not hand-written JSON
+
+1. Pick a base: \`list_themes\`, then \`create_theme\` with \`extends: ["<id>"]\` and only the tokens you change.
+2. Token maps are flat, keyed by dot path. A value is a literal (\`"#1d4ed8"\`), an alias (\`"{color.brand.600}"\`), per mode (\`{ "light": "#1d4ed8", "dark": "#93c5fd" }\`) or a full token (\`{ "$type": "color", "$value": "#1d4ed8" }\`). In \`update_tokens\`, \`null\` removes a token the theme defines.
+3. Read the answer: \`ok\` (no errors, it compiles), \`complete\` (every required token present), \`accessible\` (every contrast pair passes WCAG 2.2 AA in every mode) and \`fixes\`. The server moves a failing foreground's lightness until it passes; backgrounds you chose stay as given. Pass \`fixContrast: false\` to only report.
+4. Iterate with \`update_tokens\`; inspect with \`get_tokens\`, \`check_contrast\` and \`compare_themes\`; layer several themes with \`compose_theme\`.
+5. \`standalone: true\` returns a file with no \`extends\` and no aliases. \`build_css\` compiles to CSS. \`outputPath\` writes a file when the server runs with --allow-write.
+
+## Theme file
+
+- Metadata in \`$extensions["dev.themegraft"]\`: \`contract\` (${SUPPORTED_CONTRACTS.map((c) => `"${c}"`).join(', ')}), \`id\` (lowercase letters, digits and dashes), \`name\`, \`version\` (semver), \`modes\` (\`["light", "dark"]\`), optional \`defaultMode\`, \`extends\` (official theme ids), \`description\`, \`tags\`.
+- Tokens are nested groups; a token is \`{ "$type": ..., "$value": ... }\`. A group's \`$type\` applies to its tokens. A value for one mode goes in the token's \`$extensions["dev.themegraft"].mode.dark\`.
+- Colours are hex (\`#rgb\`, \`#rrggbb\`, \`#rrggbbaa\`) or \`{ "colorSpace": "srgb", "components": [r, g, b] }\` with 0–1 channels. Named colours, \`rgb()\`, \`hsl()\` and \`oklch()\` are refused.
+- Dimensions are \`px\` or \`rem\`; durations \`ms\` or \`s\`; font weights 1–1000 or a name such as \`"bold"\`; easings \`[x1, y1, x2, y2]\`; shadows \`{ color, offsetX, offsetY, blur, spread }\` or a list of them.
+
+## Required tokens (contract level 1)
+
+${requiredTokensText()}
+
+Extra tokens are allowed (\`color.accent\`, \`color.success\`, \`font.size.xl\`, \`shadow.lg\`…); official themes define them and apps may read them.
+
+## Contrast pairs (level 2, WCAG 2.2 AA, checked in every mode)
+
+${contrastPairsText()}
+
+## Rules
+
+- Generate no CSS by hand and no token outside the theme file: the CSS comes from the theme.
+- Keep light and dark both readable; a dark mode is not the light colours inverted.
+- Copying another organisation's visual identity can infringe its rights.
+`;
+}
