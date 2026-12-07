@@ -7,7 +7,8 @@ import { defineConfig, type Connect } from 'vite';
 const snippet = antiFlashSnippet({
   defaultTheme: 'minimal',
   defaultMode: 'system',
-  themes: ['ember', 'enterprise', 'grove', 'midnight', 'minimal', 'prism'],
+  themes: ['ember', 'enterprise', 'grove', 'midnight', 'minimal', 'prism', 'custom'],
+  customTheme: true,
 });
 
 /**

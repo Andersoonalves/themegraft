@@ -25,15 +25,21 @@ Theming is usually tied to one component library or one framework. ThemeGraft ke
 
 Not in v0.1: React, Vue, Svelte, visual studio, registry (the CLI and the MCP server arrived early with theme extraction). See the [roadmap](docs/roadmap.md).
 
+## Let your users personalize
+
+Drop `<tg-theme-picker>` (or `<themegraft-theme-picker />` in Angular) into your app and your users pick a theme, light/dark/system and a brand colour of their own. ThemeGraft generates a complete, WCAG AA theme from that one colour in the browser and remembers it. Guide: [Let users personalize the theme](apps/docs/guide/personalize.md).
+
+![The theme picker](docs/screenshots/personalize-light.png)
+
 ## Packages
 
-| Package               | What it does                                                            |
-| --------------------- | ----------------------------------------------------------------------- |
-| `@themegraft/core`    | validate, resolve, compile to CSS, runtime, anti-flash snippet          |
-| `@themegraft/angular` | `provideThemeGraft`, `ThemeGraftService` (signals), `tgScope` directive |
-| `@themegraft/extract` | generate a theme from a website or an image (optional AI vision)        |
-| `@themegraft/cli`     | `themegraft extract`, `validate`, `build`                               |
-| `@themegraft/mcp`     | MCP server (stdio) for AI assistants: themes, validation, extraction    |
+| Package               | What it does                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------- |
+| `@themegraft/core`    | validate, resolve, compile to CSS, runtime, anti-flash snippet, `themeFromColor`, `<tg-theme-picker>` |
+| `@themegraft/angular` | `provideThemeGraft`, `ThemeGraftService` (signals), `tgScope`, theme picker                           |
+| `@themegraft/extract` | generate a theme from a website or an image (optional AI vision)                                      |
+| `@themegraft/cli`     | `themegraft extract`, `validate`, `build`                                                             |
+| `@themegraft/mcp`     | MCP server (stdio) for AI assistants: themes, validation, extraction                                  |
 
 ## Documentation
 

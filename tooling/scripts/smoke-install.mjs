@@ -19,6 +19,9 @@ import { compileCss, resolveTheme, validateTheme } from '@themegraft/core';
 import { createRuntime } from '@themegraft/core/runtime';
 import { antiFlashSnippet } from '@themegraft/core/snippet';
 import schema from '@themegraft/core/schema.json' with { type: 'json' };
+import { themeFromColor } from '@themegraft/core/personalize';
+// The picker entry must import on a server (no HTMLElement, no customElements).
+await import('@themegraft/core/picker');
 
 const fail = (msg) => { console.error('FAIL: ' + msg); process.exit(1); };
 const theme = JSON.parse(readFileSync('minimal.json', 'utf8'));
@@ -26,12 +29,18 @@ if (!validateTheme(theme, { strict: true }).ok) fail('minimal theme does not val
 if (!compileCss(resolveTheme(theme)).includes('--tg-color-primary:')) fail('compileCss output');
 if (createRuntime({ defaultTheme: 'minimal' }).getTheme() !== 'minimal') fail('runtime');
 if (!antiFlashSnippet({ defaultTheme: 'minimal' }).includes('data-tg-theme')) fail('snippet');
+if (themeFromColor('#6d5efc').$extensions['dev.themegraft'].id !== 'custom') fail('themeFromColor');
 if (!schema.title?.startsWith('ThemeGraft')) fail('schema.json');
 for (const pkg of ['core', 'angular', 'extract', 'cli', 'mcp'].map((n) => '@themegraft/' + n)) {
   const dir = fileURLToPath(new URL('./node_modules/' + pkg + '/', import.meta.url));
   const manifest = JSON.parse(readFileSync(dir + 'package.json', 'utf8'));
   if (JSON.stringify(manifest).includes('workspace:')) fail(pkg + ' still has a workspace: range');
-  if (manifest.sideEffects !== false) fail(pkg + ' is not sideEffects: false');
+  // Only core's picker entry defines a custom element on import; everything else is pure.
+  const pure = manifest.sideEffects === false;
+  const pickerOnly =
+    pkg === '@themegraft/core' &&
+    JSON.stringify(manifest.sideEffects) === JSON.stringify(['./dist/picker.js']);
+  if (!pure && !pickerOnly) fail(pkg + ' is not sideEffects: false');
   if (manifest.private) fail(pkg + ' is still private');
   for (const f of ['LICENSE', 'README.md']) if (!existsSync(dir + f)) fail(pkg + ' lacks ' + f);
   if (!existsSync(dir + manifest.exports['.'].types)) fail(pkg + ' types are missing');

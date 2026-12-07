@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { EXTENSION_KEY, THEME_ID_PATTERN, TOKEN_TYPES } from './constants.js';
+import { EXTENSION_KEY, FONT_WEIGHT_NAMES, THEME_ID_PATTERN, TOKEN_TYPES } from './constants.js';
 import type { TokenType } from './types.js';
 
 /** `{path.to.token}` (DTCG alias). */
@@ -28,27 +28,6 @@ const dimension = z.union([
   z.string().regex(/^-?(?:\d+|\d*\.\d+)(?:px|rem)$/),
   z.object({ value: z.number(), unit: z.enum(['px', 'rem']) }),
 ]);
-
-export const FONT_WEIGHT_NAMES = {
-  thin: 100,
-  hairline: 100,
-  'extra-light': 200,
-  'ultra-light': 200,
-  light: 300,
-  normal: 400,
-  regular: 400,
-  book: 400,
-  medium: 500,
-  'semi-bold': 600,
-  'demi-bold': 600,
-  bold: 700,
-  'extra-bold': 800,
-  'ultra-bold': 800,
-  black: 900,
-  heavy: 900,
-  'extra-black': 950,
-  'ultra-black': 950,
-} as const;
 
 const duration = z.union([
   z.string().regex(/^(?:\d+|\d*\.\d+)(?:ms|s)$/),

@@ -140,3 +140,50 @@ test('without the local server, the website field explains how to use the CLI', 
   await expect(result).toContainText('Reading websites needs the local playground server.');
   await expect(result).toContainText('npx themegraft extract https://example.com -o theme.json');
 });
+
+test.describe('<tg-theme-picker> (ADR 0018)', () => {
+  test('brands the page from one colour and remembers it after a reload', async ({ page }) => {
+    const picker = page.getByTestId('theme-picker');
+    const hex = picker.getByTestId('tgp-hex');
+    await expect(hex).toHaveAccessibleName('Brand colour');
+    await hex.fill('#e11d48');
+    await hex.press('Enter');
+    await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'custom');
+    expect(await token(page, 'body', '--tg-color-primary')).toBe('#e11d48');
+    await expect(picker.getByRole('radio', { name: 'Custom' })).toBeChecked();
+    // The live preview and the editor follow the generated theme.
+    expect(await token(page, '#gallery', '--tg-color-primary')).toBe('#e11d48');
+    await expect(page.getByTestId('theme-json')).toHaveValue(/"id": "custom"/);
+
+    await page.getByTestId('tgp-color').fill('#0f766e');
+    expect(await token(page, 'body', '--tg-color-primary')).toBe('#0f766e');
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'custom');
+    expect(await token(page, 'body', '--tg-color-primary')).toBe('#0f766e');
+    await expect(picker.getByTestId('tgp-hex')).toHaveValue('#0F766E');
+    await expect(page.locator('style#tg-custom-theme')).toHaveCount(1);
+  });
+
+  test('is keyboard operable and switches theme and mode', async ({ page }) => {
+    const picker = page.getByTestId('theme-picker');
+    await picker.getByRole('radio', { name: 'Minimal' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'enterprise');
+    await expect(picker.getByRole('radio', { name: 'Enterprise' })).toBeChecked();
+
+    await picker.getByRole('radio', { name: 'System' }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(picker.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-mode', 'dark');
+    await expect(page.getByTestId('state')).toHaveText('enterprise / dark / dark');
+
+    // Invalid input is announced and changes nothing.
+    const hex = picker.getByTestId('tgp-hex');
+    await hex.fill('blue');
+    await hex.press('Enter');
+    await expect(hex).toHaveAttribute('aria-invalid', 'true');
+    await expect(picker.getByText('Use a hex colour such as #6D5EFC.')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'enterprise');
+  });
+});

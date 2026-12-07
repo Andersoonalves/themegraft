@@ -1503,3 +1503,12 @@ summary {
     opacity: 0.4;
   }
 }
+
+/* -------------------------------------------------------------- personalize */
+
+.personalize-code {
+  align-self: start;
+  margin: 0;
+  font-family: var(--tg-font-family-mono);
+  white-space: pre;
+}

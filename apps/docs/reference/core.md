@@ -2,12 +2,15 @@
 
 ESM only, `sideEffects: false`. Three entry points plus the JSON Schema:
 
-| Import                         | Contents                                     | Browser globals                                  |
-| ------------------------------ | -------------------------------------------- | ------------------------------------------------ |
-| `@themegraft/core`             | validate, resolve, compile, constants, types | never touched                                    |
-| `@themegraft/core/runtime`     | `createRuntime` and its types                | only through an injected or detected environment |
-| `@themegraft/core/snippet`     | `antiFlashSnippet`                           | none (returns a string)                          |
-| `@themegraft/core/schema.json` | JSON Schema of a theme file                  | —                                                |
+| Import                         | Contents                                                     | Browser globals                                  |
+| ------------------------------ | ------------------------------------------------------------ | ------------------------------------------------ |
+| `@themegraft/core`             | validate, resolve, compile, constants, types                 | never touched                                    |
+| `@themegraft/core/runtime`     | `createRuntime` and its types                                | only through an injected or detected environment |
+| `@themegraft/core/snippet`     | `antiFlashSnippet`                                           | none (returns a string)                          |
+| `@themegraft/core/personalize` | `themeFromColor`, `createPersonalizer`, `pickerController`   | only through an injected or detected environment |
+| `@themegraft/core/picker`      | defines `<tg-theme-picker>` (`ThemePickerElement`)           | browser only; a no-op on servers                 |
+| `@themegraft/core/color`       | colour toolkit: `parseColor`, `contrastRatio`, OKLCH helpers | never touched                                    |
+| `@themegraft/core/schema.json` | JSON Schema of a theme file                                  | —                                                |
 
 The main entry depends on Zod; `runtime` and `snippet` have no dependencies.
 
@@ -122,7 +125,8 @@ const next = patchTheme(
 | `EXTENSION_KEY`       | `'dev.themegraft'`                                               |
 | `THEME_ATTRIBUTE`     | `'data-tg-theme'`                                                |
 | `MODE_ATTRIBUTE`      | `'data-tg-mode'`                                                 |
-| `STORAGE_KEYS`        | `{ theme: 'tg:theme', mode: 'tg:mode' }`                         |
+| `STORAGE_KEYS`        | `{ theme: 'tg:theme', mode: 'tg:mode', brand: 'tg:brand' }`      |
+| `CUSTOM_STYLE_ID`     | `'tg-custom-theme'`: the `<style>` holding a generated theme     |
 | `SUPPORTED_CONTRACTS` | `['0.1']`                                                        |
 | `THEME_MODES`         | `['light', 'dark']`                                              |
 | `TOKEN_TYPES`         | the nine supported `$type` values                                |
@@ -186,7 +190,32 @@ function antiFlashSnippet(options: {
   defaultMode?: ModePreference;
   themes?: readonly string[];
   storageKeys?: { theme: string; mode: string };
+  /** Also paint the theme generated from the user's brand colour (ADR 0018). */
+  customTheme?: boolean | { storageKey: string };
 }): string;
 ```
 
 Returns the JavaScript to put in a `<script>` in `<head>`. See [SSR and no flash](/guide/ssr-and-no-flash).
+
+## Personalization — `@themegraft/core/personalize`
+
+See [Let users personalize the theme](/guide/personalize).
+
+```ts
+function themeFromColor(color: string, options?: { id?: string; name?: string }): ThemeDocument;
+function themeCssFromColor(color: string, options?: { id?: string; name?: string }): string;
+function createPersonalizer(runtime: ThemeRuntime, options?: PersonalizerOptions): Personalizer;
+function pickerController(runtime, personalizer, themes: readonly string[]): ThemePickerController;
+```
+
+`themeFromColor` and `themeCssFromColor` are also exported from `@themegraft/core`. The id defaults to `CUSTOM_THEME_ID` (`'custom'`).
+
+| `Personalizer` member | What it does                                                                  |
+| --------------------- | ----------------------------------------------------------------------------- |
+| `themeId`             | id of the generated theme (must be in the runtime's `themes`)                 |
+| `getColor()`          | last brand colour as `#rrggbb`, or `null`                                     |
+| `setColor(color)`     | generates and injects the CSS, stores it under `tg:brand`, switches the theme |
+| `subscribe(listener)` | called with the new colour; returns an unsubscribe function                   |
+| `destroy()`           | drops listeners                                                               |
+
+`PersonalizerOptions`: `themeId`, `env`, `storage` (`null` turns persistence off), `storageKey` (default `tg:brand`) and `defaultColor` (used when the custom theme is restored without a colour; default `#6d5efc`).

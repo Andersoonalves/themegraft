@@ -1,5 +1,4 @@
-import { MODE_ATTRIBUTE, PREFIX, THEME_ATTRIBUTE } from './constants.js';
-import { FONT_WEIGHT_NAMES } from './schema.js';
+import { FONT_WEIGHT_NAMES, MODE_ATTRIBUTE, PREFIX, THEME_ATTRIBUTE } from './constants.js';
 import type { ResolvedTheme, ThemeMode, TokenType } from './types.js';
 
 export interface CompileOptions {

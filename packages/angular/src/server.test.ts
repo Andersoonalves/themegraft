@@ -5,17 +5,23 @@ import { Component, inject, provideZonelessChangeDetection } from '@angular/core
 import { bootstrapApplication } from '@angular/platform-browser';
 import { renderApplication } from '@angular/platform-server';
 import { describe, expect, it, vi } from 'vitest';
-import { provideThemeGraft, ThemeGraftScopeDirective, ThemeGraftService } from './public-api.js';
+import {
+  provideThemeGraft,
+  ThemeGraftPickerComponent,
+  ThemeGraftScopeDirective,
+  ThemeGraftService,
+} from './public-api.js';
 
 const accessed: string[] = [];
 
 @Component({
   selector: 'app-root',
-  imports: [ThemeGraftScopeDirective],
+  imports: [ThemeGraftScopeDirective, ThemeGraftPickerComponent],
   template: `<p id="state">
       {{ service.theme() }}/{{ service.mode() }}/{{ service.resolvedMode() }}
     </p>
-    <section id="scope" tgScope="midnight"></section>`,
+    <section id="scope" tgScope="midnight"></section>
+    <themegraft-theme-picker />`,
 })
 class RootComponent {
   protected readonly service = inject(ThemeGraftService);
@@ -37,7 +43,7 @@ describe('server (Node, no DOM globals)', () => {
             providers: [
               provideZonelessChangeDetection(),
               provideThemeGraft({
-                themes: ['minimal', 'midnight', 'enterprise'],
+                themes: ['minimal', 'midnight', 'enterprise', 'custom'],
                 defaultTheme: 'minimal',
               }),
             ],
@@ -50,6 +56,8 @@ describe('server (Node, no DOM globals)', () => {
 
     expect(html).toContain('enterprise/system/light');
     expect(html).toMatch(/<section[^>]*data-tg-theme="midnight"/);
+    // The picker element is rendered empty and fills itself in on the client.
+    expect(html).toContain('<tg-theme-picker');
     // The page root is left to the anti-flash snippet on the client.
     expect(html).not.toMatch(/<html[^>]*data-tg-theme/);
     expect(accessed).toEqual([]);

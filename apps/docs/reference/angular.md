@@ -34,17 +34,20 @@ bootstrapApplication(App, {
 
 `@Injectable({ providedIn: 'root' })`. State comes from the core runtime through `subscribe`.
 
-| Member                           | Type                                 |
-| -------------------------------- | ------------------------------------ |
-| `themes`                         | `readonly string[]`                  |
-| `theme`                          | `Signal<string>`: active page theme  |
-| `mode`                           | `Signal<ModePreference>`: the choice |
-| `resolvedMode`                   | `Signal<ThemeMode>`: what is applied |
-| `setTheme(id)`                   | throws for ids not in `themes`       |
-| `setMode(mode)`                  | `'light'`, `'dark'` or `'system'`    |
-| `toggleMode()`                   | opposite of the applied mode         |
-| `applyScope(element, id, mode?)` | same as the core runtime             |
-| `removeScope(element)`           | same as the core runtime             |
+| Member                           | Type                                          |
+| -------------------------------- | --------------------------------------------- |
+| `themes`                         | `readonly string[]`                           |
+| `theme`                          | `Signal<string>`: active page theme           |
+| `mode`                           | `Signal<ModePreference>`: the choice          |
+| `resolvedMode`                   | `Signal<ThemeMode>`: what is applied          |
+| `setTheme(id)`                   | throws for ids not in `themes`                |
+| `setMode(mode)`                  | `'light'`, `'dark'` or `'system'`             |
+| `toggleMode()`                   | opposite of the applied mode                  |
+| `applyScope(element, id, mode?)` | same as the core runtime                      |
+| `removeScope(element)`           | same as the core runtime                      |
+| `brandColor`                     | `Signal<string \| null>`: user's brand colour |
+| `setBrandColor(color)`           | generates and applies the `custom` theme      |
+| `pickerController()`             | what `<tg-theme-picker>` drives               |
 
 ```ts
 export class ThemeSwitcher {
@@ -67,6 +70,10 @@ Standalone directive. Inputs: `tgScope` (required theme id) and `tgScopeMode` (o
 
 Add `ThemeGraftScopeDirective` to the component's `imports`.
 
+## `ThemeGraftPickerComponent` (`<themegraft-theme-picker />`)
+
+Standalone component that wraps the framework-free `<tg-theme-picker>` and drives it with `ThemeGraftService`: theme, light/dark/system and, when `'custom'` is in the configured `themes`, a brand colour. See [Let users personalize the theme](/guide/personalize).
+
 ## Also exported
 
-`THEMEGRAFT_CONFIG` (injection token), `ThemeGraftConfig`, and the types `ModePreference` and `ThemeMode` (re-exported from core).
+`THEMEGRAFT_CONFIG` (injection token), `ThemeGraftConfig` (its `storageKeys` may also set `brand`), and the types `ModePreference` and `ThemeMode` (re-exported from core).

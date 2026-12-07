@@ -11,8 +11,11 @@ export interface ThemeGraftConfig {
   defaultMode?: ModePreference;
   /** Default `localStorage` in the browser. `null` turns persistence off. */
   storage?: StorageLike | null;
-  /** Must match the anti-flash snippet's keys when they are customised. */
-  storageKeys?: { theme: string; mode: string };
+  /**
+   * Must match the anti-flash snippet's keys when they are customised. `brand` holds the end
+   * user's generated theme (default `tg:brand`, ADR 0018).
+   */
+  storageKeys?: { theme: string; mode: string; brand?: string };
 }
 
 export const THEMEGRAFT_CONFIG = new InjectionToken<ThemeGraftConfig>('THEMEGRAFT_CONFIG');

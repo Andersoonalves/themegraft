@@ -2,6 +2,7 @@
 // DOM switching lives in `@themegraft/core/runtime`, the inline script in `@themegraft/core/snippet`.
 export {
   CONTRAST_PAIRS,
+  CUSTOM_STYLE_ID,
   EXTENSION_KEY,
   MODE_ATTRIBUTE,
   PREFIX,
@@ -12,6 +13,12 @@ export {
   THEME_MODES,
   TOKEN_TYPES,
 } from './constants.js';
+export {
+  CUSTOM_THEME_ID,
+  themeCssFromColor,
+  themeFromColor,
+  type ThemeFromColorOptions,
+} from './brand.js';
 export { validateTheme, type ValidateOptions } from './validate.js';
 export { resolveTheme, ThemeGraftError, type ResolveOptions } from './resolve.js';
 export {
