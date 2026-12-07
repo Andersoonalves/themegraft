@@ -37,7 +37,6 @@ export {
   colorToRgb,
   fixContrastPairs,
   pairColors,
-  pushContrast,
   type ContrastCheck,
   type ContrastFix,
 } from './contrast.js';
@@ -53,6 +52,7 @@ export {
   luminance,
   mix,
   parseColor,
+  pushContrast,
   readableOn,
   toHex,
   toOklch,

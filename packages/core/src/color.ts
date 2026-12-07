@@ -156,3 +156,17 @@ export function readableOn(bg: Rgb): Rgb {
   const dark = withLightness(bg, 0.2, 0.03);
   return contrastRatio(WHITE, bg) >= contrastRatio(dark, bg) ? WHITE : dark;
 }
+
+/** Moves `fg` in OKLCH lightness until it reaches `min` contrast on `bg`. */
+export function pushContrast(fg: Rgb, bg: Rgb, min: number): Rgb {
+  const target = min + 0.02;
+  if (contrastRatio(fg, bg) >= target) return fg;
+  const { l } = toOklch(fg);
+  for (const dir of isDark(bg) ? [1, -1] : [-1, 1]) {
+    for (let next = l + dir * 0.01; next >= 0 && next <= 1; next += dir * 0.01) {
+      const c = withLightness(fg, next);
+      if (contrastRatio(c, bg) >= target) return c;
+    }
+  }
+  return readableOn(bg);
+}

@@ -1,16 +1,6 @@
 // WCAG contrast of the contract pairs (CONTRAST_PAIRS): measure them on a resolved theme, and move
 // foregrounds until they pass. Shared by @themegraft/extract, the CLI and the MCP server.
-import {
-  composite,
-  contrastRatio,
-  isDark,
-  parseColor,
-  readableOn,
-  toHex,
-  toOklch,
-  withLightness,
-  type Rgb,
-} from './color.js';
+import { composite, contrastRatio, parseColor, pushContrast, toHex, type Rgb } from './color.js';
 import { CONTRAST_PAIRS } from './constants.js';
 import type { ResolvedTheme, ThemeMode } from './types.js';
 
@@ -51,20 +41,6 @@ export function colorToRgb(value: unknown): Rgb | undefined {
   const [r, g, b] = (v.components as number[]).map((c) => c * 255);
   if ([r, g, b].some((c) => typeof c !== 'number' || Number.isNaN(c))) return undefined;
   return { r: r!, g: g!, b: b!, a: typeof v.alpha === 'number' ? v.alpha : 1 };
-}
-
-/** Moves `fg` in OKLCH lightness until it reaches `min` contrast on `bg`. */
-export function pushContrast(fg: Rgb, bg: Rgb, min: number): Rgb {
-  const target = min + 0.02;
-  if (contrastRatio(fg, bg) >= target) return fg;
-  const { l } = toOklch(fg);
-  for (const dir of isDark(bg) ? [1, -1] : [-1, 1]) {
-    for (let next = l + dir * 0.01; next >= 0 && next <= 1; next += dir * 0.01) {
-      const c = withLightness(fg, next);
-      if (contrastRatio(c, bg) >= target) return c;
-    }
-  }
-  return readableOn(bg);
 }
 
 /**

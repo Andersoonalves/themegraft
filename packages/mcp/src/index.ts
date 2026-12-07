@@ -1,7 +1,7 @@
 // ThemeGraft MCP server (ADR 0010, 0015). Every tool is a thin wrapper over @themegraft/core and
 // @themegraft/extract: no theme logic here, no LLM call unless a caller asks for `ai` and the
 // server has a key.
-import { readFile, realpath, stat, writeFile } from 'node:fs/promises';
+import { lstat, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -129,13 +129,17 @@ export function createServer(options: ServerOptions = {}): McpServer {
     // For a new file, the existing parent decides; an existing file must resolve inside too.
     const real = await realpath(target).catch(async () => {
       if (!forWrite) throw new ToolError(`Cannot read "${p}".`);
+      // A dangling symlink would let writeFile create its target, wherever that is.
+      if ((await lstat(target).catch(() => undefined))?.isSymbolicLink()) {
+        throw new ToolError(`"${p}" is a broken symbolic link.`);
+      }
       const parent = await realpath(dirname(target)).catch(() => {
         throw new ToolError(`Folder of "${p}" does not exist.`);
       });
       return resolve(parent, relative(dirname(target), target));
     });
     const rel = relative(root, real);
-    if (rel === '' || rel.startsWith('..') || isAbsolute(rel) || rel.split(sep).includes('..')) {
+    if (rel === '' || isAbsolute(rel) || rel.split(sep).includes('..')) {
       throw new ToolError(`"${p}" is outside the server root; only files under it are allowed.`);
     }
     return real;

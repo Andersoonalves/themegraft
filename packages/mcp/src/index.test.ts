@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -197,6 +198,12 @@ describe('themegraft MCP server', () => {
     expect(
       await call(c, 'build_css', { id: 'minimal', outputPath: 'missing/dir/x.css' }),
     ).toMatchObject({ isError: true, text: expect.stringMatching(/does not exist/) });
+    // A dangling link must not let a write create its target outside the root.
+    symlinkSync(join(outside, 'created-by-write.css'), join(root, 'dangling.css'));
+    expect(await call(c, 'build_css', { id: 'minimal', outputPath: 'dangling.css' })).toMatchObject(
+      { isError: true, text: expect.stringMatching(/broken symbolic link/) },
+    );
+    expect(existsSync(join(outside, 'created-by-write.css'))).toBe(false);
   });
 
   it('opens URLs only with --allow-network, and never private addresses by default', async () => {
