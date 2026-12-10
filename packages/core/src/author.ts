@@ -1,7 +1,7 @@
 // Authoring helpers: build or patch a theme from a flat token map, repair contract contrast,
 // flatten a composed theme into a standalone file and diff two themes. Deterministic; this is the
 // rail an assistant (MCP, CLI) uses so whatever it writes stays a valid, accessible theme.
-import { EXTENSION_KEY, REQUIRED_TOKENS, THEME_MODES } from './constants.js';
+import { DERIVED_TOKENS, EXTENSION_KEY, REQUIRED_TOKENS, THEME_MODES } from './constants.js';
 import {
   checkContrast,
   fixContrastPairs,
@@ -99,10 +99,15 @@ function modesOf(doc: Node): { modes: ThemeMode[]; defaultMode: ThemeMode } {
 }
 
 /** `$type` for a new token from its value (and path, for font families and weights). */
+const CONTRACT_TYPES = new Map(DERIVED_TOKENS.map((d) => [d.path, d.type]));
+
 function inferType(path: string, value: unknown): TokenType | undefined {
   const under = (group: string) => path.startsWith(`${group}.`);
+  if (typeof value === 'string' && ALIAS_PATTERN.test(value)) return undefined;
+  // A personality token (ADR 0020) has one type: `button.fontWeight: 700` is a fontWeight.
+  const known = CONTRACT_TYPES.get(path);
+  if (known) return known;
   if (typeof value === 'string') {
-    if (ALIAS_PATTERN.test(value)) return undefined;
     if (/^#[0-9a-f]{3,8}$/i.test(value)) return 'color';
     if (/^-?(?:\d+|\d*\.\d+)(?:px|rem)$/.test(value)) return 'dimension';
     if (/^(?:\d+|\d*\.\d+)(?:ms|s)$/.test(value)) return 'duration';

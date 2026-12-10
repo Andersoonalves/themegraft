@@ -147,13 +147,43 @@
   --mat-sys-corner-extra-large: calc(var(--tg-radius-lg) * 2);
   --mat-sys-corner-extra-large-top: calc(var(--tg-radius-lg) * 2) calc(var(--tg-radius-lg) * 2) 0 0;
   --mat-sys-corner-full: 9999px;
-  /* M3 buttons are pills by default; ThemeGraft buttons take the theme's control radius. */
-  --mat-button-filled-container-shape: var(--tg-radius-md);
-  --mat-button-outlined-container-shape: var(--tg-radius-md);
-  --mat-button-protected-container-shape: var(--tg-radius-md);
-  --mat-button-text-container-shape: var(--tg-radius-md);
-  --mat-button-tonal-container-shape: var(--tg-radius-md);
-  --mat-button-toggle-shape: var(--tg-radius-md);
+  /* M3 buttons are pills by default; ThemeGraft buttons take the theme's button personality
+     (ADR 0020): shape, padding, weight, case and tracking. */
+  --mat-button-filled-container-shape: var(--tg-button-radius, var(--tg-radius-md));
+  --mat-button-outlined-container-shape: var(--tg-button-radius, var(--tg-radius-md));
+  --mat-button-protected-container-shape: var(--tg-button-radius, var(--tg-radius-md));
+  --mat-button-text-container-shape: var(--tg-button-radius, var(--tg-radius-md));
+  --mat-button-tonal-container-shape: var(--tg-button-radius, var(--tg-radius-md));
+  --mat-button-toggle-shape: var(--tg-button-radius, var(--tg-radius-md));
+  --mat-button-filled-horizontal-padding: var(--tg-button-padding-x, var(--tg-space-4));
+  --mat-button-filled-label-text-weight: var(--tg-button-font-weight, var(--tg-font-weight-bold));
+  --mat-button-filled-label-text-transform: var(--tg-button-text-transform, none);
+  --mat-button-filled-label-text-tracking: var(--tg-button-tracking, normal);
+  --mat-button-outlined-horizontal-padding: var(--tg-button-padding-x, var(--tg-space-4));
+  --mat-button-outlined-label-text-weight: var(--tg-button-font-weight, var(--tg-font-weight-bold));
+  --mat-button-outlined-label-text-transform: var(--tg-button-text-transform, none);
+  --mat-button-outlined-label-text-tracking: var(--tg-button-tracking, normal);
+  --mat-button-protected-horizontal-padding: var(--tg-button-padding-x, var(--tg-space-4));
+  --mat-button-protected-label-text-weight: var(
+    --tg-button-font-weight,
+    var(--tg-font-weight-bold)
+  );
+  --mat-button-protected-label-text-transform: var(--tg-button-text-transform, none);
+  --mat-button-protected-label-text-tracking: var(--tg-button-tracking, normal);
+
+  /* Cards and form fields follow the card and input personality tokens. */
+  --mat-card-elevated-container-color: var(--tg-card-background, var(--tg-color-surface));
+  --mat-card-elevated-container-shape: var(--tg-card-radius, var(--tg-radius-lg));
+  --mat-card-outlined-container-color: var(--tg-card-background, var(--tg-color-surface));
+  --mat-card-outlined-container-shape: var(--tg-card-radius, var(--tg-radius-lg));
+  --mat-card-outlined-outline-color: var(--tg-card-border, var(--tg-color-border));
+  --mat-card-outlined-outline-width: var(--tg-card-border-width, 1px);
+  --mat-form-field-outlined-container-shape: var(--tg-input-radius, var(--tg-radius-md));
+  --mat-form-field-outlined-outline-color: var(--tg-input-border, var(--tg-color-border));
+  --mat-form-field-outlined-outline-width: var(--tg-input-border-width, 1px);
+  --mat-form-field-outlined-focus-outline-color: var(--tg-color-focus-ring);
+  --mat-form-field-filled-container-color: var(--tg-input-background, var(--tg-color-muted));
+  --mat-form-field-filled-container-shape: var(--tg-input-radius, var(--tg-radius-md));
 
   /* State layers keep the M3 defaults. */
   --mat-sys-hover-state-layer-opacity: 0.08;
@@ -165,14 +195,14 @@
      the theme's scale; line heights are unitless so they scale with the size. */
   --mat-sys-display-large-font: var(--tg-font-family-heading);
   --mat-sys-display-large-size: calc(var(--tg-font-size-2xl, 2.25rem) * 1.5);
-  --mat-sys-display-large-weight: var(--tg-font-weight-bold);
+  --mat-sys-display-large-weight: var(--tg-font-weight-heading, var(--tg-font-weight-bold));
   --mat-sys-display-large-line-height: 1.12;
   --mat-sys-display-large-tracking: var(--tg-font-tracking-heading, 0);
   --mat-sys-display-large: var(--mat-sys-display-large-weight) var(--mat-sys-display-large-size) /
     var(--mat-sys-display-large-line-height) var(--mat-sys-display-large-font);
   --mat-sys-display-medium-font: var(--tg-font-family-heading);
   --mat-sys-display-medium-size: calc(var(--tg-font-size-2xl, 2.25rem) * 1.25);
-  --mat-sys-display-medium-weight: var(--tg-font-weight-bold);
+  --mat-sys-display-medium-weight: var(--tg-font-weight-heading, var(--tg-font-weight-bold));
   --mat-sys-display-medium-line-height: 1.15;
   --mat-sys-display-medium-tracking: var(--tg-font-tracking-heading, 0);
   --mat-sys-display-medium: var(--mat-sys-display-medium-weight)
@@ -180,14 +210,14 @@
     var(--mat-sys-display-medium-font);
   --mat-sys-display-small-font: var(--tg-font-family-heading);
   --mat-sys-display-small-size: var(--tg-font-size-2xl, 2.25rem);
-  --mat-sys-display-small-weight: var(--tg-font-weight-bold);
+  --mat-sys-display-small-weight: var(--tg-font-weight-heading, var(--tg-font-weight-bold));
   --mat-sys-display-small-line-height: 1.2;
   --mat-sys-display-small-tracking: var(--tg-font-tracking-heading, 0);
   --mat-sys-display-small: var(--mat-sys-display-small-weight) var(--mat-sys-display-small-size) /
     var(--mat-sys-display-small-line-height) var(--mat-sys-display-small-font);
   --mat-sys-headline-large-font: var(--tg-font-family-heading);
   --mat-sys-headline-large-size: var(--tg-font-size-xl, 1.75rem);
-  --mat-sys-headline-large-weight: var(--tg-font-weight-bold);
+  --mat-sys-headline-large-weight: var(--tg-font-weight-heading, var(--tg-font-weight-bold));
   --mat-sys-headline-large-line-height: 1.25;
   --mat-sys-headline-large-tracking: var(--tg-font-tracking-heading, 0);
   --mat-sys-headline-large: var(--mat-sys-headline-large-weight)
@@ -197,7 +227,7 @@
   --mat-sys-headline-medium-size: calc(
     (var(--tg-font-size-lg) + var(--tg-font-size-xl, 1.75rem)) / 2
   );
-  --mat-sys-headline-medium-weight: var(--tg-font-weight-bold);
+  --mat-sys-headline-medium-weight: var(--tg-font-weight-heading, var(--tg-font-weight-bold));
   --mat-sys-headline-medium-line-height: 1.3;
   --mat-sys-headline-medium-tracking: var(--tg-font-tracking-heading, 0);
   --mat-sys-headline-medium: var(--mat-sys-headline-medium-weight)
@@ -205,7 +235,7 @@
     var(--mat-sys-headline-medium-font);
   --mat-sys-headline-small-font: var(--tg-font-family-heading);
   --mat-sys-headline-small-size: var(--tg-font-size-lg);
-  --mat-sys-headline-small-weight: var(--tg-font-weight-bold);
+  --mat-sys-headline-small-weight: var(--tg-font-weight-heading, var(--tg-font-weight-bold));
   --mat-sys-headline-small-line-height: 1.33;
   --mat-sys-headline-small-tracking: var(--tg-font-tracking-heading, 0);
   --mat-sys-headline-small: var(--mat-sys-headline-small-weight)
@@ -213,7 +243,7 @@
     var(--mat-sys-headline-small-font);
   --mat-sys-title-large-font: var(--tg-font-family-heading);
   --mat-sys-title-large-size: var(--tg-font-size-lg);
-  --mat-sys-title-large-weight: var(--tg-font-weight-bold);
+  --mat-sys-title-large-weight: var(--tg-font-weight-heading, var(--tg-font-weight-bold));
   --mat-sys-title-large-line-height: 1.33;
   --mat-sys-title-large-tracking: 0;
   --mat-sys-title-large: var(--mat-sys-title-large-weight) var(--mat-sys-title-large-size) /

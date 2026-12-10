@@ -72,16 +72,16 @@ const schemeTokens = {
     hoverColor: 'var(--tg-color-surface-foreground)',
   },
   formField: {
-    background: 'var(--tg-color-surface)',
+    background: 'var(--tg-input-background, var(--tg-color-surface))',
     disabledBackground: 'var(--tg-color-muted)',
     filledBackground: 'var(--tg-color-muted)',
     filledHoverBackground: 'var(--tg-color-muted)',
     filledFocusBackground: 'var(--tg-color-muted)',
-    borderColor: FIELD_BORDER,
+    borderColor: `var(--tg-input-border, ${FIELD_BORDER})`,
     hoverBorderColor: mix('var(--tg-color-muted-foreground)', 70, 'var(--tg-color-border)'),
     focusBorderColor: PRIMARY,
     invalidBorderColor: 'var(--tg-color-danger)',
-    color: 'var(--tg-color-surface-foreground)',
+    color: 'var(--tg-input-foreground, var(--tg-color-surface-foreground))',
     disabledColor: 'var(--tg-color-muted-foreground)',
     placeholderColor: 'var(--tg-color-muted-foreground)',
     invalidPlaceholderColor: 'var(--tg-color-danger)',
@@ -89,7 +89,7 @@ const schemeTokens = {
     floatLabelFocusColor: PRIMARY,
     floatLabelActiveColor: 'var(--tg-color-muted-foreground)',
     iconColor: 'var(--tg-color-muted-foreground)',
-    shadow: 'var(--tg-shadow-sm)',
+    shadow: 'var(--tg-input-shadow, var(--tg-shadow-sm))',
   },
   list: {
     option: {
@@ -156,10 +156,17 @@ const commonTokens = {
       fontSize: 'var(--tg-font-size-md)',
       lineHeight: 'var(--tg-font-line-height-body)',
     },
-    focusRing: { width: '2px', color: 'var(--tg-color-focus-ring)' },
+    focusRing: {
+      width: 'var(--tg-focus-width, 2px)',
+      offset: 'var(--tg-focus-offset, 2px)',
+      color: 'var(--tg-color-focus-ring)',
+    },
     primary: themeGraftPalette(PRIMARY),
     content: { borderRadius: 'var(--tg-radius-md)' },
-    formField: { borderRadius: 'var(--tg-radius-md)' },
+    formField: {
+      borderRadius: 'var(--tg-input-radius, var(--tg-radius-md))',
+      paddingX: 'var(--tg-input-padding-x, 0.75rem)',
+    },
     overlay: {
       select: { borderRadius: 'var(--tg-radius-md)', shadow: 'var(--tg-shadow-md)' },
       popover: { borderRadius: 'var(--tg-radius-md)', shadow: 'var(--tg-shadow-md)' },
@@ -171,14 +178,23 @@ const commonTokens = {
     },
   },
   components: {
+    // Component personality (ADR 0020), each with a fallback to a required token.
     card: {
       root: {
-        background: 'var(--tg-color-surface)',
-        borderRadius: 'var(--tg-radius-lg)',
+        background: 'var(--tg-card-background, var(--tg-color-surface))',
+        borderRadius: 'var(--tg-card-radius, var(--tg-radius-lg))',
         color: 'var(--tg-color-surface-foreground)',
-        shadow: 'var(--tg-shadow-sm)',
+        shadow: 'var(--tg-card-shadow, var(--tg-shadow-sm))',
       },
-      title: { fontWeight: 'var(--tg-font-weight-bold)' },
+      body: { padding: 'var(--tg-card-padding, 1.25rem)' },
+      title: { fontWeight: 'var(--tg-font-weight-heading, var(--tg-font-weight-bold))' },
+    },
+    button: {
+      root: {
+        borderRadius: 'var(--tg-button-radius, var(--tg-radius-md))',
+        paddingX: 'var(--tg-button-padding-x, 1rem)',
+      },
+      label: { fontWeight: 'var(--tg-button-font-weight, var(--tg-font-weight-bold))' },
     },
   },
 };

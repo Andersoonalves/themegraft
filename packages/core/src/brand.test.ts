@@ -73,13 +73,13 @@ describe('themeFromColor', () => {
   });
 
   it('copies every non-colour token of the official minimal theme', () => {
-    const generated = resolveTheme(themeFromColor('#7c3aed')).tokens.filter(
-      (t) => !t.path.startsWith('color.'),
-    );
-    const official = resolveTheme(minimal).tokens.filter((t) => !t.path.startsWith('color.'));
-    expect(generated.map((t) => [t.path, t.values])).toEqual(
-      official.map((t) => [t.path, t.values]),
-    );
+    // Colour-typed tokens (input.background…) follow the generated palette; their paths match.
+    const sorted = (theme: unknown) =>
+      resolveTheme(theme)
+        .tokens.filter((t) => !t.path.startsWith('color.'))
+        .sort((a, b) => a.path.localeCompare(b.path))
+        .map((t) => [t.path, t.type, t.type === 'color' ? null : t.values]);
+    expect(sorted(themeFromColor('#7c3aed'))).toEqual(sorted(minimal));
   });
 
   it('rejects input that is not a colour or an invalid id', () => {

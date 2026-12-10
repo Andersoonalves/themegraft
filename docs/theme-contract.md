@@ -50,7 +50,40 @@ A theme at **level 1** must define these semantic tokens. Everything else is opt
 | Elevation  | `shadow.sm`, `shadow.md`                                                                                                                                                                                                                            |
 | Motion     | `motion.duration.fast`, `motion.duration.base`, `motion.easing.standard`                                                                                                                                                                            |
 
-Component tokens (`component.card.*`, `component.button.*`, …) are optional and reference semantic tokens. A theme may add any extra tokens; apps may rely only on those listed above.
+A theme may add any extra tokens. Apps may rely on the tokens above and, in a contract-complete theme, on the personality tokens of §2a.
+
+## 2a. Personality tokens (optional)
+
+Colours alone make every theme look like the same app in a different paint. Personality tokens let a theme decide how it _feels_: type roles, density, borders, focus, and the style of inputs, buttons, cards, badges, tables and navigation (ADR 0020). They are optional for authors: when a **contract-complete** theme (level 1) leaves one out, core adds it with the default below, derived from the required tokens. So every complete theme, including 0.1.0 themes, AI-made themes and `themeFromColor` output, compiles to every `--tg-*` variable listed here, and apps may read them without a fallback. Incomplete themes (fragments, partial overrides) get nothing added.
+
+A theme that sets one of them must use the listed `$type` (validator: `INVALID_TYPE`, a warning, an error with `strict`); text transforms take `none`, `uppercase`, `lowercase` or `capitalize`. The list lives in code as `DERIVED_TOKENS` (`@themegraft/core`).
+
+| Group      | Token (`$type`) → default                                                                                                                                                                                                                                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Typography | `font.weight.medium` (fontWeight) → `500`; `font.weight.heading` → `{font.weight.bold}`; `font.lineHeight.heading` (number) → `1.2`; `font.tracking.heading` (string) → `normal`; `font.label.transform` (string) → `uppercase`; `font.label.tracking` (string) → `0.06em`; `font.label.weight` → `{font.weight.medium}`. Labels are eyebrows, table headers and nav sections. |
+| Shape      | `radius.full` → `9999px`; `border.width.thin` → `1px`; `border.width.thick` → `2px`                                                                                                                                                                                                                                                                                            |
+| Focus      | `focus.width` → `2px`; `focus.offset` → `2px` (outline of focused controls)                                                                                                                                                                                                                                                                                                    |
+| Density    | `control.height` → `2.5rem`; `control.heightSm` → `2rem` (buttons, inputs, nav items)                                                                                                                                                                                                                                                                                          |
+| Input      | `input.background` → `{color.surface}`; `input.foreground` → `{color.surfaceForeground}`; `input.border` → `{color.border}`; `input.borderWidth` → `{border.width.thin}`; `input.borderBottomWidth` → `{input.borderWidth}`; `input.radius` → `{radius.md}`; `input.paddingX` → `{space.3}`; `input.shadow` → none                                                             |
+| Button     | `button.radius` → `{radius.md}`; `button.paddingX` → `{space.4}`; `button.borderWidth` → `{border.width.thin}`; `button.fontWeight` → `{font.weight.medium}`; `button.textTransform` → `none`; `button.tracking` → `normal`; `button.shadow` → `{shadow.sm}`                                                                                                                   |
+| Card       | `card.background` → `{color.surface}`; `card.border` → `{color.border}`; `card.borderWidth` → `{border.width.thin}`; `card.radius` → `{radius.lg}`; `card.shadow` → `{shadow.sm}`; `card.padding` → `{space.4}`; `card.blur` → `0px` (backdrop blur)                                                                                                                           |
+| Badge      | `badge.radius` → `{radius.full}`; `badge.textTransform` → `none`; `badge.fontWeight` → `{font.weight.medium}`                                                                                                                                                                                                                                                                  |
+| Table      | `table.headerBackground` → `{color.muted}`; `table.stripe` → `{color.surface}` (even rows); `table.cellPaddingX` → `{space.4}`; `table.cellPaddingY` → `{space.3}`                                                                                                                                                                                                             |
+| Navigation | `nav.itemRadius` → `{radius.md}`; `nav.activeBackground` → `{color.surface}`; `nav.activeForeground` → `{color.surfaceForeground}`; `nav.activeIndicator` → `{color.primary}` (bar on the active item)                                                                                                                                                                         |
+
+Styles are combinations of these tokens, not keywords:
+
+| Look             | Tokens                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| Outlined input   | `input.borderWidth: 1px` (default)                                                                           |
+| Filled input     | `input.background: {color.muted}`, `input.borderWidth: 0px` (or a border the colour of the fill)             |
+| Underlined input | `input.borderWidth: 0px`, `input.borderBottomWidth: 2px`, `input.background: #00000000`, `input.radius: 0px` |
+| Flat card        | `card.shadow` with a transparent layer (no shadow)                                                           |
+| Bordered card    | defaults                                                                                                     |
+| Elevated card    | `card.borderWidth: 0px`, `card.shadow: {shadow.md}`                                                          |
+| Glass card       | translucent `card.background` (`#rrggbbaa`), `card.blur: 16px`                                               |
+| Pill buttons     | `button.radius: {radius.full}`                                                                               |
+| Dense            | `control.height: 2rem`, `table.cellPaddingY: {space.2}`, `card.padding: {space.4}`                           |
 
 Example: `color.primary` → `--tg-color-primary`; `font.family.body` → `--tg-font-family-body`.
 
@@ -60,10 +93,12 @@ An app is **ThemeGraft-ready** when its styles read the variables instead of har
 
 ```css
 .card {
-  background: var(--tg-color-surface);
+  padding: var(--tg-card-padding);
+  background: var(--tg-card-background);
   color: var(--tg-color-surface-foreground);
-  border: 1px solid var(--tg-color-border);
-  border-radius: var(--tg-radius-md);
+  border: var(--tg-card-border-width) solid var(--tg-card-border);
+  border-radius: var(--tg-card-radius);
+  box-shadow: var(--tg-card-shadow);
 }
 ```
 
@@ -115,20 +150,28 @@ Fonts are data: a theme names a font stack, it does not load fonts. The official
 
 The playground, examples and docs site load these families from Google Fonts; an app picks its own loading strategy (self-hosting is recommended for privacy and offline use).
 
+Each official theme also sets the personality tokens of §2a, so switching theme changes more than colour:
+
+| Theme        | Personality                                                                                                                                     |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `minimal`    | Airy and quiet: hairline outlined inputs, flat cards with generous padding, sentence-case labels, square-ish badges, no shadows on controls.    |
+| `enterprise` | Dense and exact: 2rem controls, 2–4px corners, outlined inputs, flat bordered cards, uppercase labels and badges, striped compact tables.       |
+| `midnight`   | Glass: translucent blurred cards with a luminous edge, filled translucent inputs, wide-tracked uppercase labels, teal-tinted active navigation. |
+| `ember`      | Editorial: Fraunces headings, filled inputs with an underline, borderless elevated cards with 32px padding, uppercase letter-spaced buttons.    |
+| `prism`      | Playful: pill buttons with a violet glow, pill navigation filled with the primary, chunky filled inputs, borderless elevated 24px cards.        |
+| `grove`      | Organic: underlined inputs on transparent fields, 24px-round bordered cards, soft rounded buttons, pill navigation tinted green.                |
+
 Besides the required tokens, the official themes define these **optional** tokens. Apps that use them should give a contract fallback, e.g. `var(--tg-color-success, var(--tg-color-primary))`:
 
-| Token                                              | Use                                             |
-| -------------------------------------------------- | ----------------------------------------------- |
-| `color.accent`                                     | secondary accent (charts, highlights)           |
-| `color.success`, `color.successForeground`         | positive status (AA as text on `color.surface`) |
-| `color.warning`, `color.warningForeground`         | pending status (AA as text on `color.surface`)  |
-| `shadow.lg`                                        | floating layers, app frames                     |
-| `font.size.xl`, `font.size.2xl`                    | page titles, KPI figures                        |
-| `font.weight.medium`                               | labels, buttons                                 |
-| `font.tracking.heading` (`string`, e.g. `-0.02em`) | heading letter-spacing                          |
+| Token                                      | Use                                             |
+| ------------------------------------------ | ----------------------------------------------- |
+| `color.accent`                             | secondary accent (charts, highlights)           |
+| `color.success`, `color.successForeground` | positive status (AA as text on `color.surface`) |
+| `color.warning`, `color.warningForeground` | pending status (AA as text on `color.surface`)  |
+| `shadow.lg`                                | floating layers, app frames                     |
+| `font.size.xl`, `font.size.2xl`            | page titles, KPI figures                        |
 
 ## 7. Open questions
 
-- Exact component token set (card, button, input, table, nav) — start with none, add when a real example needs them.
 - Typography composite tokens (DTCG `typography` type) vs flat font tokens — v0.1 uses flat tokens; composites may compile to multiple variables later.
-- Density (compact/comfortable) as a mode-like axis or as ordinary override themes.
+- Density (compact/comfortable) as a mode-like axis; today a theme sets its density with `control.height` and paddings, and an override can change it.

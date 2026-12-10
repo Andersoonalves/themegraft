@@ -38,6 +38,7 @@ const layer = (color: string, y: number, blur: number, spread = 0, inset = false
   ...(inset ? { inset: true } : {}),
 });
 const RIM = layer('#ffffff0d', 1, 0, 0, true);
+const NONE = layer('#00000000', 0, 0);
 
 /** Everything but colour, as in the official `minimal` theme (a test keeps them in sync). */
 const BASE: [path: string, type: TokenType, light: unknown, dark?: unknown][] = [
@@ -56,11 +57,23 @@ const BASE: [path: string, type: TokenType, light: unknown, dark?: unknown][] = 
   ['font.weight.regular', 'fontWeight', 400],
   ['font.weight.medium', 'fontWeight', 500],
   ['font.weight.bold', 'fontWeight', 600],
+  ['font.weight.heading', 'fontWeight', 600],
   ['font.lineHeight.body', 'number', 1.55],
+  ['font.lineHeight.heading', 'number', 1.15],
   ['font.tracking.heading', 'string', '-0.025em'],
+  ['font.label.transform', 'string', 'none'],
+  ['font.label.tracking', 'string', 'normal'],
+  ['font.label.weight', 'fontWeight', 500],
   ['radius.sm', 'dimension', '6px'],
   ['radius.md', 'dimension', '8px'],
   ['radius.lg', 'dimension', '12px'],
+  ['radius.full', 'dimension', '9999px'],
+  ['border.width.thin', 'dimension', '1px'],
+  ['border.width.thick', 'dimension', '1.5px'],
+  ['focus.width', 'dimension', '2px'],
+  ['focus.offset', 'dimension', '3px'],
+  ['control.height', 'dimension', '2.5rem'],
+  ['control.heightSm', 'dimension', '2rem'],
   ...[4, 8, 12, 16, 24, 32, 48, 64].map(
     (v, i) => [`space.${i + 1}`, 'dimension', `${v}px`] as [string, TokenType, unknown],
   ),
@@ -90,6 +103,40 @@ const BASE: [path: string, type: TokenType, light: unknown, dark?: unknown][] = 
   ['motion.duration.fast', 'duration', '120ms'],
   ['motion.duration.base', 'duration', '200ms'],
   ['motion.easing.standard', 'cubicBezier', [0.2, 0, 0, 1]],
+  // Personality (ADR 0020). A `{color.*}` value takes that generated colour, in each mode.
+  ['input.background', 'color', '{color.surface}'],
+  ['input.foreground', 'color', '{color.surfaceForeground}'],
+  ['input.border', 'color', '{color.border}'],
+  ['input.borderWidth', 'dimension', '1px'],
+  ['input.borderBottomWidth', 'dimension', '1px'],
+  ['input.radius', 'dimension', '6px'],
+  ['input.paddingX', 'dimension', '12px'],
+  ['input.shadow', 'shadow', [NONE]],
+  ['button.radius', 'dimension', '6px'],
+  ['button.paddingX', 'dimension', '16px'],
+  ['button.borderWidth', 'dimension', '1px'],
+  ['button.fontWeight', 'fontWeight', 500],
+  ['button.textTransform', 'string', 'none'],
+  ['button.tracking', 'string', '-0.005em'],
+  ['button.shadow', 'shadow', [NONE]],
+  ['card.background', 'color', '{color.surface}'],
+  ['card.border', 'color', '{color.border}'],
+  ['card.borderWidth', 'dimension', '1px'],
+  ['card.radius', 'dimension', '12px'],
+  ['card.shadow', 'shadow', [NONE]],
+  ['card.padding', 'dimension', '24px'],
+  ['card.blur', 'dimension', '0px'],
+  ['badge.radius', 'dimension', '6px'],
+  ['badge.textTransform', 'string', 'none'],
+  ['badge.fontWeight', 'fontWeight', 500],
+  ['table.headerBackground', 'color', '{color.surface}'],
+  ['table.stripe', 'color', '{color.surface}'],
+  ['table.cellPaddingX', 'dimension', '16px'],
+  ['table.cellPaddingY', 'dimension', '16px'],
+  ['nav.itemRadius', 'dimension', '6px'],
+  ['nav.activeBackground', 'color', '{color.muted}'],
+  ['nav.activeForeground', 'color', '{color.foreground}'],
+  ['nav.activeIndicator', 'color', '#00000000'],
 ];
 
 const COLOR_ROLES = [
@@ -240,11 +287,16 @@ function resolved(color: string, options: ThemeFromColorOptions): ResolvedTheme 
         type: 'color' as const,
         values: { light: toHex(colors.light[r]), dark: toHex(colors.dark[r]) },
       })),
-      ...BASE.map(([path, type, light, dark]) => ({
-        path,
-        type,
-        values: { light, dark: dark ?? light },
-      })),
+      ...BASE.map(([path, type, light, dark]) => {
+        const role = typeof light === 'string' && /^\{color\.(\w+)\}$/.exec(light)?.[1];
+        return {
+          path,
+          type,
+          values: role
+            ? { light: toHex(colors.light[role as Role]), dark: toHex(colors.dark[role as Role]) }
+            : { light, dark: dark ?? light },
+        };
+      }),
     ],
   };
 }

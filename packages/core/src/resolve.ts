@@ -1,7 +1,10 @@
 import {
+  DERIVED_TOKENS,
   EXTENSION_KEY,
   REQUIRED_TOKENS,
   SUPPORTED_CONTRACTS,
+  TEXT_TRANSFORM_TOKENS,
+  TEXT_TRANSFORMS,
   THEME_MODES,
   TOKEN_TYPES,
 } from './constants.js';
@@ -341,6 +344,20 @@ export function analyzeTheme(
     }
   }
 
+  // 2b. A contract-complete theme gets the default of each optional personality token it leaves
+  // out (ADR 0020). Incomplete themes (partials, fragments) stay exactly as written.
+  const derived = new Set<string>();
+  const complete = REQUIRED_TOKENS.every((p) => cells.has(p));
+  for (const d of complete ? DERIVED_TOKENS : []) {
+    if (cells.has(d.path)) continue;
+    const ref = aliasOf(d.value);
+    if (ref !== undefined && !cells.has(ref)) continue;
+    const cell: Cell = { type: d.type, values: {}, label: ' (contract default)' };
+    for (const m of modes) cell.values[m] = d.value;
+    cells.set(d.path, cell);
+    derived.add(d.path);
+  }
+
   // 3. Overrides: whole value, or only the modes given as { light?, dark? }.
   for (const [path, value] of Object.entries(options.overrides ?? {})) {
     const cell = cells.get(path);
@@ -536,6 +553,33 @@ export function analyzeTheme(
         path,
         `Tokens "${other}" and "${path}" both compile to ${name}; rename one of them.`,
       );
+  }
+
+  // 7b. Personality tokens a theme sets must have the contract's type (and a text-transform
+  // keyword where one is expected); errors in strict mode, warnings otherwise.
+  const expected = (path: string, message: string) =>
+    report(c, options.strict ? 'errors' : 'warnings', 'INVALID_TYPE', path, message);
+  for (const d of DERIVED_TOKENS) {
+    if (derived.has(d.path)) continue;
+    const type = types.get(d.path);
+    if (type && type !== d.type) {
+      expected(
+        d.path,
+        `"${d.path}" should be a ${d.type} (contract ${meta.contract}), not a ${type}.`,
+      );
+    }
+  }
+  for (const path of TEXT_TRANSFORM_TOKENS) {
+    const token = tokens.find((t) => t.path === path);
+    const bad =
+      token &&
+      Object.values(token.values).find((v) => !(TEXT_TRANSFORMS as readonly unknown[]).includes(v));
+    if (bad !== undefined) {
+      expected(
+        path,
+        `"${path}" must be one of ${TEXT_TRANSFORMS.join(', ')}, got ${preview(bad)}.`,
+      );
+    }
   }
 
   // 8. Contract level 1: every required token present (after composition).

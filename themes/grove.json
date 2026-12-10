@@ -6,7 +6,7 @@
       "contract": "0.1",
       "id": "grove",
       "name": "Grove",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "license": "MIT",
       "author": "ThemeGraft",
       "tags": ["natural", "calm", "official"],
@@ -318,18 +318,38 @@
       },
       "bold": {
         "$value": 700
+      },
+      "heading": {
+        "$value": 600
       }
     },
     "lineHeight": {
       "$type": "number",
       "body": {
         "$value": 1.6
+      },
+      "heading": {
+        "$value": 1.15
       }
     },
     "tracking": {
       "$type": "string",
       "heading": {
         "$value": "-0.02em"
+      }
+    },
+    "label": {
+      "transform": {
+        "$type": "string",
+        "$value": "none"
+      },
+      "tracking": {
+        "$type": "string",
+        "$value": "0.01em"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600
       }
     }
   },
@@ -343,6 +363,38 @@
     },
     "lg": {
       "$value": "16px"
+    },
+    "full": {
+      "$value": "9999px"
+    }
+  },
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "thin": {
+        "$value": "1px"
+      },
+      "thick": {
+        "$value": "2px"
+      }
+    }
+  },
+  "focus": {
+    "$type": "dimension",
+    "width": {
+      "$value": "2px"
+    },
+    "offset": {
+      "$value": "2px"
+    }
+  },
+  "control": {
+    "$type": "dimension",
+    "height": {
+      "$value": "2.625rem"
+    },
+    "heightSm": {
+      "$value": "2.125rem"
     }
   },
   "space": {
@@ -562,6 +614,172 @@
       "standard": {
         "$value": [0.25, 0.1, 0.25, 1]
       }
+    }
+  },
+  "input": {
+    "background": {
+      "$type": "color",
+      "$value": "#00000000"
+    },
+    "foreground": {
+      "$type": "color",
+      "$value": "{color.foreground}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.neutral.400}",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "{color.neutral.600}"
+          }
+        }
+      }
+    },
+    "borderWidth": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "borderBottomWidth": {
+      "$type": "dimension",
+      "$value": "{border.width.thick}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "paddingX": {
+      "$type": "dimension",
+      "$value": "{space.1}"
+    },
+    "shadow": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "#00000000",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "blur": "0px",
+          "spread": "0px"
+        }
+      ]
+    }
+  },
+  "button": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.lg}"
+    },
+    "paddingX": {
+      "$type": "dimension",
+      "$value": "{space.5}"
+    },
+    "borderWidth": {
+      "$type": "dimension",
+      "$value": "{border.width.thin}"
+    },
+    "fontWeight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "textTransform": {
+      "$type": "string",
+      "$value": "none"
+    },
+    "tracking": {
+      "$type": "string",
+      "$value": "normal"
+    },
+    "shadow": {
+      "$type": "shadow",
+      "$value": "{shadow.sm}"
+    }
+  },
+  "card": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.surface}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border}"
+    },
+    "borderWidth": {
+      "$type": "dimension",
+      "$value": "{border.width.thin}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "shadow": {
+      "$type": "shadow",
+      "$value": "{shadow.sm}"
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": "{space.5}"
+    },
+    "blur": {
+      "$type": "dimension",
+      "$value": "0px"
+    }
+  },
+  "badge": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "textTransform": {
+      "$type": "string",
+      "$value": "none"
+    },
+    "fontWeight": {
+      "$type": "fontWeight",
+      "$value": 600
+    }
+  },
+  "table": {
+    "headerBackground": {
+      "$type": "color",
+      "$value": "{color.background}"
+    },
+    "stripe": {
+      "$type": "color",
+      "$value": "{color.surface}"
+    },
+    "cellPaddingX": {
+      "$type": "dimension",
+      "$value": "{space.4}"
+    },
+    "cellPaddingY": {
+      "$type": "dimension",
+      "$value": "{space.3}"
+    }
+  },
+  "nav": {
+    "itemRadius": {
+      "$type": "dimension",
+      "$value": "{radius.full}"
+    },
+    "activeBackground": {
+      "$type": "color",
+      "$value": "#1d7a4c1a",
+      "$extensions": {
+        "dev.themegraft": {
+          "mode": {
+            "dark": "#64cc9324"
+          }
+        }
+      }
+    },
+    "activeForeground": {
+      "$type": "color",
+      "$value": "{color.primary}"
+    },
+    "activeIndicator": {
+      "$type": "color",
+      "$value": "#00000000"
     }
   }
 }

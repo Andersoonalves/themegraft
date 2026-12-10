@@ -1,3 +1,5 @@
+type TokenTypeName = (typeof TOKEN_TYPES)[number];
+
 /** Prefix for CSS variables and attributes (ADR 0002). */
 export const PREFIX = 'tg';
 
@@ -117,4 +119,85 @@ export const CONTRAST_PAIRS = [
   { foreground: 'color.primaryForeground', background: 'color.primary', min: 4.5 },
   { foreground: 'color.dangerForeground', background: 'color.danger', min: 4.5 },
   { foreground: 'color.focusRing', background: 'color.background', min: 3 },
+] as const;
+
+const NO_SHADOW = {
+  color: '#00000000',
+  offsetX: '0px',
+  offsetY: '0px',
+  blur: '0px',
+  spread: '0px',
+};
+
+/** Allowed values of the `string` tokens that end up in `text-transform`. */
+export const TEXT_TRANSFORMS = ['none', 'uppercase', 'lowercase', 'capitalize'] as const;
+
+/**
+ * Optional personality tokens (ADR 0020, docs/theme-contract.md §2a): typography roles, density,
+ * borders, focus and component styles. A theme may set any of them; one it leaves out is added
+ * with this default when every token the default references exists, so contract 0.1 themes
+ * compile to the same variables as themes that set them. Defaults reference only required tokens
+ * or earlier entries, and reproduce the look ThemeGraft apps had before these tokens existed.
+ */
+export const DERIVED_TOKENS: readonly { path: string; type: TokenTypeName; value: unknown }[] = [
+  // Typography
+  { path: 'font.weight.medium', type: 'fontWeight', value: 500 },
+  { path: 'font.weight.heading', type: 'fontWeight', value: '{font.weight.bold}' },
+  { path: 'font.lineHeight.heading', type: 'number', value: 1.2 },
+  { path: 'font.tracking.heading', type: 'string', value: 'normal' },
+  { path: 'font.label.transform', type: 'string', value: 'uppercase' },
+  { path: 'font.label.tracking', type: 'string', value: '0.06em' },
+  { path: 'font.label.weight', type: 'fontWeight', value: '{font.weight.medium}' },
+  // Shape, borders, focus, density
+  { path: 'radius.full', type: 'dimension', value: '9999px' },
+  { path: 'border.width.thin', type: 'dimension', value: '1px' },
+  { path: 'border.width.thick', type: 'dimension', value: '2px' },
+  { path: 'focus.width', type: 'dimension', value: '2px' },
+  { path: 'focus.offset', type: 'dimension', value: '2px' },
+  { path: 'control.height', type: 'dimension', value: '2.5rem' },
+  { path: 'control.heightSm', type: 'dimension', value: '2rem' },
+  // Inputs: outlined by default; filled = background + no border, underlined = bottom border only
+  { path: 'input.background', type: 'color', value: '{color.surface}' },
+  { path: 'input.foreground', type: 'color', value: '{color.surfaceForeground}' },
+  { path: 'input.border', type: 'color', value: '{color.border}' },
+  { path: 'input.borderWidth', type: 'dimension', value: '{border.width.thin}' },
+  { path: 'input.borderBottomWidth', type: 'dimension', value: '{input.borderWidth}' },
+  { path: 'input.radius', type: 'dimension', value: '{radius.md}' },
+  { path: 'input.paddingX', type: 'dimension', value: '{space.3}' },
+  { path: 'input.shadow', type: 'shadow', value: NO_SHADOW },
+  // Buttons
+  { path: 'button.radius', type: 'dimension', value: '{radius.md}' },
+  { path: 'button.paddingX', type: 'dimension', value: '{space.4}' },
+  { path: 'button.borderWidth', type: 'dimension', value: '{border.width.thin}' },
+  { path: 'button.fontWeight', type: 'fontWeight', value: '{font.weight.medium}' },
+  { path: 'button.textTransform', type: 'string', value: 'none' },
+  { path: 'button.tracking', type: 'string', value: 'normal' },
+  { path: 'button.shadow', type: 'shadow', value: '{shadow.sm}' },
+  // Cards: bordered + small shadow by default; flat, elevated and glass are token choices
+  { path: 'card.background', type: 'color', value: '{color.surface}' },
+  { path: 'card.border', type: 'color', value: '{color.border}' },
+  { path: 'card.borderWidth', type: 'dimension', value: '{border.width.thin}' },
+  { path: 'card.radius', type: 'dimension', value: '{radius.lg}' },
+  { path: 'card.shadow', type: 'shadow', value: '{shadow.sm}' },
+  { path: 'card.padding', type: 'dimension', value: '{space.4}' },
+  { path: 'card.blur', type: 'dimension', value: '0px' },
+  // Badges, tables, navigation
+  { path: 'badge.radius', type: 'dimension', value: '{radius.full}' },
+  { path: 'badge.textTransform', type: 'string', value: 'none' },
+  { path: 'badge.fontWeight', type: 'fontWeight', value: '{font.weight.medium}' },
+  { path: 'table.headerBackground', type: 'color', value: '{color.muted}' },
+  { path: 'table.stripe', type: 'color', value: '{color.surface}' },
+  { path: 'table.cellPaddingX', type: 'dimension', value: '{space.4}' },
+  { path: 'table.cellPaddingY', type: 'dimension', value: '{space.3}' },
+  { path: 'nav.itemRadius', type: 'dimension', value: '{radius.md}' },
+  { path: 'nav.activeBackground', type: 'color', value: '{color.surface}' },
+  { path: 'nav.activeForeground', type: 'color', value: '{color.surfaceForeground}' },
+  { path: 'nav.activeIndicator', type: 'color', value: '{color.primary}' },
+];
+
+/** `string` tokens of `DERIVED_TOKENS` that must hold one of `TEXT_TRANSFORMS`. */
+export const TEXT_TRANSFORM_TOKENS = [
+  'font.label.transform',
+  'button.textTransform',
+  'badge.textTransform',
 ] as const;

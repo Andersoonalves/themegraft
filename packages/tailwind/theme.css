@@ -33,6 +33,11 @@
   );
   --color-warning: var(--tg-color-warning, var(--tg-color-danger));
   --color-warning-foreground: var(--tg-color-warning-foreground, var(--tg-color-danger-foreground));
+  --color-input: var(--tg-input-background, var(--tg-color-surface));
+  --color-input-foreground: var(--tg-input-foreground, var(--tg-color-surface-foreground));
+  --color-input-border: var(--tg-input-border, var(--tg-color-border));
+  --color-card: var(--tg-card-background, var(--tg-color-surface));
+  --color-card-border: var(--tg-card-border, var(--tg-color-border));
 
   --font-sans: var(--tg-font-family-body);
   --font-body: var(--tg-font-family-body);
@@ -51,15 +56,26 @@
   --font-weight-bold: var(--tg-font-weight-bold);
   --leading-body: var(--tg-font-line-height-body);
   --tracking-heading: var(--tg-font-tracking-heading, 0);
+  --leading-heading: var(--tg-font-line-height-heading, 1.2);
+  --tracking-label: var(--tg-font-label-tracking, normal);
 
   --radius-sm: var(--tg-radius-sm);
   --radius-md: var(--tg-radius-md);
   --radius-lg: var(--tg-radius-lg);
   --radius-xl: calc(var(--tg-radius-lg) * 1.5);
+  /* Component shapes (ADR 0020): `rounded-button`, `rounded-input`, `rounded-card`, `rounded-badge`. */
+  --radius-button: var(--tg-button-radius, var(--tg-radius-md));
+  --radius-input: var(--tg-input-radius, var(--tg-radius-md));
+  --radius-card: var(--tg-card-radius, var(--tg-radius-lg));
+  --radius-badge: var(--tg-badge-radius, 9999px);
 
   --shadow-sm: var(--tg-shadow-sm);
   --shadow-md: var(--tg-shadow-md);
   --shadow-lg: var(--tg-shadow-lg, var(--tg-shadow-md));
+  --shadow-button: var(--tg-button-shadow, var(--tg-shadow-sm));
+  --shadow-card: var(--tg-card-shadow, var(--tg-shadow-sm));
+  --shadow-input: var(--tg-input-shadow, 0 0 #0000);
+  --blur-card: var(--tg-card-blur, 0px);
 
   --ease-standard: var(--tg-motion-easing-standard);
 
@@ -72,4 +88,10 @@
   --spacing-tg-6: var(--tg-space-6);
   --spacing-tg-7: var(--tg-space-7);
   --spacing-tg-8: var(--tg-space-8);
+  /* Density (ADR 0020): `h-control`, `h-control-sm`, `px-button`, `px-input`, `p-card`. */
+  --spacing-control: var(--tg-control-height, 2.5rem);
+  --spacing-control-sm: var(--tg-control-height-sm, 2rem);
+  --spacing-button: var(--tg-button-padding-x, var(--tg-space-4));
+  --spacing-input: var(--tg-input-padding-x, var(--tg-space-3));
+  --spacing-card: var(--tg-card-padding, var(--tg-space-4));
 }
