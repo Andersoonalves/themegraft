@@ -187,3 +187,50 @@ test.describe('<tg-theme-picker> (ADR 0018)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'enterprise');
   });
 });
+
+test('each official theme has its own personality: fonts, inputs, cards, buttons (ADR 0020)', async ({
+  page,
+}) => {
+  const looks: Record<string, Record<string, string>> = {};
+  for (const name of ['Minimal', 'Enterprise', 'Midnight', 'Ember', 'Prism', 'Grove']) {
+    await page.getByTestId('theme-select').getByRole('radio', { name }).check();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-theme', name.toLowerCase());
+    looks[name] = await page.locator('#gallery').evaluate((gallery) => {
+      const style = (selector: string) => getComputedStyle(gallery.querySelector(selector)!);
+      const [title, input, card, button, th] = [
+        '.app-title',
+        '.field input',
+        '.kpi',
+        '.btn-primary',
+        'th',
+      ].map(style) as CSSStyleDeclaration[];
+      return {
+        headingFont: title!.fontFamily,
+        inputPadding: input!.paddingLeft,
+        inputBorder: `${input!.borderTopWidth} ${input!.borderBottomWidth}`,
+        inputBackground: input!.backgroundColor,
+        cardRadius: card!.borderTopLeftRadius,
+        cardShadow: card!.boxShadow,
+        buttonRadius: button!.borderTopLeftRadius,
+        controlHeight: button!.minHeight,
+        labelCase: th!.textTransform,
+      };
+    });
+  }
+  const distinct = (key: string) => new Set(Object.values(looks).map((l) => l[key])).size;
+  expect(new Set(Object.values(looks).map((l) => JSON.stringify(l))).size).toBe(6);
+  expect(distinct('headingFont')).toBe(6);
+  expect(distinct('inputBorder')).toBeGreaterThanOrEqual(3); // outlined, filled, underlined
+  expect(distinct('inputPadding')).toBeGreaterThanOrEqual(3);
+  expect(distinct('cardRadius')).toBeGreaterThanOrEqual(4);
+  expect(distinct('cardShadow')).toBeGreaterThanOrEqual(3);
+  expect(distinct('buttonRadius')).toBeGreaterThanOrEqual(4);
+  expect(distinct('labelCase')).toBe(2);
+  // Spot checks against the theme files.
+  expect(looks['Prism']!.buttonRadius).toBe('9999px');
+  expect(looks['Grove']!.inputBorder).toBe('0px 2px');
+  const height = (name: string) => parseFloat(looks[name]!.controlHeight!);
+  expect(height('Enterprise')).toBeLessThan(height('Minimal'));
+  expect(height('Minimal')).toBeLessThan(height('Ember'));
+  expect(looks['Minimal']!.cardShadow).toBe('rgba(0, 0, 0, 0) 0px 0px 0px 0px');
+});

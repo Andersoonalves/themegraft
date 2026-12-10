@@ -2,7 +2,9 @@
 // and the Minimal theme (for each type's example value), so it cannot drift from the code.
 import {
   CONTRAST_PAIRS,
+  DERIVED_TOKENS,
   REQUIRED_TOKENS,
+  TEXT_TRANSFORMS,
   resolveTheme,
   SUPPORTED_CONTRACTS,
   type ResolvedToken,
@@ -28,6 +30,19 @@ export function requiredTokensText(): string {
         `- ${type} (e.g. ${JSON.stringify(minimal.get(paths[0]!)!.values.light)}): ${paths.join(', ')}`,
     )
     .join('\n');
+}
+
+/** One line per group of optional personality tokens (ADR 0020), with type and default. */
+export function personalityTokensText(): string {
+  const groups = new Map<string, string[]>();
+  for (const d of DERIVED_TOKENS) {
+    const group = d.path.split('.')[0]!;
+    groups.set(group, [
+      ...(groups.get(group) ?? []),
+      `${d.path} (${d.type}, default ${typeof d.value === 'object' ? 'none' : JSON.stringify(d.value)})`,
+    ]);
+  }
+  return [...groups].map(([group, items]) => `- ${group}: ${items.join(', ')}`).join('\n');
 }
 
 export const contrastPairsText = () =>
@@ -58,7 +73,15 @@ ThemeGraft themes are DTCG JSON compiled to CSS variables. Each token path maps 
 
 ${requiredTokensText()}
 
-Extra tokens are allowed (\`color.accent\`, \`color.success\`, \`font.size.xl\`, \`shadow.lg\`…); official themes define them and apps may read them.
+## Personality tokens (optional, ADR 0020)
+
+These decide how the theme *feels*: type roles, density, borders, focus and component styles. Leave one out and a complete theme gets the default shown (an alias means "same as that token"), so set only what gives the theme its character. Text transforms take ${TEXT_TRANSFORMS.map((t) => `\`${t}\``).join(', ')}.
+
+${personalityTokensText()}
+
+Recipes: outlined input = \`input.borderWidth\` 1px; filled = \`input.background\` \`{color.muted}\` with \`input.borderWidth\` 0px or a border the colour of the fill; underlined = \`input.borderWidth\` 0px, \`input.borderBottomWidth\` 2px, \`input.background\` transparent (\`#00000000\`). Flat card = \`card.shadow\` none; elevated = \`card.borderWidth\` 0px with \`{shadow.md}\`; glass = translucent \`card.background\` (\`#rrggbbaa\`) with \`card.blur\` 12–20px. Pill buttons = \`button.radius\` \`{radius.full}\`. Dense = \`control.height\` 2rem and small \`table.cellPaddingY\`.
+
+Other extra tokens are allowed (\`color.accent\`, \`color.success\`, \`font.size.xl\`, \`shadow.lg\`…); official themes define them and apps may read them.
 
 ## Contrast pairs (level 2, WCAG 2.2 AA, checked in every mode)
 

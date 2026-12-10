@@ -38,9 +38,10 @@ for (const lib of libraries) {
       const button = lib.button(page);
       await expectFollows(page, button, 'background-color', 'var(--tg-color-primary)');
       await expectFollows(page, button, 'color', 'var(--tg-color-primary-foreground)');
-      await expectFollows(page, button, 'border-top-left-radius', 'var(--tg-radius-md)');
+      await expectFollows(page, button, 'border-top-left-radius', 'var(--tg-button-radius)');
       await expectFollows(page, button, 'font-family', 'var(--tg-font-family-body)');
-      await expectFollows(page, lib.card(page), 'background-color', 'var(--tg-color-surface)');
+      await expectFollows(page, lib.card(page), 'background-color', 'var(--tg-card-background)');
+      await expectFollows(page, lib.card(page), 'border-top-left-radius', 'var(--tg-card-radius)');
     });
 
     test('switching theme and mode restyles them live', async ({ page }) => {
@@ -58,7 +59,7 @@ for (const lib of libraries) {
 
       await page.getByTestId('theme-select').selectOption('ember');
       await expectFollows(page, button, 'background-color', 'var(--tg-color-primary)');
-      await expectFollows(page, button, 'border-top-left-radius', 'var(--tg-radius-md)');
+      await expectFollows(page, button, 'border-top-left-radius', 'var(--tg-button-radius)');
       expect(await computed(button, 'background-color')).not.toBe(before.button);
       expect(await computed(button, 'border-top-left-radius')).not.toBe(before.radius);
 

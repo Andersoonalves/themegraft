@@ -37,6 +37,7 @@ import {
   authoringGuide,
   contrastPairsText,
   REQUIRED_TOKEN_TYPES,
+  personalityTokensText,
   requiredTokensText,
 } from './guide.js';
 import pkg from '../package.json' with { type: 'json' };
@@ -380,7 +381,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     'create_theme',
     {
       title: 'Create a theme',
-      description: `Creates a ThemeGraft theme from a partial token map, usually on top of an official theme (extends). Give only the tokens you want to differ from the base.${guarantees}\n\nTokens are keyed by dot path. Required tokens and their $type:\n${requiredTokensText()}\nContrast pairs:\n${contrastPairsText()}`,
+      description: `Creates a ThemeGraft theme from a partial token map, usually on top of an official theme (extends). Give only the tokens you want to differ from the base.${guarantees}\n\nTokens are keyed by dot path. Required tokens and their $type:\n${requiredTokensText()}\nOptional personality tokens (fonts, density, inputs, cards, buttons; omitted ones get the default shown):\n${personalityTokensText()}\nContrast pairs:\n${contrastPairsText()}`,
       inputSchema: {
         id: z
           .string()

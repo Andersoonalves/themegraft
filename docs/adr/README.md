@@ -23,3 +23,4 @@ One short file per decision: context, decision, alternatives, consequences. Stat
 | [0017](0017-ai-authoring-rail.md)              | Authoring tools: ThemeGraft as the rail for AI-made themes   | Accepted                  |
 | [0018](0018-end-user-personalization.md)       | End-user personalization: `themeFromColor`, theme picker     | Accepted                  |
 | [0019](0019-component-library-integrations.md) | Tailwind CSS, Angular Material and PrimeNG integrations      | Accepted                  |
+| [0020](0020-theme-personality-tokens.md)       | Theme personality: typography, density and component tokens  | Accepted                  |
