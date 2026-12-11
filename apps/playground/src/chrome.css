@@ -1,0 +1,1004 @@
+/* Playground chrome: the shell, the stage bar and the controls column. It uses its own --pg-*
+   variables, never --tg-*, so trying a theme, an axis (caps buttons, mono type, sharp corners…)
+   or an edited theme only changes the preview on the left. It follows light/dark only. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --pg-bg: #f6f6f4;
+  --pg-panel: #ffffff;
+  --pg-raised: #ffffff;
+  --pg-sunken: #f1f1ef;
+  --pg-line: #e4e4e0;
+  --pg-line-strong: #d2d2cc;
+  --pg-text: #18181b;
+  --pg-text-2: #55555d;
+  --pg-text-3: #6b6b73;
+  --pg-accent: #18181b;
+  --pg-accent-fg: #ffffff;
+  --pg-focus: #2f6fed;
+  --pg-ok: #137a3d;
+  --pg-danger: #c4221d;
+  --pg-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 1px rgb(0 0 0 / 0.04);
+  --pg-shadow-lg: 0 24px 48px -12px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.06);
+  --pg-font: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pg-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pg-radius: 8px;
+  --pg-panel-width: 380px;
+  --pg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+:root[data-tg-mode='dark'] {
+  --pg-bg: #0c0c0e;
+  --pg-panel: #121214;
+  --pg-raised: #1a1a1d;
+  --pg-sunken: #0e0e10;
+  --pg-line: #26262b;
+  --pg-line-strong: #34343a;
+  --pg-text: #ededef;
+  --pg-text-2: #a8a8b0;
+  --pg-text-3: #8d8d96;
+  --pg-accent: #ededef;
+  --pg-accent-fg: #121214;
+  --pg-focus: #6b9bff;
+  --pg-ok: #4cc77f;
+  --pg-danger: #ff7a73;
+  --pg-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+  --pg-shadow-lg: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+@media (min-width: 1024px) {
+  html,
+  body.pg-body {
+    overflow: clip; /* each pane scrolls on its own */
+  }
+}
+body.pg-body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--pg-bg);
+  color: var(--pg-text);
+  font-family: var(--pg-font);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.i {
+  width: 1.125em;
+  height: 1.125em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pg-skip {
+  position: fixed;
+  left: 12px;
+  top: -100px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: var(--pg-radius);
+  background: var(--pg-accent);
+  color: var(--pg-accent-fg);
+  font-weight: 600;
+}
+.pg-skip:focus {
+  top: 12px;
+}
+.pg-shell :focus-visible,
+.pg-skip:focus-visible,
+.pg-fab:focus-visible {
+  outline: 2px solid var(--pg-focus);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------------ shell */
+
+.pg-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--pg-panel-width);
+  height: 100dvh;
+}
+.pg-stage-pane {
+  position: relative; /* contains absolutely placed descendants, so the page never scrolls */
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  scroll-padding-top: 64px;
+  /* The preview pane's scrollbar follows the theme (ADR 0022). */
+  scrollbar-color: var(--tg-color-scrollbar-thumb, var(--tg-color-border))
+    var(--tg-color-scrollbar-track, transparent);
+}
+.pg-stagebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 20px;
+  background: color-mix(in oklab, var(--pg-bg) 86%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid var(--pg-line);
+}
+.pg-tabs {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pg-tabs a {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  color: var(--pg-text-2);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color 120ms,
+    background-color 120ms;
+}
+.pg-tabs a:hover {
+  color: var(--pg-text);
+  background: var(--pg-sunken);
+}
+.pg-tabs a[aria-current='true'] {
+  color: var(--pg-text);
+  background: var(--pg-raised);
+  box-shadow:
+    var(--pg-shadow),
+    0 0 0 1px var(--pg-line);
+}
+.pg-stagebar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pg-tag,
+.pg-state {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.pg-tag {
+  color: var(--pg-text-2);
+}
+.pg-state {
+  padding: 2px 8px;
+  border: 1px solid var(--pg-line);
+  border-radius: 999px;
+  color: var(--pg-text-2);
+  font-family: var(--pg-mono);
+  font-size: 11px;
+}
+
+/* ------------------------------------------------------------------ controls */
+
+.pg {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--pg-panel);
+  border-left: 1px solid var(--pg-line);
+}
+.pg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--pg-line);
+}
+.pg-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pg-text);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.pg-mark {
+  width: 20px;
+  height: 20px;
+}
+.pg-mark rect:first-child {
+  fill: var(--pg-text);
+}
+.pg-mark rect:last-child {
+  fill: color-mix(in oklab, var(--pg-text) 35%, transparent);
+}
+.pg-pill {
+  padding: 1px 7px;
+  border: 1px solid var(--pg-line);
+  border-radius: 999px;
+  color: var(--pg-text-2);
+  font-size: 11px;
+  font-weight: 500;
+}
+.pg-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pg-line-strong) transparent;
+}
+.pg-foot {
+  padding: 10px 12px;
+  border-top: 1px solid var(--pg-line);
+}
+
+/* Accordion sections. */
+.pg-sec {
+  border-bottom: 1px solid var(--pg-line);
+}
+.pg-sec > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pg-text-2);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.pg-sec > summary::-webkit-details-marker {
+  display: none;
+}
+.pg-sec > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 160ms var(--pg-ease);
+}
+.pg-sec[open] > summary::after {
+  transform: rotate(45deg);
+}
+.pg-sec > summary:hover {
+  color: var(--pg-text);
+}
+.pg-sec > summary:focus-visible {
+  outline-offset: -2px;
+}
+.pg-body-sec {
+  margin: 0;
+  padding: 0 16px 16px;
+  border: 0;
+  min-width: 0;
+}
+.pg-stack {
+  display: grid;
+  gap: 12px;
+}
+.pg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pg-row-start {
+  justify-content: flex-start;
+}
+.pg-note {
+  margin: 0;
+  color: var(--pg-text-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.pg-note code,
+.pg code {
+  font-family: var(--pg-mono);
+  font-size: 0.92em;
+}
+.pg-mono {
+  font-family: var(--pg-mono);
+}
+.pg-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pg-label {
+  display: flex;
+  justify-content: space-between;
+  color: var(--pg-text);
+  font-size: 12px;
+  font-weight: 500;
+}
+.pg-label output {
+  color: var(--pg-text-2);
+  font-size: 11px;
+}
+
+/* Inputs. */
+.pg-input {
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--pg-text);
+  background: var(--pg-raised);
+  border: 1px solid var(--pg-line-strong);
+  border-radius: 6px;
+  box-shadow: var(--pg-shadow);
+}
+select.pg-input {
+  appearance: none;
+  padding-right: 28px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--pg-text-2) 50%),
+    linear-gradient(135deg, var(--pg-text-2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 10px) 50%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+.pg-input:focus-visible {
+  outline-offset: 0;
+  border-color: var(--pg-focus);
+}
+.pg-input[aria-invalid='true'] {
+  border-color: var(--pg-danger);
+}
+.pg-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pg input[type='color'] {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--pg-line-strong);
+  border-radius: 6px;
+  background: var(--pg-raised);
+  cursor: pointer;
+}
+.pg input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.pg input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 4px;
+}
+.pg input[type='color']:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.pg-range {
+  width: 100%;
+  accent-color: var(--pg-accent);
+}
+.pg-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pg-text);
+  cursor: pointer;
+}
+.pg-check input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--pg-accent);
+}
+
+/* Buttons. */
+.pg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--pg-text);
+  background: var(--pg-raised);
+  border: 1px solid var(--pg-line-strong);
+  border-radius: 6px;
+  box-shadow: var(--pg-shadow);
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    border-color 120ms,
+    opacity 120ms;
+}
+.pg-btn:hover:not(:disabled) {
+  background: var(--pg-sunken);
+}
+.pg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pg-btn-primary {
+  color: var(--pg-accent-fg);
+  background: var(--pg-accent);
+  border-color: var(--pg-accent);
+}
+.pg-btn-primary:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--pg-accent) 85%, var(--pg-bg));
+}
+.pg-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--pg-text-2);
+}
+.pg-btn-ghost:hover:not(:disabled) {
+  color: var(--pg-text);
+}
+.pg-btn-sm {
+  min-height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.pg-btn-block {
+  width: 100%;
+}
+.pg-icon-btn {
+  display: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--pg-text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pg-icon-btn:hover {
+  background: var(--pg-sunken);
+  color: var(--pg-text);
+}
+
+/* Segmented control: buttons with aria-pressed, or radios inside labels. */
+.pg-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  background: var(--pg-sunken);
+  border: 1px solid var(--pg-line);
+  border-radius: 8px;
+}
+.pg-seg-full {
+  display: flex;
+}
+.pg-seg > button,
+.pg-seg > label {
+  position: relative;
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 9px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pg-text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color 120ms,
+    background-color 120ms,
+    box-shadow 120ms;
+}
+.pg-seg > :hover {
+  color: var(--pg-text);
+}
+.pg-seg > button[aria-pressed='true'],
+.pg-seg > label:has(:checked) {
+  color: var(--pg-text);
+  background: var(--pg-raised);
+  box-shadow:
+    var(--pg-shadow),
+    0 0 0 1px var(--pg-line);
+}
+.pg-seg > label:has(:focus-visible) {
+  outline: 2px solid var(--pg-focus);
+  outline-offset: 1px;
+}
+.pg-seg input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pg-seg .is-theme {
+  font-style: italic;
+}
+
+/* Customize parts: one group per axis. */
+.pg-axes {
+  display: grid;
+  gap: 12px;
+}
+.pg-axis {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pg-axis legend {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--pg-text);
+  font-size: 12px;
+  font-weight: 500;
+}
+.pg-axis .pg-color-row {
+  margin-top: 2px;
+}
+
+/* Theme cards: each card is a scope of its own theme (and of the axes), so it shows itself. */
+.pg-swatches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.pg-swatch {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 4px 4px 6px;
+  border: 1px solid var(--pg-line);
+  border-radius: 8px;
+  background: var(--pg-raised);
+  color: var(--pg-text);
+  cursor: pointer;
+  transition:
+    border-color 120ms,
+    box-shadow 120ms,
+    transform 160ms var(--pg-ease);
+}
+.pg-swatch:hover {
+  border-color: var(--pg-line-strong);
+  transform: translateY(-1px);
+}
+.pg-swatch:has(:checked) {
+  border-color: var(--pg-accent);
+  box-shadow: 0 0 0 1px var(--pg-accent);
+}
+.pg-swatch:has(:focus-visible) {
+  outline: 2px solid var(--pg-focus);
+  outline-offset: 2px;
+}
+.pg-swatch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pg-swatch-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 44px;
+  padding: 5px 6px;
+  border-radius: 5px;
+  background:
+    radial-gradient(
+      120% 90% at 100% 0%,
+      color-mix(in oklab, var(--tg-color-primary) 26%, transparent),
+      transparent 62%
+    ),
+    var(--tg-color-background);
+  color: var(--tg-color-foreground);
+  box-shadow: inset 0 0 0 1px var(--tg-color-border);
+}
+.pg-swatch-aa {
+  font-family: var(--tg-font-family-heading);
+  font-weight: var(--tg-font-weight-heading);
+  font-size: 15px;
+  line-height: 1;
+}
+.pg-swatch-dots {
+  display: flex;
+  gap: 3px;
+}
+.pg-swatch-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.pg-swatch-name {
+  padding: 0 2px;
+  font-size: 12px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pg-swatch-custom .pg-swatch-art {
+  background:
+    radial-gradient(120% 90% at 100% 0%, var(--brand) 0, transparent 70%),
+    conic-gradient(
+      from 200deg,
+      var(--brand),
+      color-mix(in oklab, var(--brand) 30%, #fff),
+      var(--brand)
+    );
+  color: #fff;
+  box-shadow: none;
+}
+.pg-swatch-custom .pg-swatch-aa {
+  font-family: var(--pg-font);
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+/* Drop zone, results, code. */
+.pg-drop {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 18px 12px;
+  text-align: center;
+  border: 1px dashed var(--pg-line-strong);
+  border-radius: var(--pg-radius);
+  background: var(--pg-sunken);
+  cursor: pointer;
+  transition:
+    border-color 120ms,
+    background-color 120ms;
+}
+.pg-drop .i {
+  width: 20px;
+  height: 20px;
+  color: var(--pg-text-2);
+}
+.pg-drop:hover,
+.pg-drop.is-dragging {
+  border-color: var(--pg-focus);
+}
+.pg-drop:has(:focus-visible) {
+  outline: 2px solid var(--pg-focus);
+  outline-offset: 2px;
+}
+.pg-result {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.pg-code-input,
+.pg-code {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  font-family: var(--pg-mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--pg-text);
+  background: var(--pg-sunken);
+  border: 1px solid var(--pg-line);
+  border-radius: 6px;
+  tab-size: 2;
+}
+.pg-code-input {
+  display: block;
+  min-height: 20rem;
+  resize: vertical;
+}
+.pg-code-input:focus-visible {
+  outline: 2px solid var(--pg-focus);
+  outline-offset: -1px;
+}
+.pg-code-input[aria-invalid='true'] {
+  box-shadow: inset 3px 0 0 var(--pg-danger);
+}
+.pg-code {
+  max-height: 18rem;
+  overflow: auto;
+  white-space: pre;
+}
+.pg-codebox {
+  border: 1px solid var(--pg-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.pg-codebox .pg-code {
+  border: 0;
+  border-radius: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pg-codebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 4px 12px;
+  border-bottom: 1px solid var(--pg-line);
+  color: var(--pg-text-2);
+  font-size: 12px;
+}
+.pg-sub > summary {
+  color: var(--pg-text-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+.pg-sub[open] > summary {
+  margin-bottom: 8px;
+}
+
+/* Validation and extraction reports (built by src/main.ts). */
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+}
+.status::before {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 1px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.status-ok::before {
+  content: '✓';
+  color: var(--pg-ok);
+  background: color-mix(in oklab, var(--pg-ok) 16%, transparent);
+}
+.status-error {
+  color: var(--pg-danger);
+}
+.status-error::before {
+  content: '!';
+  background: color-mix(in oklab, var(--pg-danger) 16%, transparent);
+}
+.status-busy::before {
+  content: '';
+  border: 2px solid var(--pg-line-strong);
+  border-top-color: var(--pg-text);
+  animation: pg-spin 800ms linear infinite;
+}
+@keyframes pg-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.issues {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.issue {
+  padding: 6px 8px;
+  border: 1px solid var(--pg-line);
+  border-radius: 6px;
+  background: var(--pg-sunken);
+  overflow-wrap: anywhere;
+}
+.pg-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--pg-line);
+  color: var(--pg-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.pg-badge-danger {
+  color: var(--pg-danger);
+  background: color-mix(in oklab, var(--pg-danger) 14%, transparent);
+}
+.key-colors {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.key-color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.key-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+.key-name {
+  flex: 1;
+  color: var(--pg-text-2);
+}
+.key-value {
+  font-family: var(--pg-mono);
+  font-size: 11px;
+}
+.facts {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: 16px;
+  color: var(--pg-text-2);
+  font-size: 12px;
+}
+.report-details > summary {
+  color: var(--pg-text-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+.report-scroll {
+  max-height: 16rem;
+  margin-top: 8px;
+  overflow: auto;
+  border: 1px solid var(--pg-line);
+  border-radius: 6px;
+}
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.report-table th,
+.report-table td {
+  padding: 4px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--pg-line);
+  white-space: nowrap;
+}
+.report-table th {
+  position: sticky;
+  top: 0;
+  background: var(--pg-panel);
+  color: var(--pg-text-2);
+  font-weight: 600;
+}
+.pg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ------------------------------------------------------------------ narrow screens */
+
+.pg-fab,
+.pg-scrim {
+  display: none;
+}
+@media (max-width: 1023.98px) {
+  body.pg-body {
+    height: auto;
+    overflow: visible;
+  }
+  .pg-shell {
+    display: block;
+    height: auto;
+  }
+  .pg-stage-pane {
+    overflow: visible;
+  }
+  .pg-stagebar {
+    padding: 6px 12px;
+  }
+  .pg-stagebar-end {
+    display: none;
+  }
+  /* The controls become a bottom sheet. */
+  .pg {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 60;
+    max-height: 82dvh;
+    border-left: 0;
+    border-top: 1px solid var(--pg-line);
+    border-radius: 14px 14px 0 0;
+    box-shadow: var(--pg-shadow-lg);
+    transform: translateY(105%);
+    visibility: hidden;
+    transition:
+      transform 320ms var(--pg-ease),
+      visibility 0s 320ms;
+  }
+  .pg.is-open {
+    transform: none;
+    visibility: visible;
+    transition: transform 320ms var(--pg-ease);
+  }
+  .pg-icon-btn {
+    display: grid;
+  }
+  .pg-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pg-accent-fg);
+    background: var(--pg-accent);
+    border: 0;
+    border-radius: 999px;
+    box-shadow: var(--pg-shadow-lg);
+    cursor: pointer;
+  }
+  .pg-scrim:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: block;
+    background: rgb(0 0 0 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-shell *,
+  .pg,
+  .pg-stage-pane {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

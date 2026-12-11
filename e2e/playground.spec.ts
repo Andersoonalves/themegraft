@@ -12,9 +12,16 @@ const minimal = JSON.parse(
   color: { primary: { $value: string } };
 };
 
+// The controls column folds its sections; tests open them all first.
+const openSections = (page: Page) =>
+  page.evaluate(() => {
+    for (const d of document.querySelectorAll<HTMLDetailsElement>('details.pg-sec')) d.open = true;
+  });
+
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
+  await openSections(page);
   await expect(page.getByTestId('state')).toHaveText('minimal / system / light');
   await expect(page.getByTestId('validation')).toContainText('Valid theme "minimal"');
 });
@@ -101,7 +108,7 @@ test('exports the compiled CSS of the edited theme', async ({ page }) => {
 test('the theme picker previews each theme and works with the keyboard', async ({ page }) => {
   const picker = page.getByTestId('theme-select');
   const radios = picker.getByRole('radio');
-  await expect(radios).toHaveCount(6);
+  await expect(radios).toHaveCount(7); // six official themes and the custom one
   // Each card is scoped to its own theme, so its swatches show that theme's colors.
   const ember = picker.locator('label', { has: page.getByRole('radio', { name: 'Ember' }) });
   await expect(ember).toHaveAttribute('data-tg-theme', 'ember');
@@ -274,6 +281,7 @@ test.describe('customize parts', () => {
     expect(before.buttonRadius).not.toBe('0px');
 
     await page.reload();
+    await openSections(page);
     await expect(page.locator('html')).toHaveAttribute('data-tg-button', 'square');
     await expect(page.getByTestId('axis-button-square')).toBeChecked();
     await page.getByTestId('axes-reset').click();
@@ -338,13 +346,14 @@ test.describe('accessibility axes', () => {
     );
 
   test('text size scales every font size, and only text', async ({ page }) => {
-    const body = await px(page, 'body', 'font-size');
-    const h1 = await px(page, 'h1', 'font-size');
+    // The preview wears the axes; the playground controls keep their own size.
+    const body = await px(page, '#gallery', 'font-size');
+    const h1 = await px(page, '#gallery h2', 'font-size');
     const radius = await token(page, 'body', '--tg-button-radius');
     await page.getByTestId('axis-text-xl').check();
     await expect(page.locator('html')).toHaveAttribute('data-tg-text', 'xl');
-    await expect.poll(() => px(page, 'body', 'font-size')).toBeCloseTo(body * 1.25, 1);
-    expect(await px(page, 'h1', 'font-size')).toBeGreaterThan(h1);
+    await expect.poll(() => px(page, '#gallery', 'font-size')).toBeCloseTo(body * 1.25, 1);
+    expect(await px(page, '#gallery h2', 'font-size')).toBeGreaterThan(h1);
     expect(await token(page, 'body', '--tg-button-radius')).toBe(radius);
   });
 
@@ -357,7 +366,80 @@ test.describe('accessibility axes', () => {
     await page.emulateMedia({ contrast: 'more', reducedMotion: 'reduce' });
     await expect.poll(() => token(page, 'body', '--tg-color-muted-foreground')).not.toBe(muted);
     expect(await token(page, 'body', '--tg-motion-scale')).toBe('0');
-    expect(await px(page, 'body', 'transition-duration')).toBe(0);
+    expect(await px(page, '#gallery', 'transition-duration')).toBe(0);
+
+// The playground layout: preview on the left, every control in a column on the right.
+test.describe('layout', () => {
+  test('the controls column keeps its own look whatever the theme and axes', async ({ page }) => {
+    const chrome = () =>
+      page.getByTestId('brand-apply').evaluate((el) => {
+        const s = getComputedStyle(el);
+        return [s.fontFamily, s.textTransform, s.borderTopLeftRadius, s.backgroundColor].join('|');
+      });
+    const before = await chrome();
+    await page.getByTestId('theme-select').getByRole('radio', { name: 'Prism' }).check();
+    await page.getByTestId('axis-button-caps').check();
+    await page.getByTestId('axis-font-mono').check();
+    await page.getByTestId('axis-radius-sharp').check();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-button', 'caps');
+    // The preview changes…
+    await expect
+      .poll(() =>
+        page
+          .locator('.app-header .btn-primary')
+          .evaluate((el) => getComputedStyle(el).textTransform),
+      )
+      .toBe('uppercase');
+    // …the controls do not.
+    expect(await chrome()).toBe(before);
+  });
+
+  test('axis controls are generated from AXES, one group per axis', async ({ page }) => {
+    const groups = page.locator('#axes fieldset');
+    expect(await groups.count()).toBeGreaterThanOrEqual(10);
+    await expect(page.getByTestId('axis-vision-tritan')).toBeAttached();
+    // The custom sidebar colour sets the nav axis and its colour.
+    await page.getByTestId('nav-color').fill('#14532d');
+    await expect(page.locator('html')).toHaveAttribute('data-tg-nav', 'custom');
+    await expect(page.getByTestId('axis-nav-custom')).toBeChecked();
+    await expect
+      .poll(() => page.locator('.app-side').evaluate((el) => getComputedStyle(el).backgroundColor))
+      .toBe('rgb(20, 83, 45)');
+  });
+
+  test('brand colour and generator options build the custom theme', async ({ page }) => {
+    await page.getByTestId('brand-hex').fill('#0f766e');
+    await page.getByTestId('brand-apply').click();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'custom');
+    await expect.poll(() => token(page, '#gallery', '--tg-color-primary')).toBe('#0f766e');
+    const background = await token(page, '#gallery', '--tg-color-background');
+    await page.getByTestId('brand-neutral-on').check();
+    await page.getByTestId('brand-neutral').fill('#a16207');
+    await expect.poll(() => token(page, '#gallery', '--tg-color-background')).not.toBe(background);
+    await page.getByTestId('brand-variant-mono').check();
+    await expect.poll(() => token(page, '#gallery', '--tg-color-primary')).not.toBe('#0f766e');
+    // The colour swatches read the derived colours live.
+    await expect(page.getByTestId('color-swatches')).toContainText('chart.8');
+    await expect(page.getByTestId('color-swatches').locator('code').first()).toHaveText(/^#/);
+
+    await page.getByTestId('reset-all').click();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'minimal');
+    await expect(page.locator('html')).not.toHaveAttribute('data-tg-nav');
+  });
+
+  test('on a phone the controls open as a sheet and close with Escape', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const panel = page.getByTestId('controls');
+    await expect(panel).not.toBeInViewport();
+    const open = page.getByRole('button', { name: 'Customize' });
+    await open.click();
+    await expect(open).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel).toBeInViewport();
+    await page.getByTestId('mode-dark').click();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-mode', 'dark');
+    await page.keyboard.press('Escape');
+    await expect(open).toHaveAttribute('aria-expanded', 'false');
+    await expect(open).toBeFocused();
   });
 });
 

@@ -78,7 +78,7 @@ pnpm --filter docs dev                 # docs site (VitePress): http://localhost
 pnpm build                             # builds both: apps/playground/dist, apps/docs/.vitepress/dist
 ```
 
-- [`apps/playground`](apps/playground): switch the official themes and modes on a component gallery, edit a theme JSON with live validation and preview, download the compiled CSS, and generate a theme from an image or a website ([screenshot](docs/screenshots/playground-generate.png)).
+- [`apps/playground`](apps/playground): the live preview on the left (an app screen, every component, form control, chart, type level and colour token) and every control in a column on the right: themes, modes, brand colour, customization axes, a theme JSON editor with live validation and CSS download, and generate a theme from an image or a website ([screenshot](docs/screenshots/playground-generate.png), [phone](docs/screenshots/playground-mobile-controls.png)).
 - [`apps/docs`](apps/docs): user guides (getting started, theme format, contract, composition, SSR) and the API reference.
 - Screenshots: playground in [Minimal](docs/screenshots/playground-minimal-light.png), [Midnight dark](docs/screenshots/playground-midnight-dark.png), [Ember](docs/screenshots/playground-ember-light.png), [Prism dark](docs/screenshots/playground-prism-dark.png) (every theme and mode is in [`docs/screenshots`](docs/screenshots); regenerate with `node tooling/scripts/screenshots.mjs` after `pnpm build`) · [docs home](docs/screenshots/docs-home.png).
 

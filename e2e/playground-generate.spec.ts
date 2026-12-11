@@ -14,6 +14,10 @@ const token = (page: Page, name: string) =>
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
+  // The controls column folds its sections; open them all.
+  await page.evaluate(() => {
+    for (const d of document.querySelectorAll<HTMLDetailsElement>('details.pg-sec')) d.open = true;
+  });
   await expect(page.getByTestId('validation')).toContainText('Valid theme "minimal"');
 });
 

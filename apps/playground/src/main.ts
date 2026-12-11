@@ -1,9 +1,22 @@
-import { compileCss, resolveTheme, validateTheme, type ThemeIssue } from '@themegraft/core';
 import {
+  THEME_CONTRAST_LEVELS,
+  THEME_VARIANTS,
+  compileCss,
+  resolveTheme,
+  validateTheme,
+  type ThemeContrast,
+  type ThemeFromColorOptions,
+  type ThemeIssue,
+  type ThemeVariant,
+} from '@themegraft/core';
+import {
+  CUSTOM_STYLE_ID,
   CUSTOM_THEME_ID,
   DEFAULT_BRAND_COLOR,
   createPersonalizer,
+  normalizeColor,
   pickerController,
+  themeCssFromColor,
   themeFromColor,
 } from '@themegraft/core/personalize';
 import { type ThemePickerElement } from '@themegraft/core/picker';
@@ -49,6 +62,7 @@ const swatches = $<HTMLElement>('#swatches');
 const modeButtons = document.querySelectorAll<HTMLButtonElement>('[data-mode]');
 const state = $<HTMLElement>('[data-testid="state"]');
 const gallery = $<HTMLElement>('#gallery');
+const axesAttrs = $<HTMLElement>('[data-testid="axes-attrs"]');
 const previewLabel = $<HTMLElement>('[data-testid="preview-label"]');
 const previewCss = $<HTMLStyleElement>('#preview-css');
 const editor = $<HTMLTextAreaElement>('#theme-json');
@@ -64,45 +78,63 @@ let exported: { id: string; css: string } | undefined;
 // --- Page theme and mode -------------------------------------------------------------------
 
 const radios: HTMLInputElement[] = [];
-for (const id of THEMES) {
-  const meta = (OFFICIAL[id] as { $extensions: { 'dev.themegraft': { name: string } } })
-    .$extensions['dev.themegraft'];
-  // Each card is a scope of its own theme (following the page mode), so it previews itself.
-  const card = el('label', 'swatch', '');
+function themeCard(id: string, name: string): HTMLLabelElement {
+  const card = el('label', 'pg-swatch', '') as HTMLLabelElement;
   const radio = Object.assign(document.createElement('input'), {
     type: 'radio',
     name: 'theme',
     value: id,
   });
-  radio.addEventListener('change', () => runtime.setTheme(id));
-  const preview = el('span', 'swatch-preview', '');
-  preview.setAttribute('aria-hidden', 'true');
-  const chips = el('span', 'swatch-chips', '');
-  for (const role of ['primary', 'accent', 'foreground', 'muted']) {
-    chips.append(el('i', `chip chip-${role}`, ''));
+  const art = el('span', 'pg-swatch-art', '');
+  art.setAttribute('aria-hidden', 'true');
+  const dots = el('span', 'pg-swatch-dots', '');
+  for (const role of ['primary', 'accent', 'success', 'danger']) {
+    const dot = el('i', '', '');
+    dot.style.setProperty('--c', `var(--tg-color-${role}, var(--tg-color-primary))`);
+    dots.append(dot);
   }
-  preview.append(el('span', 'swatch-aa', 'Aa'), chips, el('span', 'swatch-bar', ''));
-  card.append(radio, preview, el('span', 'swatch-name', meta.name));
+  art.append(el('span', 'pg-swatch-aa', 'Aa'), dots);
+  card.append(radio, art, el('span', 'pg-swatch-name', name));
   swatches.append(card);
-  runtime.applyScope(card, id);
   radios.push(radio);
+  return card;
 }
+for (const id of THEMES) {
+  const meta = (OFFICIAL[id] as { $extensions: { 'dev.themegraft': { name: string } } })
+    .$extensions['dev.themegraft'];
+  // Each card is a scope of its own theme (following the page mode), so it previews itself.
+  const card = themeCard(id, meta.name);
+  card.querySelector('input')!.addEventListener('change', () => runtime.setTheme(id));
+  runtime.applyScope(card, id);
+}
+// "Custom": the theme generated from the brand colour (section below).
+const customCard = themeCard(CUSTOM_THEME_ID, 'Custom');
+customCard.classList.add('pg-swatch-custom');
+customCard.querySelector('input')!.addEventListener('change', () => applyBrand());
 for (const button of modeButtons) {
   button.addEventListener('click', () => runtime.setMode(button.dataset['mode'] as ModePreference));
 }
 
 // --- Customize parts (ADR 0021) -------------------------------------------------------------
 
-// One radio group per axis; "Theme" (empty value) keeps what the theme defines.
+// One segmented radio group per axis, generated from AXES so new axes show up by themselves.
+// "Theme" (empty value) keeps what the theme defines.
 const axisRadios: HTMLInputElement[] = [];
 const axesRoot = $<HTMLElement>('#axes');
+const navColor = Object.assign(document.createElement('input'), {
+  type: 'color',
+  value: personalizer.getNavColor() ?? '#1e293b',
+});
+navColor.dataset['testid'] = 'nav-color';
+navColor.setAttribute('aria-label', 'Sidebar colour');
+navColor.addEventListener('input', () => personalizer.setNavColor(navColor.value));
 for (const axis of AXIS_NAMES) {
-  const group = el('fieldset', 'axis', '');
+  const group = el('fieldset', 'pg-axis', '');
   group.append(el('legend', '', AXES[axis].label));
-  const options = el('div', 'axis-options', '');
+  const options = el('div', 'pg-seg pg-seg-full', '');
   const choices: [string, string][] = [['', 'Theme'], ...Object.entries(AXES[axis].values)];
   for (const [value, label] of choices) {
-    const option = el('label', value ? 'axis-option' : 'axis-option is-theme', '');
+    const option = el('label', value ? '' : 'is-theme', '');
     const radio = Object.assign(document.createElement('input'), {
       type: 'radio',
       name: `axis-${axis}`,
@@ -110,33 +142,44 @@ for (const axis of AXIS_NAMES) {
     });
     radio.dataset['testid'] = `axis-${axis}-${value || 'theme'}`;
     radio.dataset['axis'] = axis;
-    radio.addEventListener('change', () => runtime.setAxis(axis, (value || null) as never));
+    radio.addEventListener('change', () => {
+      // The custom sidebar needs its colour variables; the personalizer sets them and the axis.
+      if (axis === 'nav' && value === 'custom') personalizer.setNavColor(navColor.value);
+      else runtime.setAxis(axis, (value || null) as never);
+    });
     option.append(radio, label);
     options.append(option);
     axisRadios.push(radio);
   }
   group.append(options);
+  if (axis === 'nav') {
+    const row = el('div', 'pg-color-row', '');
+    row.append(navColor, el('span', 'pg-note', 'Custom sidebar colour'));
+    group.append(row);
+  }
   axesRoot.append(group);
 }
 $<HTMLButtonElement>('[data-testid="axes-reset"]').addEventListener('click', () =>
   runtime.setAxes(Object.fromEntries(AXIS_NAMES.map((a) => [a, null]))),
 );
-const axesAttrs = $<HTMLElement>('[data-testid="axes-attrs"]');
 
 function render({ theme, mode, resolvedMode, axes }: RuntimeState) {
   for (const radio of radios) radio.checked = radio.value === theme;
   for (const radio of axisRadios) {
     radio.checked = radio.value === (axes[radio.dataset['axis'] as AxisName] ?? '');
   }
-  const attrs = Object.entries(axes).map(([a, v]) => `${axisAttribute(a as AxisName)}="${v}"`);
-  axesAttrs.textContent = attrs.length
-    ? `<html ${attrs.join(' ')}>`
-    : 'No part customized: everything follows the theme.';
+  const attrs = [
+    `data-tg-theme="${theme}"`,
+    `data-tg-mode="${resolvedMode}"`,
+    ...Object.entries(axes).map(([a, v]) => `${axisAttribute(a as AxisName)}="${v}"`),
+  ];
+  axesAttrs.textContent = `<html\n  ${attrs.join('\n  ')}>`;
   for (const button of modeButtons) {
     button.setAttribute('aria-pressed', String(button.dataset['mode'] === mode));
   }
   state.textContent = `${theme} / ${mode} / ${resolvedMode}`;
   if (!previewing) previewLabel.textContent = `Page theme: ${theme}`;
+  queueSwatches();
 }
 runtime.subscribe(render);
 // The editor follows the page theme (picked here or in <tg-theme-picker>) while it has no edits.
@@ -168,7 +211,7 @@ function showIssues(title: string, ok: boolean, errors: ThemeIssue[], warnings: 
     for (const issue of issues) {
       const item = el('li', `issue issue-${kind.toLowerCase()}`, '');
       item.append(
-        el('span', `badge ${kind === 'Error' ? 'badge-danger' : ''}`, kind),
+        el('span', `pg-badge ${kind === 'Error' ? 'pg-badge-danger' : ''}`, kind),
         ' ',
         el('code', '', issue.code),
         issue.path ? ' at ' : '',
@@ -194,6 +237,7 @@ function stopPreview() {
   previewCss.textContent = '';
   stopButton.disabled = true;
   previewLabel.textContent = `Page theme: ${runtime.getTheme()}`;
+  queueSwatches();
 }
 
 /** Validates the editor text; when valid, compiles it for export and (optionally) the preview. */
@@ -232,6 +276,7 @@ function update(preview: boolean) {
     previewing = true;
     stopButton.disabled = false;
     previewLabel.textContent = `Editor preview: ${resolved.id}`;
+    queueSwatches();
   }
   showIssues(
     `Valid theme "${resolved.id}"${preview ? ', previewing on the gallery' : ''}.`,
@@ -243,7 +288,8 @@ function update(preview: boolean) {
 
 function loadSelectedTheme() {
   const id = runtime.getTheme();
-  const theme = OFFICIAL[id] ?? themeFromColor(personalizer.getColor() ?? DEFAULT_BRAND_COLOR);
+  const theme =
+    OFFICIAL[id] ?? themeFromColor(personalizer.getColor() ?? DEFAULT_BRAND_COLOR, brandOptions());
   editor.value = JSON.stringify(theme, null, 2);
   dirty = false;
   stopPreview();
@@ -266,8 +312,10 @@ function download(name: string, content: string, type: string) {
 downloadButton.addEventListener('click', () => {
   if (exported) download(`${exported.id}.css`, exported.css, 'text/css');
 });
-// The demo form only shows field states.
-$<HTMLFormElement>('form').addEventListener('submit', (event) => event.preventDefault());
+// The demo forms only show field states.
+for (const form of gallery.querySelectorAll('form')) {
+  form.addEventListener('submit', (event) => event.preventDefault());
+}
 
 // --- Generate from image or website -------------------------------------------------------
 
@@ -312,7 +360,7 @@ function showGenerated({ theme, report }: Pick<ExtractResult, 'theme' | 'report'
     chips.append(chip);
   }
   const weak = report.tokens.filter((t) => t.confidence < 0.5).length;
-  const facts = el('ul', 'facts small', '');
+  const facts = el('ul', 'facts', '');
   facts.append(
     el('li', '', `Measured: ${report.measuredModes.join(' and ') || 'nothing'} (the rest derived)`),
     el('li', '', `${weak} of ${report.tokens.length} values from the base theme or derived`),
@@ -353,14 +401,14 @@ function showGenerated({ theme, report }: Pick<ExtractResult, 'theme' | 'report'
   details.append(el('summary', '', 'Full report'), el('div', 'report-scroll', ''));
   details.lastElementChild!.append(table);
 
-  const actions = el('div', 'actions', '');
-  const jsonButton = el('button', 'btn btn-sm', 'Download JSON') as HTMLButtonElement;
+  const actions = el('div', 'pg-actions', '');
+  const jsonButton = el('button', 'pg-btn pg-btn-sm', 'Download JSON') as HTMLButtonElement;
   jsonButton.type = 'button';
   jsonButton.dataset['testid'] = 'download-generated-json';
   jsonButton.addEventListener('click', () =>
     download(`${meta.id}.json`, `${JSON.stringify(theme, null, 2)}\n`, 'application/json'),
   );
-  const cssButton = el('button', 'btn btn-sm', 'Download CSS') as HTMLButtonElement;
+  const cssButton = el('button', 'pg-btn pg-btn-sm', 'Download CSS') as HTMLButtonElement;
   cssButton.type = 'button';
   cssButton.dataset['testid'] = 'download-generated-css';
   cssButton.addEventListener('click', () =>
@@ -371,7 +419,7 @@ function showGenerated({ theme, report }: Pick<ExtractResult, 'theme' | 'report'
   result.removeAttribute('aria-busy');
   result.replaceChildren(
     el('p', 'status status-ok', `Generated "${meta.name}", previewing on the gallery.`),
-    el('p', 'muted small', `Key colours, ${mode} mode`),
+    el('p', 'pg-note', `Key colours, ${mode} mode`),
     chips,
     facts,
   );
@@ -436,7 +484,7 @@ urlForm.addEventListener('submit', async (event) => {
     }).catch(() => undefined);
     if (!res || !res.headers.get('content-type')?.includes('application/json')) {
       // Static build: no server to open pages.
-      const hint = el('p', 'muted small', 'Run ');
+      const hint = el('p', 'pg-note', 'Run ');
       hint.append(
         el('code', '', 'pnpm --filter playground dev'),
         ' to read websites here, or use the command line: ',
@@ -451,6 +499,312 @@ urlForm.addEventListener('submit', async (event) => {
   } finally {
     urlSubmit.disabled = false;
   }
+});
+
+// --- Brand colour and generator options (ADR 0018, 0024) -----------------------------------
+
+const brandForm = $<HTMLFormElement>('#brand-form');
+const brandColor = $<HTMLInputElement>('#brand-color');
+const brandHex = $<HTMLInputElement>('#brand-hex');
+const brandContrast = $<HTMLSelectElement>('#brand-contrast');
+const brandSaturation = $<HTMLInputElement>('#brand-saturation');
+const brandSaturationOut = $<HTMLOutputElement>('#brand-saturation-out');
+const brandNeutralOn = $<HTMLInputElement>('#brand-neutral-on');
+const brandNeutral = $<HTMLInputElement>('#brand-neutral');
+const variantGroup = $<HTMLElement>('#brand-variant');
+const OPTIONS_KEY = 'pg:brand-options';
+
+for (const variant of THEME_VARIANTS) {
+  const option = el('label', '', variant[0]!.toUpperCase() + variant.slice(1));
+  const radio = Object.assign(document.createElement('input'), {
+    type: 'radio',
+    name: 'brand-variant',
+    value: variant,
+    checked: variant === THEME_VARIANTS[0],
+  });
+  radio.dataset['testid'] = `brand-variant-${variant}`;
+  option.prepend(radio);
+  variantGroup.append(option);
+}
+for (const option of brandContrast.options) {
+  if (!(option.value in THEME_CONTRAST_LEVELS)) option.remove();
+}
+
+/** The generator options chosen in the panel; defaults are left out. */
+function brandOptions(): ThemeFromColorOptions {
+  const options: ThemeFromColorOptions = {};
+  const variant = variantGroup.querySelector<HTMLInputElement>(':checked')?.value as ThemeVariant;
+  if (variant && variant !== THEME_VARIANTS[0]) options.variant = variant;
+  if (brandContrast.value !== 'standard') options.contrast = brandContrast.value as ThemeContrast;
+  const saturation = Number(brandSaturation.value);
+  if (saturation !== 1) options.saturation = saturation;
+  if (brandNeutralOn.checked) options.neutral = brandNeutral.value;
+  return options;
+}
+
+/** Generates the custom theme from the panel's colour and options, and switches to it. */
+function applyBrand() {
+  const color = normalizeColor(brandHex.value);
+  brandHex.toggleAttribute('aria-invalid', !color);
+  if (!color) return;
+  const options = brandOptions();
+  try {
+    localStorage.setItem(OPTIONS_KEY, JSON.stringify(options));
+  } catch {
+    // Blocked storage: the options still apply for this page.
+  }
+  personalizer.setColor(color); // stores the colour, injects the default CSS, selects "custom"
+  injectBrandOptions();
+}
+
+/** The personalizer generates with default options; re-inject with the panel's options. */
+function injectBrandOptions() {
+  const color = personalizer.getColor();
+  const options = brandOptions();
+  const style = document.getElementById(CUSTOM_STYLE_ID);
+  if (!color || !style || Object.keys(options).length === 0) return;
+  style.textContent = themeCssFromColor(color, { ...options, id: CUSTOM_THEME_ID });
+}
+
+function syncBrandInputs() {
+  const color = personalizer.getColor() ?? DEFAULT_BRAND_COLOR;
+  brandColor.value = color;
+  brandHex.value = color.toUpperCase();
+  brandHex.removeAttribute('aria-invalid');
+  customCard.style.setProperty('--brand', color);
+  brandSaturationOut.value = `${Number(brandSaturation.value).toFixed(1)}×`;
+  brandNeutral.disabled = !brandNeutralOn.checked;
+}
+
+// Restore the options of the last session.
+try {
+  const saved = JSON.parse(localStorage.getItem(OPTIONS_KEY) ?? '{}') as ThemeFromColorOptions;
+  const variant = variantGroup.querySelector<HTMLInputElement>(`[value="${saved.variant}"]`);
+  if (variant) variant.checked = true;
+  if (saved.contrast && saved.contrast in THEME_CONTRAST_LEVELS) {
+    brandContrast.value = saved.contrast;
+  }
+  if (typeof saved.saturation === 'number') brandSaturation.value = String(saved.saturation);
+  if (saved.neutral && normalizeColor(saved.neutral)) {
+    brandNeutralOn.checked = true;
+    brandNeutral.value = normalizeColor(saved.neutral)!;
+  }
+} catch {
+  // Unreadable options: start from the defaults.
+}
+syncBrandInputs();
+injectBrandOptions();
+personalizer.subscribe(() => {
+  injectBrandOptions();
+  syncBrandInputs();
+});
+
+let brandTimer: ReturnType<typeof setTimeout> | undefined;
+const applySoon = () => {
+  syncBrandInputs();
+  clearTimeout(brandTimer);
+  brandTimer = setTimeout(() => {
+    applyBrand();
+    // The editor shows the generated theme while it has no edits.
+    if (!dirty) loadSelectedTheme();
+  }, 120);
+};
+brandColor.addEventListener('input', () => {
+  brandHex.value = brandColor.value.toUpperCase();
+  applySoon();
+});
+brandForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const color = normalizeColor(brandHex.value);
+  if (color) brandColor.value = color;
+  applyBrand();
+  if (!dirty) loadSelectedTheme();
+});
+brandForm.addEventListener('change', (event) => {
+  if (event.target !== brandHex && event.target !== brandColor) applySoon();
+});
+brandSaturation.addEventListener('input', () => syncBrandInputs());
+
+// --- Colour swatches (read live from the preview) -----------------------------------------
+
+const SWATCH_GROUPS: [string, string[]][] = [
+  [
+    'Surfaces',
+    ['background', 'surface', 'surface2', 'surface3', 'muted', 'border', 'inverseSurface'],
+  ],
+  ['Text', ['foreground', 'text2', 'text3', 'mutedForeground', 'inverseForeground']],
+  ['Brand', ['primary', 'primaryForeground', 'accent', 'secondaryFill', 'focusRing']],
+  [
+    'Status',
+    [
+      'info',
+      'infoSubtle',
+      'success',
+      'successSubtle',
+      'warning',
+      'warningSubtle',
+      'danger',
+      'dangerSubtle',
+    ],
+  ],
+  ['Chart', Array.from({ length: 8 }, (_, i) => `chart.${i + 1}`)],
+];
+const cssVar = (token: string) =>
+  `--tg-color-${token.replace(/\./g, '-').replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+const swatchValues: [string, HTMLElement][] = [];
+const swatchRoot = $<HTMLElement>('#color-swatches');
+for (const [title, tokens] of SWATCH_GROUPS) {
+  const group = el('div', 'swatch-group', '');
+  const list = el('ul', 'swatch-list', '');
+  for (const token of tokens) {
+    const item = el('li', 'swatch-item', '');
+    const chip = el('i', 'swatch-chip', '');
+    chip.style.background = `var(${cssVar(token)}, transparent)`;
+    const value = el('code', '', '');
+    item.append(chip, el('span', '', token), value);
+    item.title = cssVar(token);
+    list.append(item);
+    swatchValues.push([cssVar(token), value]);
+  }
+  group.append(el('h4', '', title), list);
+  swatchRoot.append(group);
+}
+let swatchFrame = 0;
+function queueSwatches() {
+  cancelAnimationFrame(swatchFrame);
+  swatchFrame = requestAnimationFrame(() => {
+    const style = getComputedStyle(gallery);
+    for (const [name, node] of swatchValues) {
+      node.textContent = style.getPropertyValue(name).trim() || '—';
+    }
+  });
+}
+
+// --- Preview: section tabs, demo widgets ---------------------------------------------------
+
+const stagePane = $<HTMLElement>('.pg-stage-pane');
+const tabLinks = [...document.querySelectorAll<HTMLAnchorElement>('.pg-tabs a')];
+const sections = tabLinks.map((a) => $<HTMLElement>(a.hash));
+const narrowQuery = matchMedia('(max-width: 1023.98px)');
+// The current section is the last one whose top has passed under the stage bar.
+let tabFrame = 0;
+const markTab = () => {
+  cancelAnimationFrame(tabFrame);
+  tabFrame = requestAnimationFrame(() => {
+    let current = 0;
+    sections.forEach((section, i) => {
+      if (section.getBoundingClientRect().top <= 120) current = i;
+    });
+    tabLinks.forEach((a, i) => a.setAttribute('aria-current', String(i === current)));
+  });
+};
+stagePane.addEventListener('scroll', markTab, { passive: true });
+addEventListener('scroll', markTab, { passive: true });
+
+// Tabs: roving tabindex with arrow keys (WAI-ARIA tabs pattern).
+for (const tabs of gallery.querySelectorAll<HTMLElement>('[data-tabs]')) {
+  const list = [...tabs.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const select = (tab: HTMLButtonElement) => {
+    for (const t of list) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      tabs.querySelector<HTMLElement>(`#${t.getAttribute('aria-controls')}`)!.hidden = !on;
+    }
+  };
+  for (const tab of list) {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      const next = list[(list.indexOf(tab) + step + list.length) % list.length]!;
+      select(next);
+      next.focus();
+    });
+  }
+}
+const dialog = gallery.querySelector<HTMLDialogElement>('dialog')!;
+gallery.querySelector('[data-open-dialog]')!.addEventListener('click', () => dialog.showModal());
+for (const range of gallery.querySelectorAll<HTMLInputElement>('[data-range]')) {
+  const out = range.parentElement!.querySelector('output')!;
+  range.addEventListener('input', () => (out.value = `${range.value}%`));
+}
+
+// --- Panel: copy, reset, skip link, drawer on narrow screens -------------------------------
+
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+  button.addEventListener('click', async () => {
+    const text = document.getElementById(button.dataset['copy']!)!.textContent ?? '';
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Press ⌘C';
+      getSelection()?.selectAllChildren(document.getElementById(button.dataset['copy']!)!);
+    }
+    setTimeout(() => (button.textContent = 'Copy'), 1500);
+  });
+}
+
+$<HTMLButtonElement>('[data-testid="reset-all"]').addEventListener('click', () => {
+  personalizer.setNavColor(null);
+  runtime.resetAxes();
+  runtime.setAxes(Object.fromEntries(AXIS_NAMES.map((a) => [a, null])));
+  runtime.setTheme('minimal');
+  runtime.setMode('system');
+  variantGroup.querySelector<HTMLInputElement>('input')!.checked = true;
+  brandContrast.value = 'standard';
+  brandSaturation.value = '1';
+  brandNeutralOn.checked = false;
+  try {
+    localStorage.removeItem(OPTIONS_KEY);
+  } catch {
+    // Nothing stored.
+  }
+  syncBrandInputs();
+  loadSelectedTheme();
+  result.replaceChildren(el('p', 'pg-note', 'No theme generated yet.'));
+});
+
+// Opening a section by its anchor (the skip link, #editor, #generate) unfolds it.
+function revealHash() {
+  const target = location.hash && document.querySelector(location.hash);
+  if (target instanceof HTMLDetailsElement) {
+    target.open = true;
+    openPanel();
+    target.scrollIntoView({ block: 'start' });
+  }
+}
+addEventListener('hashchange', revealHash);
+revealHash();
+
+const panel = $<HTMLElement>('#controls');
+const fab = $<HTMLButtonElement>('[data-open-panel]');
+const scrim = $<HTMLElement>('.pg-scrim');
+const narrow = narrowQuery;
+function openPanel() {
+  if (!narrow.matches || panel.classList.contains('is-open')) return;
+  panel.classList.add('is-open');
+  scrim.hidden = false;
+  fab.setAttribute('aria-expanded', 'true');
+  panel.querySelector<HTMLElement>('summary')?.focus();
+}
+function closePanel() {
+  if (!panel.classList.contains('is-open')) return;
+  panel.classList.remove('is-open');
+  scrim.hidden = true;
+  fab.setAttribute('aria-expanded', 'false');
+  fab.focus();
+}
+fab.addEventListener('click', openPanel);
+for (const node of document.querySelectorAll('[data-close-panel]')) {
+  node.addEventListener('click', closePanel);
+}
+addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closePanel();
+});
+narrow.addEventListener('change', () => {
+  if (!narrow.matches) closePanel();
 });
 
 render({
