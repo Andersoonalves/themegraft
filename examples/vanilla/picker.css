@@ -1,0 +1,60 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--tg-nav-width, 16rem) minmax(0, 1fr) minmax(18rem, 24rem);
+  gap: var(--tg-space-6);
+  align-items: start;
+  min-height: 100vh;
+}
+.shell main {
+  align-content: start;
+  padding-block: var(--tg-space-8);
+}
+.side {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  align-self: stretch;
+  padding: var(--tg-space-5) var(--tg-space-3);
+  background: var(--tg-nav-background);
+  color: var(--tg-nav-foreground);
+  border-inline-end: 1px solid var(--tg-nav-border);
+}
+.side .eyebrow {
+  color: var(--tg-nav-muted-foreground);
+  padding-inline: var(--tg-nav-item-padding-x);
+}
+.side a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tg-nav-item-height);
+  padding-inline: var(--tg-nav-item-padding-x);
+  border-radius: var(--tg-nav-item-radius);
+  color: inherit;
+  text-decoration: none;
+}
+.side a:hover {
+  background: var(--tg-nav-hover-background);
+}
+.side a[aria-current='page'] {
+  background: var(--tg-nav-active-background);
+  color: var(--tg-nav-active-foreground);
+  box-shadow: inset 3px 0 0 var(--tg-nav-active-indicator);
+}
+.shell aside {
+  padding-block: var(--tg-space-6);
+  padding-inline-end: var(--tg-space-5);
+}
+@media (max-width: 64rem) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+  .side {
+    grid-auto-flow: column;
+    justify-content: start;
+    overflow-x: auto;
+  }
+  .shell main,
+  .shell aside {
+    padding-inline: var(--tg-space-4);
+  }
+}

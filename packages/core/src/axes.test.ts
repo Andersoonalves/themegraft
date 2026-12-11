@@ -267,8 +267,12 @@ describe('<tg-theme-picker> Customize', () => {
   it('offers one labelled select per axis and drives the runtime', () => {
     const { runtime, picker } = mount();
     const selects = [...picker.querySelectorAll<HTMLSelectElement>('select')];
-    expect(selects.map((s) => s.dataset['testid'])).toEqual(AXIS_NAMES.map((a) => `tgp-axis-${a}`));
-    const density = selects[0]!;
+    // Grouped (ADR 0025): accessibility, style, components; every axis once.
+    expect(selects.map((s) => s.dataset['testid']).sort()).toEqual(
+      AXIS_NAMES.map((a) => `tgp-axis-${a}`).sort(),
+    );
+    expect(selects[0]!.dataset['testid']).toBe('tgp-axis-text');
+    const density = picker.querySelector<HTMLSelectElement>('[data-testid="tgp-axis-density"]')!;
     expect(density.closest('label')?.textContent).toContain('Density');
     expect(density.value).toBe('');
     density.value = 'spacious';
@@ -315,7 +319,9 @@ describe('colour vision and custom sidebar colour (ADR 0024)', () => {
     expect(html().getAttribute('data-tg-nav')).toBe('custom');
     expect(html().style.getPropertyValue('--tg-nav-custom-background')).toBe('#0f172a');
     expect(html().style.getPropertyValue('--tg-nav-custom-active-foreground')).not.toBe('');
-    expect(JSON.parse(store.data.get('tg:nav')!)).toEqual({ color: '#0f172a' });
+    const stored = JSON.parse(store.data.get('tg:nav')!);
+    expect(stored.color).toBe('#0f172a');
+    expect(stored.vars['--tg-nav-custom-background']).toBe('#0f172a');
     expect(seen).toHaveBeenCalled();
     runtime.destroy();
     clearHtml();

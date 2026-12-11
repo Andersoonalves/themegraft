@@ -18,12 +18,14 @@ export type { ModePreference, ThemeMode } from './types.js';
 export type { RuntimeEnv, StorageLike } from './env.js';
 export {
   AXES,
+  AXIS_GROUPS,
   AXIS_NAMES,
   axesCss,
   axisAttribute,
   isAxisValue,
   sanitizeAxes,
   type AxisDefinition,
+  type AxisGroup,
   type AxisName,
   type AxisSelection,
   type AxisValue,
@@ -97,6 +99,8 @@ export interface ThemeRuntime {
   setAxes(selection: { [A in AxisName]?: AxisValue<A> | null }): void;
   /** Drops the user's axis choices: back to the app's `defaultAxes`, then the theme. */
   resetAxes(): void;
+  /** Drops every user choice: default theme, default mode, default axes. Persisted. */
+  reset(): void;
   /** Gives `element` its own theme; with no `mode` it follows the page's resolved mode. */
   applyScope(element: Element, themeId: string, mode?: ThemeMode): void;
   removeScope(element: Element): void;
@@ -349,6 +353,12 @@ export function createRuntime(options: RuntimeOptions): ThemeRuntime {
       write(axesKey, '{}');
       if (JSON.stringify(effective()) !== before) changed();
     },
+    reset: () =>
+      setState({
+        theme: options.defaultTheme,
+        mode: options.defaultMode ?? 'system',
+        axes: defaultAxes,
+      }),
     getTheme: () => theme,
     setTheme(id) {
       assertTheme(id);

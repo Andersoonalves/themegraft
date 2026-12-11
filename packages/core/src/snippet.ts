@@ -22,6 +22,12 @@ export interface AntiFlashOptions {
    */
   customTheme?: boolean | { storageKey: string };
   /**
+   * Also paints the custom sidebar colour (`nav: custom`, ADR 0024) stored by
+   * `createPersonalizer`: `true` reads `tg:nav`; give `{ storageKey }` when it is customised.
+   * Only `--tg-nav-custom-*` variables holding hex colours are set. Pair it with `axes: true`.
+   */
+  navColor?: boolean | { storageKey: string };
+  /**
    * Also sets the customization axes (ADR 0021) stored by the runtime (`tg:axes`, or
    * `storageKeys.axes`) as `data-tg-<axis>` on `<html>`. Give the same `defaultAxes` as the
    * runtime. Load `@themegraft/core/axes.css` in `<head>` for a flash-free first paint.
@@ -60,6 +66,12 @@ export function antiFlashSnippet(options: AntiFlashOptions): string {
     ? `;try{r=JSON.parse(localStorage.getItem(${js(brandKey)}));if(r&&typeof r.css==="string"){` +
       `var s=document.createElement("style");s.id="${CUSTOM_STYLE_ID}";s.textContent=r.css;document.head.appendChild(s)}}catch(e){}`
     : '';
+  const nav = options.navColor;
+  const navKey = nav === true ? STORAGE_KEYS.nav : nav ? nav.storageKey : undefined;
+  const paintNav = navKey
+    ? `;try{r=JSON.parse(localStorage.getItem(${js(navKey)}));r=r&&r.vars;if(r&&typeof r==="object")` +
+      `for(var n in r)if(/^--tg-nav-custom-[a-z-]+$/.test(n)&&/^#[0-9a-f]{3,8}$/i.test(r[n]))d.style.setProperty(n,r[n])}catch(e){}`
+    : '';
   // Known presets per axis, so a stored value can only ever be one of them.
   const known = Object.fromEntries(AXIS_NAMES.map((a) => [a, Object.keys(AXES[a].values)]));
   const url = options.urlParam;
@@ -91,6 +103,6 @@ export function antiFlashSnippet(options: AntiFlashOptions): string {
     `r=localStorage.getItem(k[1]);if(r==="light"||r==="dark"||r==="system")m=r}catch(e){}` +
     readUrl +
     `if(m==="system")m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";` +
-    `d.setAttribute("${THEME_ATTRIBUTE}",t);d.setAttribute("${MODE_ATTRIBUTE}",m)${paintAxes}${paintCustom}})(${args});`
+    `d.setAttribute("${THEME_ATTRIBUTE}",t);d.setAttribute("${MODE_ATTRIBUTE}",m)${paintAxes}${paintCustom}${paintNav}})(${args});`
   );
 }

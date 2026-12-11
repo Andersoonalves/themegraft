@@ -9,9 +9,17 @@ import { VISION_ROLES } from './derived-colors.js';
 /** One preset: token path → CSS value. `{path}` becomes `var(--tg-path)` of the active theme. */
 export type AxisPreset = Readonly<Record<string, string>>;
 
+/** Where an axis sits in the picker's "Customize" section (ADR 0025). */
+export type AxisGroup = 'accessibility' | 'style' | 'components';
+
+/** Picker groups, in display order. */
+export const AXIS_GROUPS: readonly AxisGroup[] = ['accessibility', 'style', 'components'];
+
 export interface AxisDefinition {
   /** Human label (English) for pickers. */
   readonly label: string;
+  /** Picker group; a new axis lands in its group without picker changes. */
+  readonly group: AxisGroup;
   /** Preset id → human label, in display order. */
   readonly values: Readonly<Record<string, string>>;
   /** Preset id → the tokens it sets. An empty preset keeps what the theme defines. */
@@ -120,6 +128,7 @@ const vision = (variant: string): AxisPreset =>
 export const AXES = {
   density: {
     label: 'Density',
+    group: 'style',
     values: { compact: 'Compact', comfortable: 'Comfortable', spacious: 'Spacious' },
     presets: {
       compact: density(
@@ -156,6 +165,7 @@ export const AXES = {
   },
   radius: {
     label: 'Corners',
+    group: 'style',
     values: { sharp: 'Sharp', subtle: 'Subtle', rounded: 'Rounded', round: 'Round' },
     presets: {
       sharp: { ...radii('0px', '0px', '0px'), 'badge.radius': '0px' },
@@ -166,6 +176,7 @@ export const AXES = {
   },
   text: {
     label: 'Text size',
+    group: 'accessibility',
     values: { sm: 'Small', md: 'Medium', lg: 'Large', xl: 'Extra large' },
     // The compiler writes every `font.size.*` as `calc(size * var(--tg-font-scale, 1))`.
     presets: {
@@ -177,6 +188,7 @@ export const AXES = {
   },
   font: {
     label: 'Typeface',
+    group: 'style',
     values: {
       system: 'System',
       serif: 'Serif',
@@ -194,6 +206,7 @@ export const AXES = {
   },
   spacing: {
     label: 'Text spacing',
+    group: 'accessibility',
     values: { normal: 'Normal', relaxed: 'Relaxed' },
     presets: {
       normal: {
@@ -213,6 +226,7 @@ export const AXES = {
   },
   shadow: {
     label: 'Shadows',
+    group: 'style',
     values: { none: 'None', soft: 'Soft', strong: 'Strong' },
     presets: {
       none: shadows('none', 'none', 'none'),
@@ -226,6 +240,7 @@ export const AXES = {
   },
   border: {
     label: 'Borders',
+    group: 'style',
     values: { none: 'None', hairline: 'Hairline', strong: 'Strong' },
     // Field borders are kept: a form field needs a visible boundary (WCAG 1.4.11).
     presets: {
@@ -255,6 +270,7 @@ export const AXES = {
   },
   focus: {
     label: 'Focus ring',
+    group: 'accessibility',
     values: { subtle: 'Subtle', ring: 'Ring', bold: 'Bold' },
     presets: {
       subtle: { 'focus.width': '1px', 'focus.offset': '1px' },
@@ -264,6 +280,7 @@ export const AXES = {
   },
   motion: {
     label: 'Motion',
+    group: 'accessibility',
     values: { full: 'Full', reduced: 'Reduced', none: 'None', system: 'System' },
     // The compiler writes every `motion.duration.*` as `calc(duration * var(--tg-motion-scale, 1))`.
     presets: {
@@ -276,6 +293,7 @@ export const AXES = {
   },
   button: {
     label: 'Buttons',
+    group: 'components',
     values: { rounded: 'Rounded', pill: 'Pill', square: 'Square', caps: 'Caps' },
     presets: {
       rounded: {
@@ -303,6 +321,7 @@ export const AXES = {
   },
   input: {
     label: 'Fields',
+    group: 'components',
     values: { outlined: 'Outlined', filled: 'Filled', underlined: 'Underlined' },
     presets: {
       outlined: {
@@ -336,6 +355,7 @@ export const AXES = {
   },
   card: {
     label: 'Cards',
+    group: 'components',
     values: { bordered: 'Bordered', flat: 'Flat', elevated: 'Elevated', glass: 'Glass' },
     presets: {
       bordered: {
@@ -370,6 +390,7 @@ export const AXES = {
   },
   nav: {
     label: 'Sidebar',
+    group: 'components',
     values: {
       surface: 'Surface',
       tinted: 'Tinted',
@@ -433,6 +454,7 @@ export const AXES = {
   },
   badge: {
     label: 'Badges',
+    group: 'components',
     values: { pill: 'Pill', rounded: 'Rounded', caps: 'Caps' },
     presets: {
       pill: { 'badge.radius': '{radius.full}', 'badge.textTransform': 'none' },
@@ -446,6 +468,7 @@ export const AXES = {
   },
   table: {
     label: 'Tables',
+    group: 'components',
     values: { plain: 'Plain', headed: 'Headed', striped: 'Striped' },
     presets: {
       plain: { 'table.headerBackground': 'transparent', 'table.stripe': 'transparent' },
@@ -457,6 +480,7 @@ export const AXES = {
   // a colour-vision deficiency. Needs theme CSS compiled by a core that computes them.
   vision: {
     label: 'Colour vision',
+    group: 'accessibility',
     values: {
       default: 'Default',
       'protan-deutan': 'Red-green safe (protan/deutan)',
@@ -471,6 +495,7 @@ export const AXES = {
   // Last, so more contrast wins over the part axes (a glass card turns solid and outlined).
   contrast: {
     label: 'Contrast',
+    group: 'accessibility',
     values: { standard: 'Standard', more: 'More', system: 'System' },
     presets: {
       standard: {},
