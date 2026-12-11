@@ -15,8 +15,19 @@ const minimal = JSON.parse(
 // The controls column folds its sections; tests open them all first.
 const openSections = (page: Page) =>
   page.evaluate(() => {
-    for (const d of document.querySelectorAll<HTMLDetailsElement>('details.pg-sec')) d.open = true;
+    for (const d of document.querySelectorAll<HTMLDetailsElement>(
+      'details.pg-sec, [data-testid="controls-picker"] details',
+    ))
+      d.open = true;
   });
+// The controls column is the end-user picker (ADR 0026).
+const controls = (page: Page) => page.getByTestId('controls-picker');
+// Radios and tiles are visually hidden inputs inside their label: click the label.
+const choose = (page: Page, testid: string) =>
+  controls(page).getByTestId(testid).locator('..').click();
+const themeRadio = (page: Page, name: string) =>
+  controls(page).locator('.tgp-themes').getByRole('radio', { name });
+const mode = (page: Page, value: string) => choose(page, `tgp-mode-${value}`);
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
@@ -28,8 +39,8 @@ test.beforeEach(async ({ page }) => {
 
 test('switches the page theme and mode, gallery included', async ({ page }) => {
   const before = await token(page, '#gallery', '--tg-color-primary');
-  const midnight = page.getByTestId('theme-select').getByRole('radio', { name: 'Midnight' });
-  await midnight.check();
+  const midnight = themeRadio(page, 'Midnight');
+  await midnight.locator('..').click();
   await expect(midnight).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'midnight');
   expect(await token(page, '#gallery', '--tg-color-primary')).not.toBe(before);
@@ -37,9 +48,9 @@ test('switches the page theme and mode, gallery included', async ({ page }) => {
   // The editor follows the selected theme while it has no edits.
   await expect(page.getByTestId('theme-json')).toHaveValue(/"id": "midnight"/);
 
-  await page.getByTestId('mode-dark').click();
+  await mode(page, 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-tg-mode', 'dark');
-  await expect(page.getByTestId('mode-dark')).toHaveAttribute('aria-pressed', 'true');
+  await expect(controls(page).getByTestId('tgp-mode-dark')).toBeChecked();
 });
 
 test('invalid JSON and invalid themes show readable errors and disable export', async ({
@@ -78,7 +89,7 @@ test('a valid edited theme previews live on the gallery only', async ({ page }) 
   expect(await token(page, 'body', '--tg-color-primary')).toBe(pagePrimary);
 
   // The preview follows the page mode, and can be stopped.
-  await page.getByTestId('mode-dark').click();
+  await mode(page, 'dark');
   await expect(page.locator('#gallery')).toHaveAttribute('data-tg-mode', 'dark');
   await page.getByTestId('stop-preview').click();
   await expect(page.locator('#gallery')).not.toHaveAttribute('data-tg-theme');
@@ -106,11 +117,13 @@ test('exports the compiled CSS of the edited theme', async ({ page }) => {
 });
 
 test('the theme picker previews each theme and works with the keyboard', async ({ page }) => {
-  const picker = page.getByTestId('theme-select');
+  const picker = controls(page).locator('.tgp-themes');
   const radios = picker.getByRole('radio');
   await expect(radios).toHaveCount(7); // six official themes and the custom one
-  // Each card is scoped to its own theme, so its swatches show that theme's colors.
-  const ember = picker.locator('label', { has: page.getByRole('radio', { name: 'Ember' }) });
+  // Each card's preview is scoped to its own theme, so its swatches show that theme's colors.
+  const ember = picker
+    .locator('label', { has: page.getByRole('radio', { name: 'Ember' }) })
+    .locator('.tgp-swatch');
   await expect(ember).toHaveAttribute('data-tg-theme', 'ember');
   expect(await token(page, 'html', '--tg-color-primary')).not.toBe(
     await ember.evaluate((el) =>
@@ -152,7 +165,7 @@ test.describe('<tg-theme-picker> (ADR 0018)', () => {
   test('brands the page from one colour and remembers it after a reload', async ({ page }) => {
     const picker = page.getByTestId('theme-picker');
     const hex = picker.getByTestId('tgp-hex');
-    await expect(hex).toHaveAccessibleName('Brand colour');
+    await expect(hex).toHaveAccessibleName('Other colour');
     await hex.fill('#e11d48');
     await hex.press('Enter');
     await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'custom');
@@ -162,7 +175,7 @@ test.describe('<tg-theme-picker> (ADR 0018)', () => {
     expect(await token(page, '#gallery', '--tg-color-primary')).toBe('#e11d48');
     await expect(page.getByTestId('theme-json')).toHaveValue(/"id": "custom"/);
 
-    await page.getByTestId('tgp-color').fill('#0f766e');
+    await picker.getByTestId('tgp-color').fill('#0f766e');
     expect(await token(page, 'body', '--tg-color-primary')).toBe('#0f766e');
 
     await page.reload();
@@ -200,7 +213,7 @@ test('each official theme has its own personality: fonts, inputs, cards, buttons
 }) => {
   const looks: Record<string, Record<string, string>> = {};
   for (const name of ['Minimal', 'Enterprise', 'Midnight', 'Ember', 'Prism', 'Grove']) {
-    await page.getByTestId('theme-select').getByRole('radio', { name }).check();
+    await themeRadio(page, name).locator('..').click();
     await expect(page.locator('html')).toHaveAttribute('data-tg-theme', name.toLowerCase());
     looks[name] = await page.locator('#gallery').evaluate((gallery) => {
       const style = (selector: string) => getComputedStyle(gallery.querySelector(selector)!);
@@ -269,7 +282,7 @@ test.describe('customize parts', () => {
       };
     }, parts);
   const pick = (page: Page, axis: string, value: string) =>
-    page.getByTestId(`axis-${axis}-${value}`).check();
+    choose(page, `tgp-axis-${axis}-${value}`);
 
   test('the button axis changes only buttons, and persists', async ({ page }) => {
     const before = await look(page);
@@ -283,8 +296,8 @@ test.describe('customize parts', () => {
     await page.reload();
     await openSections(page);
     await expect(page.locator('html')).toHaveAttribute('data-tg-button', 'square');
-    await expect(page.getByTestId('axis-button-square')).toBeChecked();
-    await page.getByTestId('axes-reset').click();
+    await expect(controls(page).getByTestId('tgp-axis-button-square')).toBeChecked();
+    await controls(page).getByTestId('tgp-axes-reset').click();
     await expect(page.locator('html')).not.toHaveAttribute('data-tg-button');
     await expect.poll(async () => (await look(page)).buttonRadius).toBe(before.buttonRadius);
   });
@@ -317,9 +330,9 @@ test.describe('customize parts', () => {
   test('axes win over every theme in both modes, and reach theme scopes', async ({ page }) => {
     await pick(page, 'button', 'pill');
     for (const theme of ['Enterprise', 'Ember']) {
-      await page.getByTestId('theme-select').getByRole('radio', { name: theme }).check();
-      for (const mode of ['light', 'dark']) {
-        await page.getByTestId(`mode-${mode}`).click();
+      await themeRadio(page, theme).locator('..').click();
+      for (const value of ['light', 'dark']) {
+        await mode(page, value);
         await expect
           .poll(() => token(page, 'body', '--tg-button-radius'))
           .toBe(await token(page, 'body', '--tg-radius-full'));
@@ -350,7 +363,7 @@ test.describe('accessibility axes', () => {
     const body = await px(page, '#gallery', 'font-size');
     const h1 = await px(page, '#gallery h2', 'font-size');
     const radius = await token(page, 'body', '--tg-button-radius');
-    await page.getByTestId('axis-text-xl').check();
+    await controls(page).getByTestId('tgp-text-size').fill('3');
     await expect(page.locator('html')).toHaveAttribute('data-tg-text', 'xl');
     await expect.poll(() => px(page, '#gallery', 'font-size')).toBeCloseTo(body * 1.25, 1);
     expect(await px(page, '#gallery h2', 'font-size')).toBeGreaterThan(h1);
@@ -359,8 +372,8 @@ test.describe('accessibility axes', () => {
 
   test('system contrast and motion follow the OS setting without script', async ({ page }) => {
     const muted = await token(page, 'body', '--tg-color-muted-foreground');
-    await page.getByTestId('axis-contrast-system').check();
-    await page.getByTestId('axis-motion-system').check();
+    await choose(page, 'tgp-axis-contrast-system');
+    await choose(page, 'tgp-axis-motion-system');
     expect(await token(page, 'body', '--tg-color-muted-foreground')).toBe(muted);
     expect(await token(page, 'body', '--tg-motion-scale')).toBe('1');
     await page.emulateMedia({ contrast: 'more', reducedMotion: 'reduce' });
@@ -374,15 +387,15 @@ test.describe('accessibility axes', () => {
 test.describe('layout', () => {
   test('the controls column keeps its own look whatever the theme and axes', async ({ page }) => {
     const chrome = () =>
-      page.getByTestId('brand-apply').evaluate((el) => {
+      page.getByTestId('download-css').evaluate((el) => {
         const s = getComputedStyle(el);
         return [s.fontFamily, s.textTransform, s.borderTopLeftRadius, s.backgroundColor].join('|');
       });
     const before = await chrome();
-    await page.getByTestId('theme-select').getByRole('radio', { name: 'Prism' }).check();
-    await page.getByTestId('axis-button-caps').check();
-    await page.getByTestId('axis-font-mono').check();
-    await page.getByTestId('axis-radius-sharp').check();
+    await themeRadio(page, 'Prism').locator('..').click();
+    await choose(page, 'tgp-axis-button-caps');
+    await choose(page, 'tgp-axis-font-mono');
+    await choose(page, 'tgp-axis-radius-sharp');
     await expect(page.locator('html')).toHaveAttribute('data-tg-button', 'caps');
     // The preview changes…
     await expect
@@ -396,82 +409,97 @@ test.describe('layout', () => {
     expect(await chrome()).toBe(before);
   });
 
-  test('axis controls are generated from AXES, one group per axis', async ({ page }) => {
-    const groups = page.locator('#axes fieldset');
-    expect(await groups.count()).toBeGreaterThanOrEqual(10);
-    await expect(page.getByTestId('axis-vision-tritan')).toBeAttached();
-    // Grouped for people; axes with a system value offer "Follow system" (ADR 0022).
-    const a11y = page.getByTestId('axis-group-accessibility');
-    await expect(a11y.locator('legend')).toContainText(['Text size', 'Motion', 'Contrast']);
-    await expect(a11y.getByText('Follow system')).toHaveCount(2);
+  test('the controls are the end-user picker: looks, reading, then every part (ADR 0026)', async ({
+    page,
+  }) => {
+    const c = controls(page);
+    // Every axis but text size and colour vision (shown in Reading) is a fine-tune group.
+    expect(await c.locator('fieldset[data-axis]').count()).toBeGreaterThanOrEqual(10);
+    await expect(c.getByTestId('tgp-axis-vision-tritan')).toBeAttached();
+    await expect(c.getByTestId('tgp-group-accessibility').getByText('Like my device')).toHaveCount(
+      2,
+    );
+    // A style look sets several parts in one step; undo takes it back at once.
+    await choose(page, 'tgp-look-classic');
+    await expect(page.locator('html')).toHaveAttribute('data-tg-radius', 'sharp');
+    await expect(page.locator('html')).toHaveAttribute('data-tg-table', 'striped');
+    await c.getByTestId('tgp-undo').click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-tg-radius');
+    await expect(page.locator('html')).not.toHaveAttribute('data-tg-table');
     // The sidebar colour shows with the custom sidebar, and sets its colour.
-    await expect(page.getByTestId('nav-color')).toBeHidden();
-    await page.getByTestId('axis-nav-custom').check();
-    await page.getByTestId('nav-color').fill('#14532d');
+    await expect(c.getByTestId('tgp-nav-hex')).toBeHidden();
+    await choose(page, 'tgp-axis-nav-custom');
+    await c.getByTestId('tgp-nav-hex').fill('#14532d');
+    await c.getByTestId('tgp-nav-hex').press('Enter');
     await expect(page.locator('html')).toHaveAttribute('data-tg-nav', 'custom');
-    await expect(page.getByTestId('axis-nav-custom')).toBeChecked();
+    await expect(c.getByTestId('tgp-axis-nav-custom')).toBeChecked();
     await expect
       .poll(() => page.locator('.app-side').evaluate((el) => getComputedStyle(el).backgroundColor))
       .toBe('rgb(20, 83, 45)');
   });
 
   test('brand colour and generator options build the custom theme', async ({ page }) => {
-    await page.getByTestId('brand-hex').fill('#0f766e');
-    await page.getByTestId('brand-apply').click();
+    const c = controls(page);
+    await c.getByTestId('tgp-hex').fill('#0f766e');
+    await c.getByTestId('tgp-hex').press('Enter');
     await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'custom');
     await expect.poll(() => token(page, '#gallery', '--tg-color-primary')).toBe('#0f766e');
     const background = await token(page, '#gallery', '--tg-color-background');
-    await page.getByTestId('brand-neutral-on').check();
-    await page.getByTestId('brand-neutral').fill('#a16207');
+    await c.getByTestId('tgp-neutral').fill('#a16207');
+    await c.getByTestId('tgp-neutral').press('Enter');
     await expect.poll(() => token(page, '#gallery', '--tg-color-background')).not.toBe(background);
-    await page.getByTestId('brand-variant-mono').check();
+    await c.getByTestId('tgp-variant').selectOption('mono');
     await expect.poll(() => token(page, '#gallery', '--tg-color-primary')).not.toBe('#0f766e');
     // The colour swatches read the derived colours live.
     await expect(page.getByTestId('color-swatches')).toContainText('chart.8');
     await expect(page.getByTestId('color-swatches').locator('code').first()).toHaveText(/^#/);
 
-    await page.getByTestId('reset-all').click();
+    await c.getByTestId('tgp-reset-all').click();
     await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'minimal');
     await expect(page.locator('html')).not.toHaveAttribute('data-tg-nav');
   });
 
-  test('share codes, links, undo/redo and saved looks (ADR 0023)', async ({ page }) => {
-    await page.getByTestId('theme-select').getByRole('radio', { name: 'Grove' }).check();
-    await page.getByTestId('axis-button-pill').check();
-    const code = await page.getByTestId('share-code').textContent();
+  test('share codes, links, undo/redo and saved looks (ADR 0023)', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const c = controls(page);
+    await themeRadio(page, 'Grove').locator('..').click();
+    await choose(page, 'tgp-axis-button-pill');
+    await c.getByTestId('tgp-copy-code').click();
+    const code = await page.evaluate(() => navigator.clipboard.readText());
     expect(code).toMatch(/^tg1\./);
 
     // Undo and redo walk the history.
-    await page.getByTestId('undo').click();
+    await c.getByTestId('tgp-undo').click();
     await expect(page.locator('html')).not.toHaveAttribute('data-tg-button');
-    await page.getByTestId('redo').click();
+    await c.getByTestId('tgp-redo').click();
     await expect(page.locator('html')).toHaveAttribute('data-tg-button', 'pill');
 
     // Saved looks.
-    await page.getByTestId('preset-name').fill('Forest pill');
-    await page.getByTestId('preset-form').getByRole('button', { name: 'Save' }).click();
-    await page.getByTestId('reset-all').click();
+    await c.getByTestId('tgp-look-name').fill('Forest pill');
+    await c.getByTestId('tgp-look-save').click();
+    await c.getByTestId('tgp-reset-all').click();
     await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'minimal');
-    await page.getByRole('button', { name: 'Apply Forest pill' }).click();
+    await c.getByRole('button', { name: 'Apply: Forest pill' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'grove');
     await expect(page.locator('html')).toHaveAttribute('data-tg-button', 'pill');
 
-    // Pasting a code; a bad one is refused.
-    await page.getByTestId('reset-all').click();
-    await page.getByTestId('import-code').fill('nonsense');
-    await page.getByTestId('import-form').getByRole('button', { name: 'Apply' }).click();
-    await expect(page.getByTestId('import-status')).toContainText('not a ThemeGraft settings code');
-    await page.getByTestId('import-code').fill(code!);
-    await page.getByTestId('import-form').getByRole('button', { name: 'Apply' }).click();
+    // Pasting a code; a bad one is refused, a good one is previewed until kept.
+    await c.getByTestId('tgp-reset-all').click();
+    await c.getByTestId('tgp-paste').fill('nonsense');
+    await c.getByTestId('tgp-paste-apply').click();
+    await expect(c.getByTestId('tgp-paste-error')).toContainText('not a ThemeGraft code');
+    await c.getByTestId('tgp-paste').fill(code);
+    await c.getByTestId('tgp-paste-apply').click();
     await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'grove');
+    await c.getByTestId('tgp-keep').click();
 
     // A ?tg= link previews the look until it is kept.
-    await page.getByTestId('reset-all').click();
+    await c.getByTestId('tgp-reset-all').click();
     await page.goto(`/?tg=${code}`);
     await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'grove');
-    await expect(page.getByTestId('shared-preview')).toBeVisible();
-    await page.getByTestId('shared-keep').click();
-    await expect(page.getByTestId('shared-preview')).toBeHidden();
+    await expect(c.getByTestId('tgp-preview')).toBeVisible();
+    await c.getByTestId('tgp-keep').click();
+    await expect(c.getByTestId('tgp-preview')).toBeHidden();
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'grove');
   });
@@ -484,7 +512,7 @@ test.describe('layout', () => {
     await open.click();
     await expect(open).toHaveAttribute('aria-expanded', 'true');
     await expect(panel).toBeInViewport();
-    await page.getByTestId('mode-dark').click();
+    await mode(page, 'dark');
     await expect(page.locator('html')).toHaveAttribute('data-tg-mode', 'dark');
     await page.keyboard.press('Escape');
     await expect(open).toHaveAttribute('aria-expanded', 'false');
