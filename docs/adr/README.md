@@ -25,3 +25,4 @@ One short file per decision: context, decision, alternatives, consequences. Stat
 | [0019](0019-component-library-integrations.md) | Tailwind CSS, Angular Material and PrimeNG integrations      | Accepted                  |
 | [0020](0020-theme-personality-tokens.md)       | Theme personality: typography, density and component tokens  | Accepted                  |
 | [0021](0021-customization-axes.md)             | Customization axes: change one part without changing a theme | Accepted                  |
+| [0024](0024-colour-generator-charts-vision.md) | Colour: generator options, charts, colour vision, sidebar    | Accepted                  |

@@ -18,6 +18,11 @@ const KNOWN = new Set<string>([
   ...DERIVED_TOKENS.map((d) => d.path),
   ...DERIVED_COLORS.map((d) => d.path),
   'radius.full',
+  // Optional status roles of the contract (§2a) that the `vision` axis swaps.
+  'color.success',
+  'color.successForeground',
+  'color.warning',
+  'color.warningForeground',
 ]);
 const presets = () =>
   AXIS_NAMES.flatMap((axis) =>
@@ -59,6 +64,8 @@ describe('axis presets', () => {
     for (const { tokens } of presets()) {
       for (const css of Object.values(tokens)) {
         for (const [, name] of axisValueCss(css).matchAll(/var\((--tg-[a-z0-9-]+)/g)) {
+          // `nav: custom` reads runtime variables set by `setNavColor`, with theme fallbacks.
+          if (name!.startsWith('--tg-nav-custom-')) continue;
           expect(vars).toContain(name);
         }
       }
@@ -83,7 +90,8 @@ describe('axesCss', () => {
 
   it('outweighs a compiled theme in any mode, on the element and in nested scopes', () => {
     const selectors = [...css.matchAll(/^([^{}\n]+)\{$/gm)].map((m) => m[1]!.trim());
-    expect(selectors.length).toBe(presets().length);
+    // An empty preset (`vision: default`) needs no rule.
+    expect(selectors.length).toBe(presets().filter((p) => Object.keys(p.tokens).length).length);
     const themeDark = '[data-tg-theme="x"][data-tg-mode="dark"]';
     for (const list of selectors) {
       const [self, nested] = list.split(/,\s*/);
@@ -247,5 +255,47 @@ describe('<tg-theme-picker> Customize', () => {
     document.body.replaceChildren();
     const hidden = mount({ axes: 'none' }).picker;
     expect(hidden.querySelector('[data-testid="tgp-customize"]')).toBeNull();
+  });
+});
+
+describe('colour vision and custom sidebar colour (ADR 0024)', () => {
+  afterEach(clearHtml);
+
+  it('vision presets swap status roles and chart order; default adds no rule', () => {
+    const css = axesCss();
+    expect(css).toContain('--tg-color-success: var(--tg-color-protan-deutan-success);');
+    expect(css).toContain('--tg-color-danger-subtle: var(--tg-color-tritan-danger-subtle);');
+    expect(css).toContain('--tg-color-chart-1: var(--tg-color-tritan-chart-1);');
+    expect(css).not.toContain('[data-tg-vision="default"]');
+    expect(isAxisValue('vision', 'protan-deutan')).toBe(true);
+  });
+
+  it('setNavColor paints the sidebar variables, selects nav: custom, stores and restores', () => {
+    const store = storage();
+    const env = { document, storage: store };
+    const runtime = createRuntime({ env, defaultTheme: 'minimal', themes: ['minimal'] });
+    const personalizer = createPersonalizer(runtime, { env });
+    const seen = vi.fn();
+    personalizer.subscribe(seen);
+    personalizer.setNavColor('#0F172A');
+    expect(personalizer.getNavColor()).toBe('#0f172a');
+    expect(html().getAttribute('data-tg-nav')).toBe('custom');
+    expect(html().style.getPropertyValue('--tg-nav-custom-background')).toBe('#0f172a');
+    expect(html().style.getPropertyValue('--tg-nav-custom-active-foreground')).not.toBe('');
+    expect(JSON.parse(store.data.get('tg:nav')!)).toEqual({ color: '#0f172a' });
+    expect(seen).toHaveBeenCalled();
+    runtime.destroy();
+    clearHtml();
+
+    const again = createRuntime({ env, defaultTheme: 'minimal', themes: ['minimal'] });
+    const restored = createPersonalizer(again, { env });
+    expect(restored.getNavColor()).toBe('#0f172a');
+    expect(html().getAttribute('data-tg-nav')).toBe('custom');
+    expect(html().style.getPropertyValue('--tg-nav-custom-background')).toBe('#0f172a');
+    expect(() => restored.setNavColor('navy')).toThrow(/not a colour/);
+    restored.setNavColor(null);
+    expect(restored.getNavColor()).toBeNull();
+    expect(html().hasAttribute('data-tg-nav')).toBe(false);
+    expect(html().style.getPropertyValue('--tg-nav-custom-background')).toBe('');
   });
 });

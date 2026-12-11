@@ -212,20 +212,31 @@ Returns the JavaScript to put in a `<script>` in `<head>`. See [SSR and no flash
 See [Let users personalize the theme](/guide/personalize).
 
 ```ts
-function themeFromColor(color: string, options?: { id?: string; name?: string }): ThemeDocument;
-function themeCssFromColor(color: string, options?: { id?: string; name?: string }): string;
+function themeFromColor(color: string, options?: ThemeFromColorOptions): ThemeDocument;
+function themeCssFromColor(color: string, options?: ThemeFromColorOptions): string;
+function navColorTokens(color: string): NavColorTokens; // the eight nav.* colours, AA
+interface ThemeFromColorOptions {
+  id?: string;
+  name?: string;
+  neutral?: string; // own grey / base colour for neutrals
+  contrast?: 'standard' | 'medium' | 'high';
+  variant?: 'tonal' | 'vibrant' | 'neutral' | 'mono';
+  saturation?: number; // 0–2
+}
 function createPersonalizer(runtime: ThemeRuntime, options?: PersonalizerOptions): Personalizer;
 function pickerController(runtime, personalizer, themes: readonly string[]): ThemePickerController;
 ```
 
 `themeFromColor` and `themeCssFromColor` are also exported from `@themegraft/core`. The id defaults to `CUSTOM_THEME_ID` (`'custom'`).
 
-| `Personalizer` member | What it does                                                                  |
-| --------------------- | ----------------------------------------------------------------------------- |
-| `themeId`             | id of the generated theme (must be in the runtime's `themes`)                 |
-| `getColor()`          | last brand colour as `#rrggbb`, or `null`                                     |
-| `setColor(color)`     | generates and injects the CSS, stores it under `tg:brand`, switches the theme |
-| `subscribe(listener)` | called with the new colour; returns an unsubscribe function                   |
-| `destroy()`           | drops listeners                                                               |
+| `Personalizer` member | What it does                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| `themeId`             | id of the generated theme (must be in the runtime's `themes`)                               |
+| `getColor()`          | last brand colour as `#rrggbb`, or `null`                                                   |
+| `setColor(color)`     | generates and injects the CSS, stores it under `tg:brand`, switches the theme               |
+| `getNavColor()`       | custom sidebar colour as `#rrggbb`, or `null`                                               |
+| `setNavColor(color)`  | sets `--tg-nav-custom-*` on `<html>`, stores `tg:nav`, selects `nav: custom`; `null` clears |
+| `subscribe(listener)` | called with the new colour; returns an unsubscribe function                                 |
+| `destroy()`           | drops listeners                                                                             |
 
-`PersonalizerOptions`: `themeId`, `env`, `storage` (`null` turns persistence off), `storageKey` (default `tg:brand`) and `defaultColor` (used when the custom theme is restored without a colour; default `#6d5efc`).
+`PersonalizerOptions`: `themeId`, `env`, `storage` (`null` turns persistence off), `storageKey` (default `tg:brand`), `navStorageKey` (default `tg:nav`) and `defaultColor` (used when the custom theme is restored without a colour; default `#6d5efc`).

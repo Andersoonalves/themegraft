@@ -82,6 +82,13 @@ describe('themegraft MCP server', () => {
     const create = (await c.listTools()).tools.find((t) => t.name === 'create_theme')!;
     expect(create.description).toMatch(/color\.primaryForeground/);
     expect(create.description).toMatch(/fontFamily/);
+    // Computed colour roles of ADR 0024 are listed where a theme is written.
+    const compose = (await c.listTools()).tools.find((t) => t.name === 'compose_theme')!;
+    for (const d of [create.description, compose.description]) {
+      expect(d).toMatch(/color\.chart\.1 … color\.chart\.8/);
+      expect(d).toMatch(/color\.protanDeutan\.\* \(protan\/deutan\)/);
+      expect(d).toMatch(/successSubtleForeground/);
+    }
     const uris = (await c.listResources()).resources.map((r) => r.uri);
     expect(uris).toContain('themegraft://themes/minimal');
     expect(uris).toContain('themegraft://contract');

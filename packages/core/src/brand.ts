@@ -1,30 +1,68 @@
 // One brand colour in, a contract-complete theme out (ADR 0018). Deterministic and browser-safe:
 // no zod, no DOM, so `@themegraft/core/personalize` can run it in the page on every pick.
 import {
+  BLACK,
   WHITE,
   bestText,
   contrastRatio,
   ensureContrast,
+  isDark,
   fromOklch,
+  mix,
   parseColor,
+  readableOn,
+  solidPair,
   toHex,
   toOklch,
   withLightness,
   type Rgb,
 } from './color.js';
 import { compileCss } from './compile.js';
-import { deriveColors } from './derived-colors.js';
+import { deriveColors, readableOnAll } from './derived-colors.js';
 import { CONTRAST_PAIRS, EXTENSION_KEY, THEME_ID_PATTERN, THEME_MODES } from './constants.js';
 import type { ResolvedTheme, ThemeDocument, ThemeMode, TokenType } from './types.js';
 
 /** Theme id `themeFromColor` and the personalizer use when none is given. */
 export const CUSTOM_THEME_ID = 'custom';
 
+/** How far `themeFromColor` pushes text from its background (ADR 0024). */
+export type ThemeContrast = 'standard' | 'medium' | 'high';
+/** Colour scheme style of a generated theme (ADR 0024). */
+export type ThemeVariant = 'tonal' | 'vibrant' | 'neutral' | 'mono';
+
+/** Contrast `themeFromColor` reaches for text pairs and for non-text pairs (focus, borders). */
+export const THEME_CONTRAST_LEVELS = {
+  standard: { text: 4.5, ui: 3 },
+  medium: { text: 6, ui: 3 },
+  high: { text: 7, ui: 4.5 },
+} as const satisfies Record<ThemeContrast, { text: number; ui: number }>;
+/** Allowed `variant` values, default first. */
+export const THEME_VARIANTS = ['tonal', 'vibrant', 'neutral', 'mono'] as const;
+
 export interface ThemeFromColorOptions {
   /** Theme id (lowercase `[a-z0-9-]`). Default `custom`. */
   id?: string;
   /** Display name. Default `Custom`. */
   name?: string;
+  /**
+   * Colour whose hue and tint the neutrals take (backgrounds, surfaces, borders, text), e.g. a
+   * warm grey. Its chroma is capped at 0.04 so neutrals stay neutral. Default: a whisper of the
+   * brand hue (`tonal`, `vibrant`) or pure grey (`neutral`, `mono`).
+   */
+  neutral?: string;
+  /**
+   * `standard` (default): WCAG 2.2 AA, 4.5:1 text, 3:1 focus ring. `medium`: 6:1 text. `high`:
+   * 7:1 text (AAA), 4.5:1 focus ring, borders at 3:1 on surface and background.
+   */
+  contrast?: ThemeContrast;
+  /**
+   * `tonal` (default): the brand as given, faintly tinted neutrals. `vibrant`: richer brand and
+   * accent, more tinted neutrals. `neutral`: muted brand on pure greys. `mono`: black/white
+   * primary on pure greys (status colours keep their hues).
+   */
+  variant?: ThemeVariant;
+  /** Multiplies the brand colour's chroma, 0 (grey) to 2. Default 1. */
+  saturation?: number;
 }
 
 type Mode = ThemeMode;
@@ -172,46 +210,52 @@ type Role = (typeof COLOR_ROLES)[number];
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const AA = 4.5;
 
-/**
- * A filled colour and its text, AA guaranteed. Keeps `c` when white or a deep ink of the same hue
- * already reads on it; otherwise moves its lightness the shortest way that makes one of them read.
- */
-function solid(c: Rgb): [fill: Rgb, text: Rgb] {
-  const ink = withLightness(c, 0.2, 0.04);
-  const { l } = toOklch(c);
-  let best: [Rgb, Rgb, number] | undefined;
-  for (const [text, dir] of [
-    [WHITE, -1],
-    [ink, 1],
-  ] as const) {
-    for (let step = 0; step <= 100; step++) {
-      const next = l + dir * step * 0.005;
-      if (next < 0 || next > 1) break;
-      const fill = step === 0 ? c : withLightness(c, next);
-      if (contrastRatio(text, fill) >= AA + 0.02) {
-        if (!best || step < best[2]) best = [fill, text, step];
-        break;
-      }
-    }
-  }
-  return best ? [best[0], best[1]] : [c, bestText(c)];
+interface Recipe {
+  brand: Rgb;
+  neutral: Rgb | undefined;
+  contrast: ThemeContrast;
+  variant: ThemeVariant;
+  saturation: number;
 }
 
-const ensure = ensureContrast;
-
-function palette(brand: Rgb, mode: Mode): Record<Role, Rgb> {
-  const { c, h } = toOklch(brand);
+function palette(r: Recipe, mode: Mode): Record<Role, Rgb> {
+  const { l: brandL, h } = toOklch(r.brand);
+  const c = toOklch(r.brand).c * r.saturation;
   const dark = mode === 'dark';
-  // Neutrals carry a whisper of the brand hue, never enough to read as a colour of their own.
-  const n = Math.min(c * 0.14, dark ? 0.02 : 0.014);
-  const tone = (l: number, chroma: number, hue = h) => fromOklch({ l, c: chroma, h: hue });
-  const brandL = toOklch(brand).l;
+  const { text: T, ui: U } = THEME_CONTRAST_LEVELS[r.contrast];
+  const tinted = r.variant === 'tonal' || r.variant === 'vibrant';
+  // Neutrals carry a whisper of the brand hue (more in `vibrant`), never enough to read as a
+  // colour of their own; or the hue of the `neutral` colour; or nothing.
+  const ref = r.neutral && toOklch(r.neutral);
+  const nh = ref ? ref.h : h;
+  const n = ref
+    ? Math.min(ref.c, 0.04)
+    : !tinted
+      ? 0
+      : r.variant === 'vibrant'
+        ? Math.min(c * 0.3, dark ? 0.035 : 0.025)
+        : Math.min(c * 0.14, dark ? 0.02 : 0.014);
+  const tone = (l: number, chroma: number, hue = nh) => fromOklch({ l, c: chroma, h: hue });
+  const brandC =
+    r.variant === 'vibrant' ? c * 1.3 : r.variant === 'neutral' ? Math.min(c, 0.06) : c;
+  const brand = brandC === toOklch(r.brand).c ? r.brand : fromOklch({ l: brandL, c: brandC, h });
   // On dark backgrounds a deep brand colour would sink: lift it into a readable band.
-  const base = dark ? withLightness(brand, clamp(brandL, 0.62, 0.8)) : brand;
-  const [primary, primaryForeground] = solid(base);
-  const [danger, dangerForeground] = solid(tone(dark ? 0.66 : 0.55, 0.2, 27));
-  const [success, successForeground] = solid(tone(dark ? 0.72 : 0.52, 0.15, 150));
-  const [warning, warningForeground] = solid(tone(dark ? 0.82 : 0.8, 0.16, 75));
+  const base =
+    r.variant === 'mono'
+      ? tone(dark ? 0.92 : 0.24, n)
+      : dark
+        ? withLightness(brand, clamp(brandL, 0.62, 0.8))
+        : brand;
+  const [primary, primaryForeground] = solidPair(base, T);
+  const [danger, dangerForeground] = solidPair(tone(dark ? 0.66 : 0.55, 0.2, 27), T);
+  const [success, successForeground] = solidPair(tone(dark ? 0.72 : 0.52, 0.15, 150), T);
+  const [warning, warningForeground] = solidPair(tone(dark ? 0.82 : 0.8, 0.16, 75), T);
+  const accent =
+    r.variant === 'mono'
+      ? tone(dark ? 0.7 : 0.45, n)
+      : tone(toOklch(primary).l, brandC, (h + (r.variant === 'vibrant' ? 60 : 40)) % 360);
+  const roles = { primary, primaryForeground, danger, dangerForeground, focusRing: primary };
+  const status = { accent, success, successForeground, warning, warningForeground };
   const p: Record<Role, Rgb> = dark
     ? {
         background: tone(0.16, n * 0.8),
@@ -221,59 +265,82 @@ function palette(brand: Rgb, mode: Mode): Record<Role, Rgb> {
         foreground: tone(0.96, n * 0.5),
         surfaceForeground: tone(0.96, n * 0.5),
         mutedForeground: tone(0.74, n),
-        primary,
-        primaryForeground,
-        danger,
-        dangerForeground,
-        focusRing: primary,
-        accent: tone(toOklch(primary).l, c, (h + 40) % 360),
-        success,
-        successForeground,
-        warning,
-        warningForeground,
+        ...roles,
+        ...status,
       }
     : {
         background: tone(0.985, n * 0.5),
-        surface: WHITE,
+        surface: n === 0 || !ref ? WHITE : tone(0.995, n * 0.3),
         muted: tone(0.955, n),
         border: tone(0.905, n * 1.2),
         foreground: tone(0.22, n * 1.5),
         surfaceForeground: tone(0.22, n * 1.5),
         mutedForeground: tone(0.5, n * 1.5),
-        primary,
-        primaryForeground,
-        danger,
-        dangerForeground,
-        focusRing: primary,
-        accent: tone(toOklch(primary).l, c, (h + 40) % 360),
-        success,
-        successForeground,
-        warning,
-        warningForeground,
+        ...roles,
+        ...status,
       };
-  // Contract pairs (WCAG 2.2 AA): move the text side; two passes settle pairs that share it.
+  // Contract pairs (WCAG 2.2 AA, or the `contrast` level): move the text side; two passes settle
+  // pairs that share it.
   for (let pass = 0; pass < 2; pass++) {
     for (const pair of CONTRAST_PAIRS) {
       const fg = pair.foreground.slice(6) as Role;
       const bg = pair.background.slice(6) as Role;
-      p[fg] = ensure(p[fg], p[bg], pair.min);
+      p[fg] = ensureContrast(p[fg], p[bg], pair.min >= 4.5 ? T : U);
+    }
+    if (r.contrast === 'high') {
+      p.border = ensureContrast(p.border, p.surface, 3);
+      p.border = ensureContrast(p.border, p.background, 3);
     }
   }
   return p;
 }
 
-const derived = (p: Record<Role, Rgb>) =>
-  deriveColors(Object.fromEntries(COLOR_ROLES.map((r) => [`color.${r}`, p[r]])));
+function recipeOf(brand: Rgb, options: ThemeFromColorOptions): Recipe {
+  const neutral = options.neutral === undefined ? undefined : parseColor(options.neutral);
+  if (options.neutral !== undefined && !neutral) {
+    throw new TypeError(
+      `neutral "${options.neutral}" is not a colour; use #rgb, #rrggbb or rgb().`,
+    );
+  }
+  const contrast = options.contrast ?? 'standard';
+  if (!Object.prototype.hasOwnProperty.call(THEME_CONTRAST_LEVELS, contrast)) {
+    throw new TypeError(`Unknown contrast "${String(contrast)}"; use standard, medium or high.`);
+  }
+  const variant = options.variant ?? 'tonal';
+  if (!(THEME_VARIANTS as readonly string[]).includes(variant)) {
+    throw new TypeError(`Unknown variant "${String(variant)}"; use ${THEME_VARIANTS.join(', ')}.`);
+  }
+  const saturation = options.saturation ?? 1;
+  if (typeof saturation !== 'number' || !(saturation >= 0 && saturation <= 2)) {
+    throw new TypeError(`saturation must be a number from 0 to 2, not ${String(saturation)}.`);
+  }
+  return {
+    brand: { ...brand, a: 1 },
+    neutral: neutral && { ...neutral, a: 1 },
+    contrast,
+    variant,
+    saturation,
+  };
+}
+
+const derived = (p: Record<Role, Rgb>, contrast: ThemeContrast) =>
+  deriveColors(
+    Object.fromEntries(COLOR_ROLES.map((r) => [`color.${r}`, p[r]])),
+    THEME_CONTRAST_LEVELS[contrast].text,
+  );
 
 function resolved(color: string, options: ThemeFromColorOptions): ResolvedTheme {
   const brand = parseColor(color);
   if (!brand) throw new TypeError(`"${color}" is not a colour; use #rgb, #rrggbb or rgb().`);
   const id = options.id ?? CUSTOM_THEME_ID;
   if (!THEME_ID_PATTERN.test(id)) throw new TypeError(`Invalid theme id "${id}".`);
-  const opaque = { ...brand, a: 1 };
-  const colors = { light: palette(opaque, 'light'), dark: palette(opaque, 'dark') };
+  const recipe = recipeOf(brand, options);
+  const colors = { light: palette(recipe, 'light'), dark: palette(recipe, 'dark') };
   // Optional roles (ADR 0021), computed as resolveTheme would for a theme that leaves them out.
-  const extras = { light: derived(colors.light), dark: derived(colors.dark) };
+  const extras = {
+    light: derived(colors.light, recipe.contrast),
+    dark: derived(colors.dark, recipe.contrast),
+  };
   return {
     id,
     meta: {
@@ -309,6 +376,54 @@ function resolved(color: string, options: ThemeFromColorOptions): ResolvedTheme 
         };
       }),
     ],
+  };
+}
+
+/** Sidebar tokens `navColorTokens` returns, in the order the `nav` axis `custom` preset reads them. */
+export const NAV_COLOR_TOKENS = [
+  'nav.background',
+  'nav.foreground',
+  'nav.mutedForeground',
+  'nav.border',
+  'nav.hoverBackground',
+  'nav.activeBackground',
+  'nav.activeForeground',
+  'nav.activeIndicator',
+] as const;
+export type NavColorTokens = Record<(typeof NAV_COLOR_TOKENS)[number], string>;
+
+/**
+ * Sidebar colours for any background colour (ADR 0024): text, muted text, border, hover and
+ * active item, all readable at WCAG AA (text and muted text on the background, the hover and the
+ * active item; active text on the active item; indicator at 3:1). Same in light and dark mode.
+ * Feed them to the `nav: custom` axis with `personalizer.setNavColor(hex)`.
+ */
+export function navColorTokens(color: string): NavColorTokens {
+  const parsed = parseColor(color);
+  if (!parsed) throw new TypeError(`"${color}" is not a colour; use #rgb, #rrggbb or rgb().`);
+  const bg = { ...parsed, a: 1 };
+  const soft = readableOn(bg);
+  const fg = contrastRatio(soft, bg) >= AA ? soft : bestText(bg);
+  // Hover and active items shade toward the text, or away from it on mid-tone colours where
+  // that would cost the text its contrast.
+  const shade = (t: number) => {
+    const toward = mix(bg, fg, t);
+    return contrastRatio(fg, toward) >= AA ? toward : mix(bg, isDark(fg) ? WHITE : BLACK, t);
+  };
+  const hover = shade(0.08);
+  const active = shade(0.14);
+  const softer = readableOnAll(mix(fg, bg, 0.28), [bg, hover]);
+  // On mid-tone colours only the text itself reads: muted text then equals it.
+  const muted = [bg, hover].every((b) => contrastRatio(softer, b) >= AA) ? softer : fg;
+  return {
+    'nav.background': toHex(bg),
+    'nav.foreground': toHex(fg),
+    'nav.mutedForeground': toHex(muted),
+    'nav.border': toHex(mix(bg, fg, 0.12)),
+    'nav.hoverBackground': toHex(hover),
+    'nav.activeBackground': toHex(active),
+    'nav.activeForeground': toHex(fg),
+    'nav.activeIndicator': toHex(ensureContrast(fg, active, 3)),
   };
 }
 

@@ -72,6 +72,15 @@
   --color-text-3: var(--tg-color-text3, var(--tg-color-muted-foreground));
   --color-inverse: var(--tg-color-inverse-surface, var(--tg-color-foreground));
   --color-inverse-foreground: var(--tg-color-inverse-foreground, var(--tg-color-background));
+  /* Chart colours (ADR 0024): `bg-chart-1`, `text-chart-2`, `fill-chart-3`, `stroke-chart-8`. */
+  --color-chart-1: var(--tg-color-chart-1, var(--tg-color-primary));
+  --color-chart-2: var(--tg-color-chart-2, var(--tg-color-accent, var(--tg-color-primary)));
+  --color-chart-3: var(--tg-color-chart-3, var(--tg-color-success, var(--tg-color-primary)));
+  --color-chart-4: var(--tg-color-chart-4, var(--tg-color-warning, var(--tg-color-danger)));
+  --color-chart-5: var(--tg-color-chart-5, var(--tg-color-danger));
+  --color-chart-6: var(--tg-color-chart-6, var(--tg-color-info, var(--tg-color-primary)));
+  --color-chart-7: var(--tg-color-chart-7, var(--tg-color-muted-foreground));
+  --color-chart-8: var(--tg-color-chart-8, var(--tg-color-foreground));
   /* App shell / sidebar (ADR 0021): `bg-nav`, `text-nav-foreground`, `bg-nav-active`… */
   --color-nav: var(--tg-nav-background, var(--tg-color-surface));
   --color-nav-foreground: var(--tg-nav-foreground, var(--tg-color-surface-foreground));

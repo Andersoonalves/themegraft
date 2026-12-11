@@ -6,6 +6,8 @@ import {
   isDark,
   parseColor,
   readableOn,
+  simulateCvd,
+  solidPair,
   toHex,
   toOklch,
   withLightness,
@@ -51,5 +53,26 @@ describe('colour toolkit', () => {
     expect(isDark(c('#f8fafc'))).toBe(false);
     expect(toHex(readableOn(c('#1d4ed8')))).toBe('#ffffff');
     expect(contrastRatio(readableOn(c('#facc15')), c('#facc15'))).toBeGreaterThan(7);
+  });
+
+  it('simulates colour-vision deficiency (Machado 2009)', () => {
+    for (const kind of ['protan', 'deutan', 'tritan'] as const) {
+      expect(simulateCvd(c('#ffffff'), kind)).toEqual(c('#ffffff'));
+      expect(simulateCvd(c('#000000'), kind)).toEqual(c('#000000'));
+    }
+    const [red, green] = [c('#d73a49'), c('#28a745')];
+    expect(deltaE(red, green)).toBeGreaterThan(25);
+    expect(deltaE(simulateCvd(red, 'deutan'), simulateCvd(green, 'deutan'))).toBeLessThan(12);
+    expect(deltaE(simulateCvd(red, 'tritan'), simulateCvd(green, 'tritan'))).toBeGreaterThan(20);
+  });
+
+  it('makes a fill and its text at the asked contrast', () => {
+    for (const hex of ['#facc15', '#2563eb', '#808080', '#00ff00']) {
+      for (const min of [4.5, 7]) {
+        const [fill, text] = solidPair(c(hex), min);
+        expect(contrastRatio(fill, text)).toBeGreaterThanOrEqual(min);
+      }
+    }
+    expect(solidPair(c('#1d4ed8'))[0]).toEqual(c('#1d4ed8'));
   });
 });

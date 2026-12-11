@@ -1,6 +1,7 @@
 // End-user personalization at runtime (ADR 0018): a theme generated from a brand colour, applied
 // by injecting its CSS, persisted next to the runtime's choice. Safe to import on a server.
-import { CUSTOM_THEME_ID, themeCssFromColor } from './brand.js';
+import { CUSTOM_THEME_ID, NAV_COLOR_TOKENS, navColorTokens, themeCssFromColor } from './brand.js';
+import { navCustomVar } from './axes.js';
 import { parseColor, toHex } from './color.js';
 import { CUSTOM_STYLE_ID, STORAGE_KEYS } from './constants.js';
 import { browserEnv, type RuntimeEnv, type StorageLike } from './env.js';
@@ -10,9 +11,14 @@ import type { ModePreference, ThemeMode } from './types.js';
 
 export {
   CUSTOM_THEME_ID,
+  NAV_COLOR_TOKENS,
+  navColorTokens,
   themeCssFromColor,
   themeFromColor,
+  type NavColorTokens,
+  type ThemeContrast,
   type ThemeFromColorOptions,
+  type ThemeVariant,
 } from './brand.js';
 
 export { CUSTOM_STYLE_ID } from './constants.js';
@@ -28,6 +34,8 @@ export interface PersonalizerOptions {
   storage?: StorageLike | null;
   /** Default `tg:brand` (must match the anti-flash snippet's `customTheme` key). */
   storageKey?: string;
+  /** Where the sidebar colour is kept. Default `tg:nav`. */
+  navStorageKey?: string;
   /** Colour used when the custom theme is active but none is stored. */
   defaultColor?: string;
 }
@@ -38,6 +46,14 @@ export interface Personalizer {
   getColor(): string | null;
   /** Generates the theme for `color`, applies it, stores it and switches the runtime to it. */
   setColor(color: string): void;
+  /** Custom sidebar colour (`#rrggbb`), or `null` when none is set. */
+  getNavColor(): string | null;
+  /**
+   * Gives the sidebar this colour (ADR 0024): sets the `navColorTokens(color)` variables on
+   * `<html>`, stores the colour and selects the `nav: custom` axis. `null` clears it and puts the
+   * `nav` axis back to the theme.
+   */
+  setNavColor(color: string | null): void;
   subscribe(listener: (color: string | null) => void): () => void;
   destroy(): void;
 }
@@ -92,6 +108,27 @@ export function createPersonalizer(
     }
   };
 
+  const navKey = options.navStorageKey ?? STORAGE_KEYS.nav;
+  let navColor: string | null = null;
+  try {
+    navColor =
+      normalizeColor(
+        (JSON.parse(storage?.getItem(navKey) ?? 'null') as { color?: unknown })?.color,
+      ) ?? null;
+  } catch {
+    // Unreadable stored colour: no custom sidebar.
+  }
+  const paintNav = () => {
+    const style = doc?.documentElement.style;
+    if (!style) return;
+    const tokens = navColor ? navColorTokens(navColor) : undefined;
+    for (const path of NAV_COLOR_TOKENS) {
+      if (tokens) style.setProperty(navCustomVar(path), tokens[path]);
+      else style.removeProperty(navCustomVar(path));
+    }
+  };
+  if (navColor) paintNav();
+
   if (color) apply(color);
   else if (runtime.getTheme() === themeId) {
     color = normalizeColor(options.defaultColor) ?? DEFAULT_BRAND_COLOR;
@@ -108,6 +145,21 @@ export function createPersonalizer(
       runtime.setTheme(themeId);
       if (next === color) return;
       color = next;
+      for (const listener of listeners) listener(color);
+    },
+    getNavColor: () => navColor,
+    setNavColor(input) {
+      const next = input === null ? null : normalizeColor(input);
+      if (next === undefined)
+        throw new TypeError(`"${String(input)}" is not a colour; use #rrggbb.`);
+      navColor = next;
+      paintNav();
+      try {
+        storage?.setItem(navKey, JSON.stringify({ color: next }));
+      } catch {
+        // Quota or blocked storage: the colour still applies for this page.
+      }
+      runtime.setAxis('nav', next ? 'custom' : null);
       for (const listener of listeners) listener(color);
     },
     subscribe(listener) {
