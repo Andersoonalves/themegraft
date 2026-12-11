@@ -45,6 +45,9 @@ describe('server (Node, no DOM globals)', () => {
               provideThemeGraft({
                 themes: ['minimal', 'midnight', 'enterprise', 'custom'],
                 defaultTheme: 'minimal',
+                // Server hydration renders the user's mode; the URL is never read here.
+                initialState: { mode: 'dark' },
+                urlParam: 'tg',
               }),
             ],
           },
@@ -54,7 +57,7 @@ describe('server (Node, no DOM globals)', () => {
     );
     vi.unstubAllGlobals();
 
-    expect(html).toContain('enterprise/system/light');
+    expect(html).toContain('enterprise/dark/dark');
     expect(html).toMatch(/<section[^>]*data-tg-theme="midnight"/);
     // The picker element is rendered empty and fills itself in on the client.
     expect(html).toContain('<tg-theme-picker');

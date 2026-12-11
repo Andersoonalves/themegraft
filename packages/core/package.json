@@ -55,6 +55,10 @@
       "types": "./dist/personalize.d.ts",
       "import": "./dist/personalize.js"
     },
+    "./settings": {
+      "types": "./dist/settings.d.ts",
+      "import": "./dist/settings.js"
+    },
     "./picker": {
       "types": "./dist/picker.d.ts",
       "import": "./dist/picker.js"

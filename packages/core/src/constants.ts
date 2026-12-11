@@ -22,7 +22,13 @@ export const STORAGE_KEYS = {
   brand: `${PREFIX}:brand`,
   axes: `${PREFIX}:axes`,
   nav: `${PREFIX}:nav`,
+  presets: `${PREFIX}:presets`,
 } as const;
+
+/** Start of every settings code (ADR 0023); the digit is the format version. */
+export const SETTINGS_CODE_PREFIX = 'tg1.';
+/** Longest settings code read (a full code is about 250 characters). */
+export const MAX_SETTINGS_CODE_LENGTH = 2048;
 
 /** `id` of the `<style>` holding a theme generated from a brand colour (ADR 0018). */
 export const CUSTOM_STYLE_ID = `${PREFIX}-custom-theme`;

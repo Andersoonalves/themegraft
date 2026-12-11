@@ -1,6 +1,8 @@
 import {
   CUSTOM_STYLE_ID,
+  MAX_SETTINGS_CODE_LENGTH,
   MODE_ATTRIBUTE,
+  SETTINGS_CODE_PREFIX,
   STORAGE_KEYS,
   THEME_ATTRIBUTE,
   THEME_ID_PATTERN,
@@ -26,6 +28,12 @@ export interface AntiFlashOptions {
    */
   axes?: boolean;
   defaultAxes?: AxisSelection;
+  /**
+   * Also reads a shared settings code from this query parameter (`?tg=tg1.…`, ADR 0023) and
+   * paints its theme, mode and axes over the stored ones, like `createSettings({ urlParam })`
+   * does after load. Its brand colour is applied by the script (not before first paint).
+   */
+  urlParam?: string;
 }
 
 // JSON is valid JS; escape "<" so the value can never close the surrounding <script>.
@@ -54,10 +62,21 @@ export function antiFlashSnippet(options: AntiFlashOptions): string {
     : '';
   // Known presets per axis, so a stored value can only ever be one of them.
   const known = Object.fromEntries(AXIS_NAMES.map((a) => [a, Object.keys(AXES[a].values)]));
+  const url = options.urlParam;
+  // Same checks as decodeSettings: prefix, length, alphabet, then each field on its own.
+  const readUrl = url
+    ? `try{r=new URLSearchParams(location.search).get(${js(url)});` +
+      `if(r&&r.length<=${MAX_SETTINGS_CODE_LENGTH}&&r.slice(0,4)==="${SETTINGS_CODE_PREFIX}"&&/^[A-Za-z0-9_-]*$/.test(r.slice(4))){` +
+      `r=JSON.parse(atob(r.slice(4).replace(/-/g,"+").replace(/_/g,"/")));if(r&&typeof r==="object"){` +
+      `if(typeof r.theme==="string"&&(T?T.indexOf(r.theme)>=0:${THEME_ID_PATTERN}.test(r.theme)))t=r.theme;` +
+      `if(r.mode==="light"||r.mode==="dark"||r.mode==="system")m=r.mode;` +
+      `if(r.axes&&typeof r.axes==="object")U=r.axes}}}catch(e){}`
+    : '';
   const paintAxes = options.axes
     ? `;var A=${js(known)},D=${js(sanitizeAxes(options.defaultAxes ?? {}))},S={};` +
       `try{S=JSON.parse(localStorage.getItem(${js(keys.axes ?? STORAGE_KEYS.axes)}))}catch(e){}` +
       `if(!S||typeof S!=="object")S={};` +
+      (url ? `if(U){S=U;D={}}` : '') +
       `for(var a in A){var v=a in S?S[a]:D[a];if(v&&A[a].indexOf(v)>=0)d.setAttribute("data-tg-"+a,v)}`
     : '';
   const args = [
@@ -67,9 +86,10 @@ export function antiFlashSnippet(options: AntiFlashOptions): string {
     js(options.themes ?? null),
   ].join(',');
   return (
-    `(function(k,t,m,T){var d=document.documentElement,r;` +
+    `(function(k,t,m,T){var d=document.documentElement,r${url ? ',U' : ''};` +
     `try{r=localStorage.getItem(k[0]);if(r&&(T?T.indexOf(r)>=0:${THEME_ID_PATTERN}.test(r)))t=r;` +
     `r=localStorage.getItem(k[1]);if(r==="light"||r==="dark"||r==="system")m=r}catch(e){}` +
+    readUrl +
     `if(m==="system")m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";` +
     `d.setAttribute("${THEME_ATTRIBUTE}",t);d.setAttribute("${MODE_ATTRIBUTE}",m)${paintAxes}${paintCustom}})(${args});`
   );

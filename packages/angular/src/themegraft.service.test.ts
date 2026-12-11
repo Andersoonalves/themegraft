@@ -170,3 +170,64 @@ describe('customization axes', () => {
     expect(service.axes()).toEqual({ density: 'compact' });
   });
 });
+
+describe('settings (ADR 0023)', () => {
+  const tick = () => new Promise<void>((resolve) => queueMicrotask(resolve));
+  beforeEach(() => {
+    for (const a of ['density', 'card']) root().removeAttribute(`data-tg-${a}`);
+  });
+
+  it('hydrates from initialState and exports a code another app imports', () => {
+    const service = setup({ initialState: { theme: 'midnight', axes: { card: 'glass' } } });
+    expect(service.theme()).toBe('midnight');
+    expect(service.axes()).toEqual({ card: 'glass' });
+    expect(storage.data.get('tg:theme')).toBe('midnight');
+    const code = service.exportSettings();
+
+    TestBed.resetTestingModule();
+    storage = new MemoryStorage();
+    const other = setup();
+    expect(other.importSettings(code)).toBe(true);
+    expect(other.theme()).toBe('midnight');
+    expect(other.importSettings('garbage')).toBe(false);
+  });
+
+  it('previews, cancels, undoes and redoes through signals', async () => {
+    const service = setup();
+    const before = service.snapshot();
+    service.apply({ theme: 'midnight' }, { persist: false });
+    await tick();
+    expect(service.theme()).toBe('midnight');
+    expect(service.previewing()).toBe(true);
+    service.restore(before);
+    await tick();
+    expect(service.previewing()).toBe(false);
+    expect(service.canUndo()).toBe(false);
+
+    service.setAxis('density', 'compact');
+    await tick();
+    expect(service.canUndo()).toBe(true);
+    service.undo();
+    await tick();
+    expect(service.axes()).toEqual({});
+    expect(service.canRedo()).toBe(true);
+    service.redo();
+    await tick();
+    expect(service.axes()).toEqual({ density: 'compact' });
+  });
+
+  it('saves and lists presets as a signal', async () => {
+    const service = setup({ storageKeys: { theme: 'tg:theme', mode: 'tg:mode', presets: 'my:p' } });
+    service.setMode('dark');
+    expect(service.savePreset('Night')).toBe(true);
+    await tick();
+    expect(service.presets().map((p) => p.name)).toEqual(['Night']);
+    expect(storage.data.has('my:p')).toBe(true);
+    service.setMode('light');
+    expect(service.applyPreset('Night')).toBe(true);
+    expect(service.mode()).toBe('dark');
+    expect(service.deletePreset('Night')).toBe(true);
+    await tick();
+    expect(service.presets()).toEqual([]);
+  });
+});

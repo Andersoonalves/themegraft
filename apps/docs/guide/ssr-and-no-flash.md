@@ -26,12 +26,13 @@ const code = antiFlashSnippet({
 - The output is stable for the same options: compute one CSP hash for it, or serve it as a file with a blocking `<script src>`.
 - Without the snippet the page still works, but the first frame may show the default theme.
 - `axes: true` (with the runtime's `defaultAxes`) also restores the [customized parts](./customize-parts) (`tg:axes`); load `@themegraft/core/axes.css` in `<head>` so their rules are there for the first paint.
+- `urlParam: 'tg'` also paints the theme, mode and axes of a shared `?tg=tg1.…` link, with the same checks as `decodeSettings`. Use the same name as `createSettings({ urlParam })`. A link's brand colour is applied when the script runs, not before first paint.
 
 ## 3. Nothing browser-only on the server
 
 `@themegraft/core` touches no browser global at import or call time. `createRuntime` without a document keeps state in memory and does nothing else, so it is safe to import during server rendering.
 
-The Angular adapter creates the runtime with no environment and no storage on the server. The page-level attributes are left to the snippet; `[tgScope]` attributes are rendered on the server. If you need the server to know the user's choice (to avoid a hydration difference in text bound to `theme()`), render the attributes from a cookie yourself; a built-in cookie flow is future work.
+The Angular adapter creates the runtime with no environment and no storage on the server. The page-level attributes are left to the snippet; `[tgScope]` attributes are rendered on the server. If the server knows the user's choice (your own user record, or a cookie you read), pass it as `initialState` to `provideThemeGraft` (or `createSettings`): it is applied in memory during server rendering, so text bound to `theme()` or `mode()` matches the client, and stored in the browser on start. Render the `<html>` attributes from the same value to skip the snippet's work. See [Other tabs and other devices](./personalize#other-tabs-and-other-devices).
 
 ## Testing it
 

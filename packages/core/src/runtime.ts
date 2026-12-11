@@ -11,6 +11,7 @@ import {
   type AxisValue,
 } from './axes.js';
 import { browserEnv, type RuntimeEnv, type StorageLike } from './env.js';
+import { checkThemeCss } from './theme-css.js';
 import type { ModePreference, ThemeMode } from './types.js';
 
 export type { ModePreference, ThemeMode } from './types.js';
@@ -27,6 +28,7 @@ export {
   type AxisSelection,
   type AxisValue,
 } from './axes.js';
+export { checkThemeCss, MAX_THEME_CSS_LENGTH } from './theme-css.js';
 
 /** `id` of the `<style>` the runtime adds when the axes stylesheet is not loaded (ADR 0021). */
 export const AXES_STYLE_ID = 'tg-axes';
@@ -69,6 +71,16 @@ export interface RuntimeState {
   axes: AxisSelection;
 }
 
+/** What `setState` takes; same fields as `RuntimeState` without `resolvedMode`. */
+export interface StateInput {
+  theme: string;
+  mode: ModePreference;
+  axes: AxisSelection;
+}
+
+/** `id` of the `<style>` holding a theme added with `registerTheme`. */
+export const themeStyleId = (id: string): string => `tg-theme-${id}`;
+
 export interface ThemeRuntime {
   getTheme(): string;
   setTheme(id: string): void;
@@ -89,6 +101,23 @@ export interface ThemeRuntime {
   applyScope(element: Element, themeId: string, mode?: ThemeMode): void;
   removeScope(element: Element): void;
   subscribe(listener: (state: RuntimeState) => void): () => void;
+  /** True when `id` is a theme this runtime accepts (configured or registered). */
+  hasTheme(id: string): boolean;
+  /**
+   * Sets theme, mode and axes in one change (one notification). `axes` replaces the whole
+   * selection: an axis left out goes back to the theme. With `persist: false` nothing is stored
+   * (a preview); `persist()` stores it later. Throws on an unknown theme, mode or preset.
+   */
+  setState(next: Partial<StateInput>, options?: { persist?: boolean }): void;
+  /** Stores the current theme, mode and axes (ends a `persist: false` preview). */
+  persist(): void;
+  /**
+   * Adds a theme at runtime (multi-tenant, ADR 0023): `css` must be `compileCss` output for
+   * `id` (`checkThemeCss`); it goes in `<style id="tg-theme-<id>">` and `id` becomes known.
+   */
+  registerTheme(id: string, css: string): void;
+  /** Fetches a compiled theme stylesheet, checks it and registers it. Resolves to its id. */
+  loadThemeCss(url: string, init?: RequestInit): Promise<string>;
   /** Stops following the system preference and drops listeners and scopes. Attributes stay. */
   destroy(): void;
 }
@@ -104,7 +133,7 @@ export function createRuntime(options: RuntimeOptions): ThemeRuntime {
   const env = options.env ?? browserEnv();
   const storage = options.storage !== undefined ? options.storage : (env.storage ?? null);
   const keys = options.storageKeys ?? STORAGE_KEYS;
-  const known = options.themes;
+  const known = options.themes ? [...options.themes] : undefined;
   const isTheme = (id: unknown): id is string =>
     typeof id === 'string' && (known ? known.includes(id) : THEME_ID_PATTERN.test(id));
   const isMode = (m: unknown): m is ModePreference => typeof m === 'string' && MODES.includes(m);
@@ -131,16 +160,20 @@ export function createRuntime(options: RuntimeOptions): ThemeRuntime {
   const axesKey = keys.axes ?? STORAGE_KEYS.axes;
   const defaultAxes = sanitizeAxes(options.defaultAxes ?? {});
   // The user's choices: a preset, or `null` for "the theme's own" even when the app has a default.
-  let chosen: Partial<Record<AxisName, string | null>> = {};
-  try {
-    const raw = JSON.parse(read(axesKey) ?? '{}') as Record<string, unknown>;
-    for (const axis of AXIS_NAMES) {
-      const value = raw?.[axis];
-      if (value === null || isAxisValue(axis, value)) chosen[axis] = value;
+  const readAxes = () => {
+    const out: Partial<Record<AxisName, string | null>> = {};
+    try {
+      const raw = JSON.parse(read(axesKey) ?? '{}') as Record<string, unknown>;
+      for (const axis of AXIS_NAMES) {
+        const value = raw?.[axis];
+        if (value === null || isAxisValue(axis, value)) out[axis] = value;
+      }
+    } catch {
+      // Unreadable stored axes: start from the defaults.
     }
-  } catch {
-    // Unreadable stored axes: start from the defaults.
-  }
+    return out;
+  };
+  let chosen = readAxes();
   const effective = (): AxisSelection => {
     const out: Record<string, string> = {};
     for (const axis of AXIS_NAMES) {
@@ -149,10 +182,16 @@ export function createRuntime(options: RuntimeOptions): ThemeRuntime {
     }
     return out as AxisSelection;
   };
-  const storedTheme = read(keys.theme);
-  const storedMode = read(keys.mode);
-  let theme = isTheme(storedTheme) ? storedTheme : options.defaultTheme;
-  let mode: ModePreference = isMode(storedMode) ? storedMode : (options.defaultMode ?? 'system');
+  const storedTheme = () => {
+    const id = read(keys.theme);
+    return isTheme(id) ? id : options.defaultTheme;
+  };
+  const storedMode = (): ModePreference => {
+    const m = read(keys.mode);
+    return isMode(m) ? m : (options.defaultMode ?? 'system');
+  };
+  let theme = storedTheme();
+  let mode = storedMode();
 
   const media = env.matchMedia?.(DARK_QUERY);
   const resolve = (): ThemeMode => (mode === 'system' ? (media?.matches ? 'dark' : 'light') : mode);
@@ -193,6 +232,17 @@ export function createRuntime(options: RuntimeOptions): ThemeRuntime {
     if (mode === 'system') changed();
   };
   media?.addEventListener('change', onSystemChange);
+  // Another tab changed a stored choice: follow it. Only reads here, so tabs never ping-pong.
+  const view = doc?.defaultView;
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== null && ![keys.theme, keys.mode, axesKey].includes(event.key)) return;
+    const before = JSON.stringify(state());
+    theme = storedTheme();
+    mode = storedMode();
+    chosen = readAxes();
+    if (JSON.stringify(state()) !== before) changed();
+  };
+  if (storage) view?.addEventListener('storage', onStorage);
   apply();
 
   const assertTheme = (id: string) => {
@@ -231,7 +281,65 @@ export function createRuntime(options: RuntimeOptions): ThemeRuntime {
     if (JSON.stringify(effective()) !== before) changed();
   };
 
+  const persist = () => {
+    write(keys.theme, theme);
+    write(keys.mode, mode);
+    write(axesKey, JSON.stringify(chosen));
+  };
+
+  const setState: ThemeRuntime['setState'] = (next, opts = {}) => {
+    if (next.theme !== undefined) assertTheme(next.theme);
+    if (next.mode !== undefined && !isMode(next.mode))
+      throw new Error(`Invalid mode "${String(next.mode)}"; use light, dark or system.`);
+    let nextChosen = chosen;
+    if (next.axes !== undefined) {
+      const given = next.axes as Record<string, unknown>;
+      nextChosen = {};
+      for (const axis of AXIS_NAMES) {
+        const value = given[axis];
+        if (value === undefined || value === null) {
+          if (defaultAxes[axis]) nextChosen[axis] = null;
+        } else if (isAxisValue(axis, value)) nextChosen[axis] = value;
+        else throw new Error(`Unknown ${axis} preset "${String(value)}".`);
+      }
+    }
+    const before = JSON.stringify(state());
+    if (next.theme !== undefined) theme = next.theme;
+    if (next.mode !== undefined) mode = next.mode;
+    chosen = nextChosen;
+    if (opts.persist !== false) persist();
+    if (JSON.stringify(state()) !== before) changed();
+  };
+
+  const registerTheme = (id: string, css: string) => {
+    if (!THEME_ID_PATTERN.test(id)) throw new Error(`Invalid theme id "${id}".`);
+    const cssId = checkThemeCss(css);
+    if (cssId !== id) throw new Error(`The stylesheet is for theme "${cssId}", not "${id}".`);
+    if (known && !known.includes(id)) known.push(id);
+    if (!doc) return;
+    let style = doc.getElementById(themeStyleId(id));
+    if (!style) {
+      style = doc.createElement('style');
+      style.id = themeStyleId(id);
+      doc.head.append(style);
+    }
+    // textContent: the CSS never goes through the HTML parser.
+    style.textContent = css;
+  };
+
   return {
+    hasTheme: (id) => isTheme(id),
+    setState,
+    persist,
+    registerTheme,
+    async loadThemeCss(url, init) {
+      const response = await fetch(url, init);
+      if (!response.ok) throw new Error(`Could not load theme CSS (${response.status}).`);
+      const css = await response.text();
+      const id = checkThemeCss(css);
+      registerTheme(id, css);
+      return id;
+    },
     getAxes: effective,
     setAxis: (axis, value) => setAxes({ [axis]: value }),
     setAxes,
@@ -272,6 +380,7 @@ export function createRuntime(options: RuntimeOptions): ThemeRuntime {
     },
     destroy() {
       media?.removeEventListener('change', onSystemChange);
+      view?.removeEventListener('storage', onStorage);
       listeners.clear();
       scopes.clear();
     },

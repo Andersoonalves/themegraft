@@ -23,6 +23,7 @@ import { createRuntime } from '@themegraft/core/runtime';
 import { antiFlashSnippet } from '@themegraft/core/snippet';
 import schema from '@themegraft/core/schema.json' with { type: 'json' };
 import { themeFromColor } from '@themegraft/core/personalize';
+import { createSettings, decodeSettings } from '@themegraft/core/settings';
 // The picker entry must import on a server (no HTMLElement, no customElements).
 await import('@themegraft/core/picker');
 
@@ -38,6 +39,8 @@ const axesCss = readFileSync(fileURLToPath(import.meta.resolve('@themegraft/core
 if (!axesCss.includes('[data-tg-density="compact"]')) fail('axes.css');
 const axisRuntime = createRuntime({ defaultTheme: 'minimal', defaultAxes: { button: 'pill' } });
 if (axisRuntime.getAxes().button !== 'pill') fail('runtime axes');
+const shared = createSettings(axisRuntime).exportSettings();
+if (decodeSettings(shared, { themes: ['minimal'] })?.axes?.button !== 'pill') fail('settings code');
 for (const pkg of PACKAGES.map((n) => '@themegraft/' + n)) {
   const dir = fileURLToPath(new URL('./node_modules/' + pkg + '/', import.meta.url));
   const manifest = JSON.parse(readFileSync(dir + 'package.json', 'utf8'));

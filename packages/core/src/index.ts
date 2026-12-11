@@ -57,6 +57,15 @@ export {
   distinctOrder,
   type VisionVariant,
 } from './derived-colors.js';
+export { checkThemeCss, MAX_THEME_CSS_LENGTH } from './theme-css.js';
+export {
+  MAX_SETTINGS_CODE_LENGTH,
+  SETTINGS_CODE_PREFIX,
+  decodeSettings,
+  encodeSettings,
+  type DecodeOptions,
+  type ThemeSettings,
+} from './settings.js';
 export { validateTheme, type ValidateOptions } from './validate.js';
 export { resolveTheme, ThemeGraftError, type ResolveOptions } from './resolve.js';
 export {
