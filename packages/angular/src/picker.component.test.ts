@@ -68,7 +68,7 @@ describe('ThemeGraftPickerComponent', () => {
 });
 
 describe('ThemeGraftPickerComponent Customize', () => {
-  it('drives the axes signal and can be limited to some axes', () => {
+  it('drives the axes signal', () => {
     const { fixture, service } = setup();
     const select = (fixture.nativeElement as HTMLElement).querySelector(
       '[data-testid="tgp-axis-card"]',
@@ -77,8 +77,9 @@ describe('ThemeGraftPickerComponent Customize', () => {
     select.dispatchEvent(new Event('change'));
     expect(service.axes()).toEqual({ card: 'glass' });
     service.resetAxes();
+  });
 
-    TestBed.resetTestingModule();
+  it('passes the axes limit to <tg-theme-picker>', () => {
     const limited = setup();
     limited.fixture.componentRef.setInput('axes', 'density nav');
     limited.fixture.detectChanges();
