@@ -12,12 +12,16 @@ export const THEME_ATTRIBUTE = `data-${PREFIX}-theme`;
 /** Attribute that selects the resolved mode (`light` | `dark`). */
 export const MODE_ATTRIBUTE = `data-${PREFIX}-mode`;
 
-/** Default `localStorage` keys for the persisted choice (ADR 0009); `brand` holds a generated theme (ADR 0018). */
+/**
+ * Default `localStorage` keys for the persisted choice (ADR 0009); `brand` holds a generated theme
+ * (ADR 0018), `nav` a custom sidebar colour (ADR 0024).
+ */
 export const STORAGE_KEYS = {
   theme: `${PREFIX}:theme`,
   mode: `${PREFIX}:mode`,
   brand: `${PREFIX}:brand`,
   axes: `${PREFIX}:axes`,
+  nav: `${PREFIX}:nav`,
 } as const;
 
 /** `id` of the `<style>` holding a theme generated from a brand colour (ADR 0018). */

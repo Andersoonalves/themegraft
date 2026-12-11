@@ -126,6 +126,32 @@ export function deltaE(a: Rgb, b: Rgb): number {
   return Math.hypot(x.L - y.L, x.A - y.A, x.B - y.B) * 100;
 }
 
+/** Kinds of colour-vision deficiency `simulateCvd` models (full dichromacy). */
+export type CvdKind = 'protan' | 'deutan' | 'tritan';
+
+// Machado, Oliveira & Fernandes (2009), severity 1.0, applied in linear sRGB.
+const CVD_MATRIX: Record<CvdKind, readonly number[]> = {
+  protan: [
+    0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998,
+  ],
+  deutan: [
+    0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182, 0.04294, 0.968881,
+  ],
+  tritan: [
+    1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.3039,
+  ],
+};
+
+/** How a person with the given colour-vision deficiency (dichromacy) sees `c`. */
+export function simulateCvd(c: Rgb, kind: CvdKind): Rgb {
+  const m = CVD_MATRIX[kind];
+  const [r, g, b] = [lin(c.r), lin(c.g), lin(c.b)];
+  const out = [0, 3, 6].map((i) =>
+    byte(gam(clamp(m[i]! * r + m[i + 1]! * g + m[i + 2]! * b, 0, 1))),
+  );
+  return { r: out[0]!, g: out[1]!, b: out[2]!, a: 1 };
+}
+
 /** Linear mix in sRGB: `t` 0 gives `a`, 1 gives `b`. */
 export function mix(a: Rgb, b: Rgb, t: number): Rgb {
   return {
@@ -179,4 +205,30 @@ export const bestText = (bg: Rgb): Rgb =>
 export function ensureContrast(fg: Rgb, bg: Rgb, min: number): Rgb {
   const next = pushContrast(fg, bg, min);
   return contrastRatio(next, bg) >= min ? next : bestText(bg);
+}
+
+/**
+ * A filled colour and its text at `min` contrast (default WCAG AA). Keeps `c` when white or a
+ * deep ink of the same hue already reads on it; otherwise moves its lightness the shortest way
+ * that makes one of them read.
+ */
+export function solidPair(c: Rgb, min = 4.5): [fill: Rgb, text: Rgb] {
+  const ink = withLightness(c, 0.2, 0.04);
+  const { l } = toOklch(c);
+  let best: [Rgb, Rgb, number] | undefined;
+  for (const [text, dir] of [
+    [WHITE, -1],
+    [ink, 1],
+  ] as const) {
+    for (let step = 0; step <= 200; step++) {
+      const next = l + dir * step * 0.005;
+      if (next < 0 || next > 1) break;
+      const fill = step === 0 ? c : withLightness(c, next);
+      if (contrastRatio(text, fill) >= min + 0.02) {
+        if (!best || step < best[2]) best = [fill, text, step];
+        break;
+      }
+    }
+  }
+  return best ? [best[0], best[1]] : [c, bestText(c)];
 }

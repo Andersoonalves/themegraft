@@ -41,6 +41,7 @@ import {
   authoringGuide,
   contrastPairsText,
   REQUIRED_TOKEN_TYPES,
+  computedColorsText,
   personalityTokensText,
   requiredTokensText,
 } from './guide.js';
@@ -500,7 +501,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     'compose_theme',
     {
       title: 'Compose themes into one',
-      description: `Layers themes in order (official ids or theme JSON objects; later layers win), applies an optional token map on top and returns one standalone theme (no extends, no aliases).${guarantees}`,
+      description: `Layers themes in order (official ids or theme JSON objects; later layers win), applies an optional token map on top and returns one standalone theme (no extends, no aliases).${guarantees}\n\nColour roles a complete theme gets computed when no layer sets them (set one to replace it):\n${computedColorsText()}`,
       inputSchema: {
         id: z.string().describe('Id of the composed theme.'),
         name: z.string().max(80),

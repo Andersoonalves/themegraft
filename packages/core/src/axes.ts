@@ -4,6 +4,7 @@
 // variables of its part, in terms of the active theme's own variables. Browser-safe, no DOM.
 import { PREFIX, THEME_ATTRIBUTE } from './constants.js';
 import { cssVarName } from './compile.js';
+import { VISION_ROLES } from './derived-colors.js';
 
 /** One preset: token path → CSS value. `{path}` becomes `var(--tg-path)` of the active theme. */
 export type AxisPreset = Readonly<Record<string, string>>;
@@ -85,6 +86,17 @@ const nav = (
   'nav.activeForeground': activeForeground,
   'nav.activeIndicator': indicator,
 });
+
+/**
+ * Variable the `nav: custom` preset reads for a sidebar token (`nav.background` →
+ * `--tg-nav-custom-background`). `personalizer.setNavColor` sets them (ADR 0024).
+ */
+export const navCustomVar = (path: string): string =>
+  `--${PREFIX}-nav-custom-${cssVarName(path).slice(`--${PREFIX}-nav-`.length)}`;
+const custom = (path: string, fallback: string) => `var(${navCustomVar(path)}, ${fallback})`;
+
+const vision = (variant: string): AxisPreset =>
+  Object.fromEntries(VISION_ROLES.map((role) => [`color.${role}`, `{color.${variant}.${role}}`]));
 
 /**
  * The axes and their presets. CSS order follows this order, so a part axis (`button`) wins over
@@ -243,7 +255,13 @@ export const AXES = {
   },
   nav: {
     label: 'Sidebar',
-    values: { surface: 'Surface', tinted: 'Tinted', inverse: 'Inverse', brand: 'Brand' },
+    values: {
+      surface: 'Surface',
+      tinted: 'Tinted',
+      inverse: 'Inverse',
+      brand: 'Brand',
+      custom: 'Custom colour',
+    },
     presets: {
       surface: nav(
         '{color.surface}',
@@ -285,6 +303,17 @@ export const AXES = {
         '{color.primaryForeground}',
         '{color.primaryForeground}',
       ),
+      // Colours from `navColorTokens(hex)`, set at runtime; the surface look until then.
+      custom: nav(
+        custom('nav.background', '{color.surface}'),
+        custom('nav.foreground', '{color.surfaceForeground}'),
+        custom('nav.mutedForeground', '{color.mutedForeground}'),
+        custom('nav.border', '{color.border}'),
+        custom('nav.hoverBackground', '{color.muted}'),
+        custom('nav.activeBackground', '{color.muted}'),
+        custom('nav.activeForeground', '{color.foreground}'),
+        custom('nav.activeIndicator', '{color.primary}'),
+      ),
     },
   },
   badge: {
@@ -307,6 +336,21 @@ export const AXES = {
       plain: { 'table.headerBackground': 'transparent', 'table.stripe': 'transparent' },
       headed: { 'table.headerBackground': '{color.muted}', 'table.stripe': 'transparent' },
       striped: { 'table.headerBackground': '{color.muted}', 'table.stripe': SURFACE_2 },
+    },
+  },
+  // Colour vision (ADR 0024): status colours and chart order that stay distinct for people with
+  // a colour-vision deficiency. Needs theme CSS compiled by a core that computes them.
+  vision: {
+    label: 'Colour vision',
+    values: {
+      default: 'Default',
+      'protan-deutan': 'Red-green safe (protan/deutan)',
+      tritan: 'Blue-yellow safe (tritan)',
+    },
+    presets: {
+      default: {},
+      'protan-deutan': vision('protanDeutan'),
+      tritan: vision('tritan'),
     },
   },
 } as const satisfies Record<string, AxisDefinition>;
@@ -364,6 +408,7 @@ export function axesCss(options: { minify?: boolean } = {}): string {
     const attr = axisAttribute(axis);
     const presets = AXES[axis].presets as Record<string, AxisPreset>;
     for (const [value, tokens] of Object.entries(presets)) {
+      if (Object.keys(tokens).length === 0) continue;
       const self = `[${attr}="${value}"]`;
       const selector = `${self}${self}${self},${sp}${self} [${THEME_ATTRIBUTE}]:not([${attr}])`;
       const body = Object.entries(tokens)

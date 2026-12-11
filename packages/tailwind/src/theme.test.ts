@@ -79,4 +79,14 @@ describe('@themegraft/tailwind', () => {
     expect(css).toContain('var(--tg-color-text2, var(--tg-color-foreground))');
     expect(css).toContain('var(--tg-color-surface2, var(--tg-color-muted))');
   });
+
+  it('exposes the chart colours for fills, strokes and text (ADR 0024)', async () => {
+    const css = await build(['bg-chart-1', 'text-chart-2', 'fill-chart-3', 'stroke-chart-8']);
+    expect(css).toMatch(
+      /\.bg-chart-1 \{\s*background-color: var\(--tg-color-chart-1, var\(--tg-color-primary\)\);/,
+    );
+    expect(css).toContain('.text-chart-2');
+    expect(css).toMatch(/\.fill-chart-3 \{\s*fill: var\(--tg-color-chart-3,/);
+    expect(css).toMatch(/\.stroke-chart-8 \{\s*stroke: var\(--tg-color-chart-8,/);
+  });
 });

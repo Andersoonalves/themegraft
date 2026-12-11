@@ -77,6 +77,7 @@ const css = themeCssFromColor('#7c3aed', { id: 'acme' }); // [data-tg-theme="acm
 - **Contract complete**, light and dark, with `accent`, `success` and `warning` too. Fonts, sizes, radii, spacing, shadows and motion come from the official `minimal` theme.
 - **WCAG 2.2 AA guaranteed** on every contract pair (`CONTRAST_PAIRS`) in both modes. The brand colour stays the primary whenever its text can read on it; otherwise its lightness moves the least possible. In dark mode, very deep or very light brand colours are brought into a readable band.
 - Also available in Node, so a server can store or prerender the generated CSS.
+- Options `neutral`, `contrast`, `variant` and `saturation` tune it: see [Colours, charts and colour vision](./colors).
 
 ## Customize parts
 

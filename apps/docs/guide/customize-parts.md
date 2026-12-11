@@ -6,17 +6,18 @@ A theme is the starting point. On top of it, each part of the look can be switch
 
 ## The axes
 
-| Axis     | Attribute         | Presets                         | What changes                                         |
-| -------- | ----------------- | ------------------------------- | ---------------------------------------------------- |
-| Density  | `data-tg-density` | compact, comfortable, spacious  | control heights, field/button/card/table/nav padding |
-| Corners  | `data-tg-radius`  | sharp, subtle, rounded, round   | the radius scale and every component radius          |
-| Typeface | `data-tg-font`    | system, serif, editorial, mono  | heading (and body) font stacks, system fonts only    |
-| Buttons  | `data-tg-button`  | rounded, pill, square, caps     | button shape, case and tracking                      |
-| Fields   | `data-tg-input`   | outlined, filled, underlined    | input fill, border and radius                        |
-| Cards    | `data-tg-card`    | bordered, flat, elevated, glass | card fill, border, shadow and blur                   |
-| Sidebar  | `data-tg-nav`     | surface, tinted, inverse, brand | sidebar colours, hover and active item               |
-| Badges   | `data-tg-badge`   | pill, rounded, caps             | badge shape and case                                 |
-| Tables   | `data-tg-table`   | plain, headed, striped          | header fill and row stripes                          |
+| Axis          | Attribute         | Presets                                 | What changes                                                                                          |
+| ------------- | ----------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Density       | `data-tg-density` | compact, comfortable, spacious          | control heights, field/button/card/table/nav padding                                                  |
+| Corners       | `data-tg-radius`  | sharp, subtle, rounded, round           | the radius scale and every component radius                                                           |
+| Typeface      | `data-tg-font`    | system, serif, editorial, mono          | heading (and body) font stacks, system fonts only                                                     |
+| Buttons       | `data-tg-button`  | rounded, pill, square, caps             | button shape, case and tracking                                                                       |
+| Fields        | `data-tg-input`   | outlined, filled, underlined            | input fill, border and radius                                                                         |
+| Cards         | `data-tg-card`    | bordered, flat, elevated, glass         | card fill, border, shadow and blur                                                                    |
+| Sidebar       | `data-tg-nav`     | surface, tinted, inverse, brand, custom | sidebar colours, hover and active item (`custom`: [any colour](./colors#a-sidebar-in-any-colour))     |
+| Badges        | `data-tg-badge`   | pill, rounded, caps                     | badge shape and case                                                                                  |
+| Tables        | `data-tg-table`   | plain, headed, striped                  | header fill and row stripes                                                                           |
+| Colour vision | `data-tg-vision`  | default, protan-deutan, tritan          | [colour-blind safe](./colors#colour-vision-colour-blind-safe-statuses) status colours and chart order |
 
 No attribute means "what the theme defines". Every preset is written in terms of the active theme's own variables (`--tg-button-radius: var(--tg-radius-full)`), so it works with every theme, in light and dark, and inside scoped themes. The full list of variables each preset sets is `AXES` in `@themegraft/core`, `themegraft axes` on the command line, or `list_axes` in the MCP server.
 

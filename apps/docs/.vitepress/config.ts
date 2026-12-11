@@ -43,6 +43,7 @@ export default defineConfig({
           { text: 'SSR and no flash', link: '/guide/ssr-and-no-flash' },
           { text: 'Let users personalize the theme', link: '/guide/personalize' },
           { text: 'Customize parts (axes)', link: '/guide/customize-parts' },
+          { text: 'Colours, charts and colour vision', link: '/guide/colors' },
           { text: 'Playground', link: '/guide/playground' },
           { text: 'Theme from a website or image', link: '/guide/extract' },
           { text: 'Use from an AI assistant (MCP)', link: '/guide/mcp' },

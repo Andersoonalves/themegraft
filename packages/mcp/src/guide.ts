@@ -1,8 +1,12 @@
 // What an assistant must know to write a ThemeGraft theme, generated from the contract constants
 // and the Minimal theme (for each type's example value), so it cannot drift from the code.
 import {
+  CHART_MIN_CONTRAST,
+  CHART_SIZE,
   CONTRAST_PAIRS,
   DERIVED_COLORS,
+  VISION_ROLES,
+  VISION_VARIANTS,
   DERIVED_TOKENS,
   REQUIRED_TOKENS,
   TEXT_TRANSFORMS,
@@ -43,10 +47,28 @@ export function personalityTokensText(): string {
       `${d.path} (${d.type}, default ${typeof d.value === 'object' ? 'none' : JSON.stringify(d.value)})`,
     ]);
   }
-  const colors = DERIVED_COLORS.map((d) => `${d.path} (default ${d.rule})`).join(', ');
   return [
     ...[...groups].map(([group, items]) => `- ${group}: ${items.join(', ')}`),
-    `- computed colours (ADR 0021): ${colors}`,
+    computedColorsText(),
+  ].join('\n');
+}
+
+const VISION_GROUPS = Object.keys(VISION_VARIANTS).map((v) => `color.${v}.`);
+
+/** The computed colour roles (ADR 0021, 0024): set them to replace the computed value. */
+export function computedColorsText(): string {
+  const roles = DERIVED_COLORS.filter(
+    (d) => !d.path.startsWith('color.chart.') && !VISION_GROUPS.some((g) => d.path.startsWith(g)),
+  )
+    .map((d) => `${d.path} (default ${d.rule})`)
+    .join(', ');
+  const vision = Object.entries(VISION_VARIANTS)
+    .map(([v, { kinds }]) => `color.${v}.* (${kinds.join('/')})`)
+    .join(' and ');
+  return [
+    `- computed colours (ADR 0021): ${roles}`,
+    `- chart colours (ADR 0024): color.chart.1 … color.chart.${CHART_SIZE}, categorical, computed from color.primary at ${CHART_MIN_CONTRAST}:1 on color.surface with distinct neighbours`,
+    `- colour-vision variants (ADR 0024, swapped in by the "vision" axis): ${vision}, each with ${VISION_ROLES.join(', ')}; status fills re-hued and at AA with their text, charts reordered`,
   ].join('\n');
 }
 

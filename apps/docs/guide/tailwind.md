@@ -49,6 +49,7 @@ Load the theme CSS and set `data-tg-theme` / `data-tg-mode` as in [Getting start
 | `*-surface-2`, `*-surface-3`, `*-text-2`, `*-text-3`, `*-inverse(-foreground)`                                                        | surface and text levels, inverse surface                            |
 | `bg-nav`, `text-nav-foreground`, `text-nav-muted`, `border-nav-border`, `bg-nav-hover`, `bg-nav-active`, `text-nav-active-foreground` | shell / sidebar tokens (`nav.*`)                                    |
 | `w-nav`, `h-nav-item`, `px-nav-item-x`, `rounded-nav-item`                                                                            | `nav.width`, `nav.itemHeight`, `nav.itemPaddingX`, `nav.itemRadius` |
+| `bg-chart-1` … `bg-chart-8` (also `text-`, `fill-`, `stroke-`, `border-`)                                                             | chart colours `color.chart.N` (ADR 0024)                            |
 
 Customization axes (`data-tg-button="pill"`, `data-tg-density="compact"`…) need nothing more: the utilities read the variables the axes rewrite. See [Customize parts](./customize-parts).
 

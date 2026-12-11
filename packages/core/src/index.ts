@@ -17,9 +17,16 @@ export {
 } from './constants.js';
 export {
   CUSTOM_THEME_ID,
+  NAV_COLOR_TOKENS,
+  THEME_CONTRAST_LEVELS,
+  THEME_VARIANTS,
+  navColorTokens,
   themeCssFromColor,
   themeFromColor,
+  type NavColorTokens,
+  type ThemeContrast,
   type ThemeFromColorOptions,
+  type ThemeVariant,
 } from './brand.js';
 export {
   AXES,
@@ -29,6 +36,7 @@ export {
   axisAttribute,
   axisValueCss,
   isAxisValue,
+  navCustomVar,
   sanitizeAxes,
   type AxisDefinition,
   type AxisName,
@@ -36,7 +44,19 @@ export {
   type AxisSelection,
   type AxisValue,
 } from './axes.js';
-export { DERIVED_COLORS, deriveColors } from './derived-colors.js';
+export {
+  CHART_MIN_CONTRAST,
+  CHART_SIZE,
+  DERIVED_COLORS,
+  VISION_MIN_DISTANCE,
+  VISION_ROLES,
+  VISION_VARIANTS,
+  chartColors,
+  cvdDistance,
+  deriveColors,
+  distinctOrder,
+  type VisionVariant,
+} from './derived-colors.js';
 export { validateTheme, type ValidateOptions } from './validate.js';
 export { resolveTheme, ThemeGraftError, type ResolveOptions } from './resolve.js';
 export {
@@ -79,9 +99,12 @@ export {
   parseColor,
   pushContrast,
   readableOn,
+  simulateCvd,
+  solidPair,
   toHex,
   toOklch,
   withLightness,
+  type CvdKind,
   type Rgb,
 } from './color.js';
 export type {

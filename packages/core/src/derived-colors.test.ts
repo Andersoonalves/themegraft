@@ -2,10 +2,18 @@
 // theme, readable at WCAG AA, kept when a theme sets them, overridable.
 import { describe, expect, it } from 'vitest';
 import ember010 from './__fixtures__/ember-0.1.0.json' with { type: 'json' };
-import { themeFromColor } from './brand.js';
-import { contrastRatio, mix, parseColor, type Rgb } from './color.js';
+import { THEME_VARIANTS, themeFromColor } from './brand.js';
+import { contrastRatio, mix, parseColor, type CvdKind, type Rgb } from './color.js';
 import { cssVarName, cssVariables } from './compile.js';
-import { DERIVED_COLORS } from './derived-colors.js';
+import {
+  CHART_MIN_CONTRAST,
+  CHART_SIZE,
+  DERIVED_COLORS,
+  VISION_MIN_DISTANCE,
+  VISION_VARIANTS,
+  cvdDistance,
+  distinctOrder,
+} from './derived-colors.js';
 import { resolveTheme } from './resolve.js';
 import { OFFICIAL_THEME_IDS, loadOfficialTheme } from './test-fixtures.js';
 import { validateTheme } from './validate.js';
@@ -76,5 +84,114 @@ describe('derived colours', () => {
     ).toBeGreaterThanOrEqual(4.5);
     const o = cssVariables(resolveTheme(ember010, { overrides: { 'color.surface2': '#ff00ff' } }));
     expect(o['--tg-color-surface2']).toBe('#ff00ff');
+  });
+});
+
+// Deterministic pseudo-random colours (no Math.random: a failure must be reproducible).
+function* colours(count: number, seed = 42) {
+  let s = seed;
+  for (let i = 0; i < count; i++) {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    yield `#${(s & 0xffffff).toString(16).padStart(6, '0')}`;
+  }
+}
+
+describe('chart colours and colour-vision variants (ADR 0024)', () => {
+  const themes: [string, unknown][] = [
+    ...OFFICIAL_THEME_IDS.map((id) => [id, loadOfficialTheme(id)] as [string, unknown]),
+    ['ember 0.1.0', ember010],
+    ...[...colours(500)].map(
+      (hex, i) =>
+        [hex, themeFromColor(hex, { variant: THEME_VARIANTS[i % 4]! })] as [string, unknown],
+    ),
+  ];
+  // Smallest value seen across every theme and mode, reported in the failure message.
+  const lowest: Record<string, number> = {};
+  const atLeast = (key: string, value: number, min: number, label: string) => {
+    lowest[key] = Math.min(lowest[key] ?? Infinity, value);
+    if (value < min) throw new Error(`${label} ${key}: ${value.toFixed(2)} < ${min}`);
+  };
+  const STATUS_PAIRS = [
+    ['success', 'danger'],
+    ['success', 'warning'],
+    ['danger', 'warning'],
+  ] as const;
+
+  it('hold contrast and stay distinct, for official, 0.1.0 and 500 generated themes', () => {
+    for (const [label, theme] of themes) {
+      const resolved = resolveTheme(theme);
+      for (const mode of resolved.modes) {
+        const v = cssVariables(resolved, mode);
+        const get = (path: string): Rgb => parseColor(v[cssVarName(path)]!)!;
+        const chart = (group = '') =>
+          Array.from({ length: CHART_SIZE }, (_, i) => get(`color.${group}chart.${i + 1}`));
+        const neighbours = (cs: Rgb[], kinds: readonly CvdKind[] = []) =>
+          Math.min(...cs.slice(1).map((c, i) => cvdDistance(cs[i]!, c, kinds)));
+        const where = `${label} ${mode}`;
+        const surface = get('color.surface');
+        for (const c of chart()) {
+          atLeast('chart contrast', contrastRatio(c, surface), CHART_MIN_CONTRAST, where);
+        }
+        atLeast('chart neighbours ΔE', neighbours(chart()), 20, where);
+        for (const [variant, { kinds }] of Object.entries(VISION_VARIANTS)) {
+          const reordered = chart(`${variant}.`);
+          // Same colours, new order, neighbours distinct for that vision.
+          expect(new Set(reordered.map((c) => JSON.stringify(c)))).toEqual(
+            new Set(chart().map((c) => JSON.stringify(c))),
+          );
+          atLeast(`${variant} chart neighbours ΔE`, neighbours(reordered, kinds), 12, where);
+          for (const s of ['success', 'danger', 'warning']) {
+            const fill = get(`color.${variant}.${s}`);
+            atLeast(
+              'CVD fill text',
+              contrastRatio(get(`color.${variant}.${s}Foreground`), fill),
+              4.5,
+              where,
+            );
+            const subtle = get(`color.${variant}.${s}Subtle`);
+            const subtleText = get(`color.${variant}.${s}SubtleForeground`);
+            atLeast('CVD subtle text', contrastRatio(subtleText, subtle), 4.5, where);
+          }
+          for (const [a, b] of STATUS_PAIRS) {
+            const d = cvdDistance(
+              get(`color.${variant}.${a}`),
+              get(`color.${variant}.${b}`),
+              kinds,
+            );
+            atLeast(`${variant} status ΔE`, d, VISION_MIN_DISTANCE, `${where} ${a}/${b}`);
+          }
+        }
+      }
+    }
+    // The numbers ADR 0024 quotes; printed so a change in the palette shows up in the log.
+    console.info('ADR 0024 lowest values:', JSON.stringify(lowest));
+  });
+
+  it('separate red/green statuses that the default palette lets protans and deutans confuse', () => {
+    const v = cssVariables(resolveTheme(loadOfficialTheme('ember')));
+    const get = (path: string) => parseColor(v[cssVarName(path)]!)!;
+    const kinds = VISION_VARIANTS.protanDeutan.kinds;
+    const before = cvdDistance(get('color.success'), get('color.danger'), kinds);
+    const after = cvdDistance(
+      get('color.protanDeutan.success'),
+      get('color.protanDeutan.danger'),
+      kinds,
+    );
+    expect(before).toBeLessThan(10);
+    expect(after).toBeGreaterThan(before * 2);
+  });
+
+  it('keep chart colours a theme sets, and reorder those', () => {
+    const theme = loadOfficialTheme('minimal') as Record<string, Record<string, unknown>>;
+    theme['color']!['chart'] = { '1': { $type: 'color', $value: '#d00000' } };
+    const v = cssVariables(resolveTheme(theme));
+    expect(v['--tg-color-chart-1']).toBe('#d00000');
+    expect(v['--tg-color-protan-deutan-chart-1']).toBe('#d00000');
+  });
+
+  it('order colours so the first stays first and neighbours are far apart', () => {
+    const grey = (l: number) => ({ r: l, g: l, b: l, a: 1 });
+    expect(distinctOrder([grey(0), grey(10), grey(250), grey(240)], [])).toEqual([0, 2, 1, 3]);
+    expect(distinctOrder([], [])).toEqual([]);
   });
 });
