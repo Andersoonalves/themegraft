@@ -112,7 +112,7 @@ describe('Customize groups', () => {
       (d) => (d as HTMLElement).dataset['testid'],
     );
     expect(ids).toEqual(['tgp-group-accessibility', 'tgp-group-style', 'tgp-group-components']);
-    for (const axis of AXIS_NAMES) {
+    for (const axis of AXIS_NAMES.filter((a) => a !== 'text' && a !== 'vision')) {
       const group = picker.querySelector(`[data-testid="tgp-axis-${axis}"]`)!;
       expect(group.closest(`[data-testid="tgp-group-${AXES[axis].group}"]`)).not.toBeNull();
     }

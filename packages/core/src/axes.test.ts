@@ -268,8 +268,13 @@ describe('<tg-theme-picker> Customize', () => {
     const { runtime, picker } = mount();
     const groups = [...picker.querySelectorAll<HTMLFieldSetElement>('fieldset[data-axis]')];
     // Grouped (ADR 0025), every axis once; no "theme" tile: leaving an axis alone is the theme.
-    expect(groups.map((g) => g.dataset['axis']).sort()).toEqual([...AXIS_NAMES].sort());
-    expect(groups[0]!.dataset['axis']).toBe('text');
+    // Text size (slider) and colour vision (tiles) live only in "Reading and accessibility".
+    expect(groups.map((g) => g.dataset['axis']).sort()).toEqual(
+      AXIS_NAMES.filter((a) => a !== 'text' && a !== 'vision').sort(),
+    );
+    expect(groups[0]!.dataset['axis']).toBe('spacing');
+    expect(picker.querySelector('[data-testid="tgp-text-size"]')).not.toBeNull();
+    expect(picker.querySelector('[data-testid="tgp-axis-vision-tritan"]')).not.toBeNull();
     for (const g of groups) {
       const axis = g.dataset['axis'] as keyof typeof AXES;
       expect(g.querySelectorAll('input[type=radio]')).toHaveLength(

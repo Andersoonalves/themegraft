@@ -951,8 +951,11 @@ export class ThemePickerElement extends Base {
       count.hidden = true;
       more.summary.append(count);
       more.body.append(el('p', 'tgp-hint', L.fineTuneHint));
+      // Text size and colour vision are complete above; switches only cover one value, so their
+      // axes stay here with every value.
+      const covered: AxisName[] = ['text', 'vision'];
       for (const g of AXIS_GROUPS) {
-        const axes = shown.filter((a) => AXES[a].group === g);
+        const axes = shown.filter((a) => AXES[a].group === g && !covered.includes(a));
         if (axes.length === 0) continue;
         const sub = testid(el('div', 'tgp-part-group'), `tgp-group-${g}`);
         sub.append(el('h4', 'tgp-group-title', L.groups[g]));
