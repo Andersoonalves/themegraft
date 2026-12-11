@@ -19,6 +19,21 @@ A theme is the starting point. On top of it, each part of the look can be switch
 | Tables        | `data-tg-table`   | plain, headed, striped                  | header fill and row stripes                                                                           |
 | Colour vision | `data-tg-vision`  | default, protan-deutan, tritan          | [colour-blind safe](./colors#colour-vision-colour-blind-safe-statuses) status colours and chart order |
 
+Accessibility and style axes (ADR 0022):
+
+| Axis         | Attribute          | Presets                     | What changes                                                    |
+| ------------ | ------------------ | --------------------------- | --------------------------------------------------------------- |
+| Text size    | `data-tg-text`     | sm, md, lg, xl              | every font size (×0.875, ×1, ×1.125, ×1.25)                     |
+| Typeface     | `data-tg-font`     | … legible                   | Atkinson Hyperlegible for body and headings                     |
+| Text spacing | `data-tg-spacing`  | normal, relaxed             | line, letter, word and paragraph spacing (WCAG 1.4.12)          |
+| Shadows      | `data-tg-shadow`   | none, soft, strong          | the shadow scale, button and card shadows                       |
+| Borders      | `data-tg-border`   | none, hairline, strong      | border widths and, for strong, a darker border colour           |
+| Focus ring   | `data-tg-focus`    | subtle, ring, bold          | focus outline width and offset                                  |
+| Motion       | `data-tg-motion`   | full, reduced, none, system | every duration (×1, ×0.4, ×0); system follows the OS setting    |
+| Contrast     | `data-tg-contrast` | standard, more, system      | stronger secondary text and borders, solid cards, thicker focus |
+
+`system` follows `prefers-reduced-motion` / `prefers-contrast` in CSS, with no script. `axes.css` also turns glass cards solid when the user asks for reduced transparency or uses forced colours (Windows high contrast), and keeps the focus ring visible there.
+
 No attribute means "what the theme defines". Every preset is written in terms of the active theme's own variables (`--tg-button-radius: var(--tg-radius-full)`), so it works with every theme, in light and dark, and inside scoped themes. The full list of variables each preset sets is `AXES` in `@themegraft/core`, `themegraft axes` on the command line, or `list_axes` in the MCP server.
 
 ## Plain HTML
@@ -115,5 +130,33 @@ Axes only change `--tg-*` variables, so an app follows them as long as its compo
   color: var(--tg-color-success-subtle-foreground);
 }
 ```
+
+For the reading axes, also read the body text and selection tokens:
+
+```css
+body {
+  font-size: var(--tg-font-size-md);
+  line-height: var(--tg-font-line-height-body);
+  letter-spacing: var(--tg-font-tracking-body);
+  word-spacing: var(--tg-font-word-spacing);
+}
+p + p {
+  margin-top: var(--tg-space-paragraph);
+}
+::selection {
+  background: var(--tg-color-selection);
+  color: var(--tg-color-selection-foreground);
+}
+html {
+  scrollbar-color: var(--tg-color-scrollbar-thumb) var(--tg-color-scrollbar-track);
+}
+button {
+  transition: background-color var(--tg-motion-duration-fast) var(--tg-motion-easing-standard);
+}
+```
+
+The `legible` typeface names Atkinson Hyperlegible but does not load it. Load it yourself (self-hosted, or Google Fonts: `Atkinson Hyperlegible Next`); without it, the system sans-serif is used.
+
+`text` and `motion` change sizes and durations on an element that carries a theme (`<html>`, a `tgScope`): the scale multiplies the theme's compiled `calc()` values where they are declared. The other axes work on any element.
 
 The extra colour roles (`--tg-color-info`, `--tg-color-secondary-fill`, `--tg-color-*-subtle`, `--tg-color-surface2`, `--tg-color-text2`, `--tg-color-inverse-surface`…) are computed for every complete theme at WCAG AA; see the [theme contract](./contract). Tailwind, Angular Material and PrimeNG already read these variables, so the axes reach their components too.

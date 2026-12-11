@@ -97,6 +97,13 @@ export function serializeValue(type: TokenType, value: unknown): string {
   }
 }
 
+// Token groups the compiler multiplies by a scale variable (ADR 0022), so the `text` and `motion`
+// axes resize them without referencing the variable they set.
+const SCALED: readonly [prefix: string, scale: string][] = [
+  ['font.size.', 'font.scale'],
+  ['motion.duration.', 'motion.scale'],
+];
+
 /** CSS variable name → CSS value for one mode (default: the theme's default mode). */
 export function cssVariables(theme: ResolvedTheme, mode?: ThemeMode): Record<string, string> {
   const m = mode ?? theme.defaultMode;
@@ -106,7 +113,9 @@ export function cssVariables(theme: ResolvedTheme, mode?: ThemeMode): Record<str
     if (name in out) {
       throw new Error(`Tokens map to the same CSS variable ${name}; rename one of them.`);
     }
-    out[name] = serializeValue(token.type, token.values[m]);
+    const css = serializeValue(token.type, token.values[m]);
+    const scale = SCALED.find(([prefix]) => token.path.startsWith(prefix))?.[1];
+    out[name] = scale ? `calc(${css} * var(${cssVarName(scale)}, 1))` : css;
   }
   return out;
 }

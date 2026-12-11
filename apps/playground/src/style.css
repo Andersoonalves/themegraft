@@ -37,9 +37,27 @@ body {
   font-family: var(--tg-font-family-body);
   font-size: var(--tg-font-size-md);
   line-height: var(--tg-font-line-height-body);
+  letter-spacing: var(--tg-font-tracking-body, normal);
+  word-spacing: var(--tg-font-word-spacing, normal);
   transition:
     background-color var(--tg-motion-duration-base) var(--tg-motion-easing-standard),
     color var(--tg-motion-duration-base) var(--tg-motion-easing-standard);
+}
+
+/* Reading, selection and scrollbars (ADR 0022). */
+html {
+  scrollbar-color: var(--tg-color-scrollbar-thumb, var(--tg-color-border))
+    var(--tg-color-scrollbar-track, transparent);
+}
+::selection {
+  background: var(
+    --tg-color-selection,
+    color-mix(in oklab, var(--tg-color-primary) 25%, transparent)
+  );
+  color: var(--tg-color-selection-foreground, inherit);
+}
+p + p {
+  margin-top: var(--tg-space-paragraph, 1em);
 }
 
 h1,

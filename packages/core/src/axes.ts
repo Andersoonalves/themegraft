@@ -1,4 +1,4 @@
-// Customization axes (ADR 0021): independent parts of the look (density, corners, typeface,
+// Customization axes (ADRs 0021, 0022): independent parts of the look (density, corners, typeface,
 // buttons, inputs, cards, navigation, badges, tables) that an app or its users switch at runtime,
 // on top of any theme, with `data-tg-<axis>="<preset>"`. Each preset only rewrites the CSS
 // variables of its part, in terms of the active theme's own variables. Browser-safe, no DOM.
@@ -14,8 +14,13 @@ export interface AxisDefinition {
   readonly label: string;
   /** Preset id → human label, in display order. */
   readonly values: Readonly<Record<string, string>>;
-  /** Preset id → the tokens it sets. */
+  /** Preset id → the tokens it sets. An empty preset keeps what the theme defines. */
   readonly presets: Readonly<Record<string, AxisPreset>>;
+  /**
+   * The `system` value: applies `preset` only while the media query matches, so it follows the
+   * operating system setting without JavaScript.
+   */
+  readonly system?: { readonly media: string; readonly preset: string };
 }
 
 const v = (path: string, fallback?: string) =>
@@ -45,6 +50,16 @@ const fonts = (heading: string, body?: string): AxisPreset => ({
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 const SERIF = 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif';
 const MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace';
+// Only the family name: the app loads the font (OFL, Braille Institute); the system stack is the fallback.
+const LEGIBLE = `"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", ${SANS}`;
+
+// Shadow layers are black at low alpha so they also read as depth in dark mode.
+const shadows = (sm: string, md: string, card: string): AxisPreset => ({
+  'shadow.sm': sm,
+  'shadow.md': md,
+  'button.shadow': sm === 'none' ? 'none' : '{shadow.sm}',
+  'card.shadow': card,
+});
 
 const density = (
   height: string,
@@ -149,15 +164,115 @@ export const AXES = {
       round: radii('10px', '16px', '24px'),
     },
   },
+  text: {
+    label: 'Text size',
+    values: { sm: 'Small', md: 'Medium', lg: 'Large', xl: 'Extra large' },
+    // The compiler writes every `font.size.*` as `calc(size * var(--tg-font-scale, 1))`.
+    presets: {
+      sm: { 'font.scale': '0.875' },
+      md: { 'font.scale': '1' },
+      lg: { 'font.scale': '1.125' },
+      xl: { 'font.scale': '1.25' },
+    },
+  },
   font: {
     label: 'Typeface',
-    values: { system: 'System', serif: 'Serif', editorial: 'Editorial', mono: 'Mono' },
+    values: {
+      system: 'System',
+      serif: 'Serif',
+      editorial: 'Editorial',
+      mono: 'Mono',
+      legible: 'Legible',
+    },
     presets: {
       system: fonts(SANS, SANS),
       serif: fonts(SERIF, SERIF),
       editorial: fonts(SERIF),
       mono: fonts(MONO),
+      legible: fonts(LEGIBLE, LEGIBLE),
     },
+  },
+  spacing: {
+    label: 'Text spacing',
+    values: { normal: 'Normal', relaxed: 'Relaxed' },
+    presets: {
+      normal: {
+        'font.tracking.body': 'normal',
+        'font.wordSpacing': 'normal',
+        'space.paragraph': '{space.4}',
+      },
+      // WCAG 1.4.12 text spacing: line ≥ 1.5 (1.7 never tightens an official theme), letter
+      // 0.12em, word 0.16em, paragraph 2em.
+      relaxed: {
+        'font.lineHeight.body': '1.7',
+        'font.tracking.body': '0.12em',
+        'font.wordSpacing': '0.16em',
+        'space.paragraph': '2em',
+      },
+    },
+  },
+  shadow: {
+    label: 'Shadows',
+    values: { none: 'None', soft: 'Soft', strong: 'Strong' },
+    presets: {
+      none: shadows('none', 'none', 'none'),
+      soft: shadows('0 1px 2px rgb(0 0 0 / 0.06)', '0 4px 14px rgb(0 0 0 / 0.08)', '{shadow.sm}'),
+      strong: shadows(
+        '0 1px 3px rgb(0 0 0 / 0.2), 0 1px 2px rgb(0 0 0 / 0.12)',
+        '0 12px 32px rgb(0 0 0 / 0.24), 0 4px 8px rgb(0 0 0 / 0.12)',
+        '{shadow.md}',
+      ),
+    },
+  },
+  border: {
+    label: 'Borders',
+    values: { none: 'None', hairline: 'Hairline', strong: 'Strong' },
+    // Field borders are kept: a form field needs a visible boundary (WCAG 1.4.11).
+    presets: {
+      none: {
+        'card.border': 'transparent',
+        'card.borderWidth': '0px',
+        'button.borderWidth': '0px',
+        'nav.border': 'transparent',
+      },
+      hairline: {
+        'border.width.thin': '1px',
+        'border.width.thick': '1px',
+        'card.borderWidth': '{border.width.thin}',
+        'button.borderWidth': '{border.width.thin}',
+      },
+      strong: {
+        'border.width.thin': '2px',
+        'border.width.thick': '3px',
+        'color.border': mixIn('{color.foreground}', 40, '{color.background}'),
+        'input.border': '{color.border}',
+        'card.border': '{color.border}',
+        'card.borderWidth': '{border.width.thin}',
+        'button.borderWidth': '{border.width.thin}',
+        'nav.border': '{color.border}',
+      },
+    },
+  },
+  focus: {
+    label: 'Focus ring',
+    values: { subtle: 'Subtle', ring: 'Ring', bold: 'Bold' },
+    presets: {
+      subtle: { 'focus.width': '1px', 'focus.offset': '1px' },
+      ring: { 'focus.width': '2px', 'focus.offset': '2px' },
+      bold: { 'focus.width': '3px', 'focus.offset': '3px' },
+    },
+  },
+  motion: {
+    label: 'Motion',
+    values: { full: 'Full', reduced: 'Reduced', none: 'None', system: 'System' },
+    // The compiler writes every `motion.duration.*` as `calc(duration * var(--tg-motion-scale, 1))`.
+    presets: {
+      full: { 'motion.scale': '1' },
+      reduced: { 'motion.scale': '0.4' },
+      none: { 'motion.scale': '0' },
+      system: {},
+    },
+    system: { media: '(prefers-reduced-motion: reduce)', preset: 'none' },
   },
   button: {
     label: 'Buttons',
@@ -353,6 +468,29 @@ export const AXES = {
       tritan: vision('tritan'),
     },
   },
+  // Last, so more contrast wins over the part axes (a glass card turns solid and outlined).
+  contrast: {
+    label: 'Contrast',
+    values: { standard: 'Standard', more: 'More', system: 'System' },
+    presets: {
+      standard: {},
+      more: {
+        'color.mutedForeground': mixIn('{color.foreground}', 82, '{color.background}'),
+        'color.text2': mixIn('{color.foreground}', 90, '{color.background}'),
+        'color.text3': mixIn('{color.foreground}', 82, '{color.background}'),
+        'color.border': mixIn('{color.foreground}', 55, '{color.background}'),
+        'input.border': '{color.border}',
+        'card.background': '{color.surface}',
+        'card.border': '{color.border}',
+        'card.borderWidth': '{border.width.thin}',
+        'card.blur': '0px',
+        'focus.width': '3px',
+        'focus.offset': '2px',
+      },
+      system: {},
+    },
+    system: { media: '(prefers-contrast: more)', preset: 'more' },
+  },
 } as const satisfies Record<string, AxisDefinition>;
 
 export type AxisName = keyof typeof AXES;
@@ -398,30 +536,66 @@ export const AXES_SENTINEL = `--${PREFIX}-axes`;
  * The stylesheet for every axis preset. A preset applies to the element carrying the attribute
  * and to every theme scope inside it that does not choose that axis itself. Selectors weigh
  * (0,3,0), more than a compiled theme's (0,2,0) mode block, so an axis wins over any theme in
- * any mode whatever the stylesheet order.
+ * any mode whatever the stylesheet order. A `system` value is the same rule inside its media
+ * query. The sheet ends with fallbacks for reduced transparency and forced colours.
  */
 export function axesCss(options: { minify?: boolean } = {}): string {
   const nl = options.minify ? '' : '\n';
   const sp = options.minify ? '' : ' ';
+  const rule = (selector: string, tokens: AxisPreset, indent = '') =>
+    `${indent}${selector}${sp}{${nl}${Object.entries(tokens)
+      .map(
+        ([path, css]) =>
+          `${options.minify ? '' : `${indent}  `}${cssVarName(path)}:${sp}${axisValueCss(css)};`,
+      )
+      .join(nl)}${nl}${indent}}`;
+  const media = (query: string, body: string) => `@media ${query}${sp}{${nl}${body}${nl}}`;
+  const indent = options.minify ? '' : '  ';
+  const select = (attr: string, value: string, times = 3) => {
+    const self = `[${attr}="${value}"]`;
+    return `${self.repeat(times)},${sp}${self} [${THEME_ATTRIBUTE}]:not([${attr}])`;
+  };
   const rules: string[] = [`:root{${AXES_SENTINEL}:1}`];
   for (const axis of AXIS_NAMES) {
     const attr = axisAttribute(axis);
-    const presets = AXES[axis].presets as Record<string, AxisPreset>;
-    for (const [value, tokens] of Object.entries(presets)) {
-      if (Object.keys(tokens).length === 0) continue;
-      const self = `[${attr}="${value}"]`;
-      const selector = `${self}${self}${self},${sp}${self} [${THEME_ATTRIBUTE}]:not([${attr}])`;
-      const body = Object.entries(tokens)
-        .map(
-          ([path, css]) =>
-            `${options.minify ? '' : '  '}${cssVarName(path)}:${sp}${axisValueCss(css)};`,
-        )
-        .join(nl);
-      rules.push(`${selector}${sp}{${nl}${body}${nl}}`);
+    const def: AxisDefinition = AXES[axis];
+    for (const [value, tokens] of Object.entries(def.presets)) {
+      if (Object.keys(tokens).length > 0) rules.push(rule(select(attr, value), tokens));
+    }
+    if (def.system) {
+      const tokens = def.presets[def.system.preset]!;
+      rules.push(media(def.system.media, rule(select(attr, 'system'), tokens, indent)));
     }
   }
+  // Glass without blur or translucency, for users who ask for less transparency or for forced
+  // colours. (0,4,0) outweighs the axis presets; only the glass preset gets an opaque surface.
+  const theme = `[${THEME_ATTRIBUTE}]`.repeat(4);
+  const card = axisAttribute('card');
+  const solid = [
+    rule(`${theme},${sp}[${card}]${`[${card}]`.repeat(3)}`, { 'card.blur': '0px' }, indent),
+    rule(select(card, 'glass', 4), { 'card.background': '{color.surface}' }, indent),
+  ].join(nl);
+  rules.push(media('(prefers-reduced-transparency: reduce)', solid));
+  // Forced colours: the browser repaints colours; keep a visible, system-coloured focus ring.
+  rules.push(
+    media(
+      '(forced-colors: active)',
+      [
+        solid,
+        rule(
+          `${theme},${sp}[${axisAttribute('focus')}]${`[${axisAttribute('focus')}]`.repeat(3)}`,
+          {
+            'color.focusRing': 'Highlight',
+            'focus.width': '3px',
+            'focus.offset': '2px',
+          },
+          indent,
+        ),
+      ].join(nl),
+    ),
+  );
   const header = options.minify
     ? ''
-    : '/* ThemeGraft customization axes (ADR 0021). Generated by @themegraft/core; do not edit. */\n';
+    : '/* ThemeGraft customization axes (ADRs 0021, 0022). Generated by @themegraft/core; do not edit. */\n';
   return header + rules.join(nl + nl) + nl;
 }

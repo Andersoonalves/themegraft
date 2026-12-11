@@ -329,6 +329,38 @@ test.describe('customize parts', () => {
   });
 });
 
+// Accessibility and style axes (ADR 0022).
+test.describe('accessibility axes', () => {
+  const px = (page: Page, sel: string, prop: string) =>
+    page.evaluate(
+      ([s, p]) => parseFloat(getComputedStyle(document.querySelector(s!)!).getPropertyValue(p!)),
+      [sel, prop],
+    );
+
+  test('text size scales every font size, and only text', async ({ page }) => {
+    const body = await px(page, 'body', 'font-size');
+    const h1 = await px(page, 'h1', 'font-size');
+    const radius = await token(page, 'body', '--tg-button-radius');
+    await page.getByTestId('axis-text-xl').check();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-text', 'xl');
+    await expect.poll(() => px(page, 'body', 'font-size')).toBeCloseTo(body * 1.25, 1);
+    expect(await px(page, 'h1', 'font-size')).toBeGreaterThan(h1);
+    expect(await token(page, 'body', '--tg-button-radius')).toBe(radius);
+  });
+
+  test('system contrast and motion follow the OS setting without script', async ({ page }) => {
+    const muted = await token(page, 'body', '--tg-color-muted-foreground');
+    await page.getByTestId('axis-contrast-system').check();
+    await page.getByTestId('axis-motion-system').check();
+    expect(await token(page, 'body', '--tg-color-muted-foreground')).toBe(muted);
+    expect(await token(page, 'body', '--tg-motion-scale')).toBe('1');
+    await page.emulateMedia({ contrast: 'more', reducedMotion: 'reduce' });
+    await expect.poll(() => token(page, 'body', '--tg-color-muted-foreground')).not.toBe(muted);
+    expect(await token(page, 'body', '--tg-motion-scale')).toBe('0');
+    expect(await px(page, 'body', 'transition-duration')).toBe(0);
+  });
+});
+
 function hexToRgb(hex: string): string {
   const n = (i: number) => parseInt(hex.slice(i, i + 2), 16);
   return `rgb(${n(1)}, ${n(3)}, ${n(5)})`;

@@ -81,7 +81,7 @@ const css = themeCssFromColor('#7c3aed', { id: 'acme' }); // [data-tg-theme="acm
 
 ## Customize parts
 
-Below the brand colour, the picker has a collapsible **Customize** section: density, corners, typeface, buttons, fields, cards, sidebar, badges and tables, each with "Theme" (the theme's own look) and its presets, plus "Reset to theme". Choices are saved under `tg:axes`. Limit it with `axes="density button nav"` or hide it with `axes="none"`. See [Customize parts without changing the theme](./customize-parts).
+Below the brand colour, the picker has a collapsible **Customize** section: density, corners, text size, typeface, text spacing, shadows, borders, focus ring, motion, buttons, fields, cards, sidebar, badges, tables and contrast, each with "Theme" (the theme's own look) and its presets, plus "Reset to theme". Choices are saved under `tg:axes`. Limit it with `axes="density button nav"` or hide it with `axes="none"`. See [Customize parts without changing the theme](./customize-parts).
 
 ## Share, preview, undo and save looks
 

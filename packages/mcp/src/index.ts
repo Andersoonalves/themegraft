@@ -226,7 +226,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     {
       title: 'List customization axes',
       description:
-        'Lists the customization axes (ADR 0021): parts of the look an app or its users switch on top of any theme at runtime (density, corners, typeface, buttons, fields, cards, sidebar, badges, tables). Each axis is an attribute (data-tg-<axis>="<preset>") on <html> or any element; every preset lists the CSS variables it sets. Set includeCss to also get the stylesheet (the same as @themegraft/core/axes.css).',
+        'Lists the customization axes (ADR 0021): parts of the look an app or its users switch on top of any theme at runtime (density, corners, text size, typeface, text spacing, shadows, borders, focus ring, motion, buttons, fields, cards, sidebar, badges, tables, contrast). Each axis is an attribute (data-tg-<axis>="<preset>") on <html> or any element; every preset lists the CSS variables it sets. Set includeCss to also get the stylesheet (the same as @themegraft/core/axes.css).',
       inputSchema: {
         includeCss: z.boolean().optional().describe('Also return the axes stylesheet.'),
       },
@@ -243,6 +243,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
             label,
             sets: (AXES[axis].presets as Record<string, Record<string, string>>)[id],
           })),
+          ...('system' in AXES[axis] ? { system: AXES[axis].system } : {}),
         })),
         usage:
           'Load @themegraft/core/axes.css (or let the runtime inject it), then set data-tg-density="compact" on <html> or a container; runtime.setAxis(axis, preset) persists the choice. Omit an axis to keep what the theme defines.',
