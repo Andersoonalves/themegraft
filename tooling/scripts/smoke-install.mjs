@@ -34,15 +34,21 @@ if (createRuntime({ defaultTheme: 'minimal' }).getTheme() !== 'minimal') fail('r
 if (!antiFlashSnippet({ defaultTheme: 'minimal' }).includes('data-tg-theme')) fail('snippet');
 if (themeFromColor('#6d5efc').$extensions['dev.themegraft'].id !== 'custom') fail('themeFromColor');
 if (!schema.title?.startsWith('ThemeGraft')) fail('schema.json');
+const axesCss = readFileSync(fileURLToPath(import.meta.resolve('@themegraft/core/axes.css')), 'utf8');
+if (!axesCss.includes('[data-tg-density="compact"]')) fail('axes.css');
+const axisRuntime = createRuntime({ defaultTheme: 'minimal', defaultAxes: { button: 'pill' } });
+if (axisRuntime.getAxes().button !== 'pill') fail('runtime axes');
 for (const pkg of PACKAGES.map((n) => '@themegraft/' + n)) {
   const dir = fileURLToPath(new URL('./node_modules/' + pkg + '/', import.meta.url));
   const manifest = JSON.parse(readFileSync(dir + 'package.json', 'utf8'));
   if (JSON.stringify(manifest).includes('workspace:')) fail(pkg + ' still has a workspace: range');
-  // Only core's picker entry defines a custom element on import; everything else is pure.
+  // Only core's picker entry (defines a custom element) and its axes stylesheet (imported for
+  // its rules) have side effects; everything else is pure.
   const pure = manifest.sideEffects === false;
   const pickerOnly =
     pkg === '@themegraft/core' &&
-    JSON.stringify(manifest.sideEffects) === JSON.stringify(['./dist/picker.js']);
+    JSON.stringify(manifest.sideEffects) ===
+      JSON.stringify(['./dist/picker.js', './dist/axes.css']);
   if (!pure && !pickerOnly) fail(pkg + ' is not sideEffects: false');
   if (manifest.private) fail(pkg + ' is still private');
   for (const f of ['LICENSE', 'README.md']) if (!existsSync(dir + f)) fail(pkg + ' lacks ' + f);

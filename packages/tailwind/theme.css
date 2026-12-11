@@ -38,6 +38,49 @@
   --color-input-border: var(--tg-input-border, var(--tg-color-border));
   --color-card: var(--tg-card-background, var(--tg-color-surface));
   --color-card-border: var(--tg-card-border, var(--tg-color-border));
+  /* Extra roles (ADR 0021), each falling back to a required token for older theme CSS. */
+  --color-info: var(--tg-color-info, var(--tg-color-primary));
+  --color-info-foreground: var(--tg-color-info-foreground, var(--tg-color-primary-foreground));
+  --color-secondary: var(--tg-color-secondary-fill, var(--tg-color-muted));
+  --color-secondary-foreground: var(
+    --tg-color-secondary-fill-foreground,
+    var(--tg-color-foreground)
+  );
+  --color-success-subtle: var(--tg-color-success-subtle, var(--tg-color-muted));
+  --color-success-subtle-foreground: var(
+    --tg-color-success-subtle-foreground,
+    var(--tg-color-foreground)
+  );
+  --color-warning-subtle: var(--tg-color-warning-subtle, var(--tg-color-muted));
+  --color-warning-subtle-foreground: var(
+    --tg-color-warning-subtle-foreground,
+    var(--tg-color-foreground)
+  );
+  --color-danger-subtle: var(--tg-color-danger-subtle, var(--tg-color-muted));
+  --color-danger-subtle-foreground: var(
+    --tg-color-danger-subtle-foreground,
+    var(--tg-color-foreground)
+  );
+  --color-info-subtle: var(--tg-color-info-subtle, var(--tg-color-muted));
+  --color-info-subtle-foreground: var(
+    --tg-color-info-subtle-foreground,
+    var(--tg-color-foreground)
+  );
+  --color-surface-2: var(--tg-color-surface2, var(--tg-color-muted));
+  --color-surface-3: var(--tg-color-surface3, var(--tg-color-muted));
+  --color-text-2: var(--tg-color-text2, var(--tg-color-foreground));
+  --color-text-3: var(--tg-color-text3, var(--tg-color-muted-foreground));
+  --color-inverse: var(--tg-color-inverse-surface, var(--tg-color-foreground));
+  --color-inverse-foreground: var(--tg-color-inverse-foreground, var(--tg-color-background));
+  /* App shell / sidebar (ADR 0021): `bg-nav`, `text-nav-foreground`, `bg-nav-active`… */
+  --color-nav: var(--tg-nav-background, var(--tg-color-surface));
+  --color-nav-foreground: var(--tg-nav-foreground, var(--tg-color-surface-foreground));
+  --color-nav-muted: var(--tg-nav-muted-foreground, var(--tg-color-muted-foreground));
+  --color-nav-border: var(--tg-nav-border, var(--tg-color-border));
+  --color-nav-hover: var(--tg-nav-hover-background, var(--tg-color-muted));
+  --color-nav-active: var(--tg-nav-active-background, var(--tg-color-muted));
+  --color-nav-active-foreground: var(--tg-nav-active-foreground, var(--tg-color-foreground));
+  --color-nav-indicator: var(--tg-nav-active-indicator, var(--tg-color-primary));
 
   --font-sans: var(--tg-font-family-body);
   --font-body: var(--tg-font-family-body);
@@ -68,6 +111,7 @@
   --radius-input: var(--tg-input-radius, var(--tg-radius-md));
   --radius-card: var(--tg-card-radius, var(--tg-radius-lg));
   --radius-badge: var(--tg-badge-radius, 9999px);
+  --radius-nav-item: var(--tg-nav-item-radius, var(--tg-radius-md));
 
   --shadow-sm: var(--tg-shadow-sm);
   --shadow-md: var(--tg-shadow-md);
@@ -94,4 +138,8 @@
   --spacing-button: var(--tg-button-padding-x, var(--tg-space-4));
   --spacing-input: var(--tg-input-padding-x, var(--tg-space-3));
   --spacing-card: var(--tg-card-padding, var(--tg-space-4));
+  /* Shell (ADR 0021): `w-nav`, `h-nav-item`, `px-nav-item`. */
+  --spacing-nav: var(--tg-nav-width, 16rem);
+  --spacing-nav-item: var(--tg-nav-item-height, var(--tg-control-height-sm, 2rem));
+  --spacing-nav-item-x: var(--tg-nav-item-padding-x, var(--tg-space-3));
 }

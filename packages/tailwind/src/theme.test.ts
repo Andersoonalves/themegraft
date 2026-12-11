@@ -68,4 +68,15 @@ describe('@themegraft/tailwind', () => {
       if (!fallback) expect(required).toContain(name);
     }
   });
+
+  it('exposes the shell and extra colour roles (ADR 0021)', async () => {
+    const css = await build(['bg-nav', 'w-nav', 'bg-danger-subtle', 'text-text-2', 'bg-surface-2']);
+    expect(css).toMatch(
+      /\.bg-nav \{\s*background-color: var\(--tg-nav-background, var\(--tg-color-surface\)\);/,
+    );
+    expect(css).toMatch(/\.w-nav \{\s*width: var\(--tg-nav-width, 16rem\);/);
+    expect(css).toContain('var(--tg-color-danger-subtle, var(--tg-color-muted))');
+    expect(css).toContain('var(--tg-color-text2, var(--tg-color-foreground))');
+    expect(css).toContain('var(--tg-color-surface2, var(--tg-color-muted))');
+  });
 });

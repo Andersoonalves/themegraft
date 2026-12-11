@@ -78,9 +78,13 @@ const css = themeCssFromColor('#7c3aed', { id: 'acme' }); // [data-tg-theme="acm
 - **WCAG 2.2 AA guaranteed** on every contract pair (`CONTRAST_PAIRS`) in both modes. The brand colour stays the primary whenever its text can read on it; otherwise its lightness moves the least possible. In dark mode, very deep or very light brand colours are brought into a readable band.
 - Also available in Node, so a server can store or prerender the generated CSS.
 
+## Customize parts
+
+Below the brand colour, the picker has a collapsible **Customize** section: density, corners, typeface, buttons, fields, cards, sidebar, badges and tables, each with "Theme" (the theme's own look) and its presets, plus "Reset to theme". Choices are saved under `tg:axes`. Limit it with `axes="density button nav"` or hide it with `axes="none"`. See [Customize parts without changing the theme](./customize-parts).
+
 ## No flash after a reload
 
-`createPersonalizer` stores the colour and its CSS under `tg:brand`. Pass `customTheme: true` to `antiFlashSnippet` and the snippet injects that CSS before the first paint, so a returning user never sees the default theme first. The runtime then regenerates the CSS from the colour alone, so a tampered store cannot change more than the theme.
+`createPersonalizer` stores the colour and its CSS under `tg:brand`. Pass `customTheme: true` (and `axes: true` for the customized parts) to `antiFlashSnippet` and the snippet injects that CSS before the first paint, so a returning user never sees the default theme first. The runtime then regenerates the CSS from the colour alone, so a tampered store cannot change more than the theme.
 
 ## Accessibility
 

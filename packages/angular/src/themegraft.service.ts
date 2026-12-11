@@ -10,6 +10,9 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import {
   createRuntime,
+  type AxisName,
+  type AxisSelection,
+  type AxisValue,
   type ModePreference,
   type RuntimeOptions,
   type RuntimeState,
@@ -46,6 +49,8 @@ export class ThemeGraftService {
   readonly resolvedMode: Signal<ThemeMode> = computed(() => this.state().resolvedMode);
   /** The end user's brand colour (`#rrggbb`), or `null` before they pick one (ADR 0018). */
   readonly brandColor: Signal<string | null> = this.color.asReadonly();
+  /** Customization axes in effect (ADR 0021); an axis left out follows the theme. */
+  readonly axes: Signal<AxisSelection> = computed(() => this.state().axes);
 
   constructor() {
     const unsubscribe = this.runtime.subscribe((s) => this.state.set(s));
@@ -68,6 +73,21 @@ export class ThemeGraftService {
 
   toggleMode(): void {
     this.runtime.toggleMode();
+  }
+
+  /** Picks a preset for one part (`density`, `button`, `nav`…); `null` goes back to the theme. */
+  setAxis<A extends AxisName>(axis: A, value: AxisValue<A> | null): void {
+    this.runtime.setAxis(axis, value);
+  }
+
+  /** Sets several axes at once; `null` values go back to the theme. */
+  setAxes(selection: { [A in AxisName]?: AxisValue<A> | null }): void {
+    this.runtime.setAxes(selection);
+  }
+
+  /** Drops the user's axis choices (back to `defaultAxes`, then the theme). */
+  resetAxes(): void {
+    this.runtime.resetAxes();
   }
 
   /**
@@ -93,9 +113,12 @@ export class ThemeGraftService {
   }
 
   private runtimeOptions(): RuntimeOptions {
-    const { themes, defaultTheme, defaultMode, storage, storageKeys } = this.config;
+    const { themes, defaultTheme, defaultMode, storage, storageKeys, defaultAxes, injectAxesCss } =
+      this.config;
     const options: RuntimeOptions = { themes, defaultTheme };
     if (defaultMode) options.defaultMode = defaultMode;
+    if (defaultAxes) options.defaultAxes = defaultAxes;
+    if (injectAxesCss !== undefined) options.injectAxesCss = injectAxesCss;
     if (storage !== undefined) options.storage = storage;
     if (storageKeys) options.storageKeys = storageKeys;
     if (!this.browser) {
@@ -121,6 +144,7 @@ export class ThemeGraftService {
       theme: this.runtime.getTheme(),
       mode: this.runtime.getMode(),
       resolvedMode: this.runtime.getResolvedMode(),
+      axes: this.runtime.getAxes(),
     };
   }
 }

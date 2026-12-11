@@ -70,6 +70,19 @@ A theme that sets one of them must use the listed `$type` (validator: `INVALID_T
 | Badge      | `badge.radius` → `{radius.full}`; `badge.textTransform` → `none`; `badge.fontWeight` → `{font.weight.medium}`                                                                                                                                                                                                                                                                  |
 | Table      | `table.headerBackground` → `{color.muted}`; `table.stripe` → `{color.surface}` (even rows); `table.cellPaddingX` → `{space.4}`; `table.cellPaddingY` → `{space.3}`                                                                                                                                                                                                             |
 | Navigation | `nav.itemRadius` → `{radius.md}`; `nav.activeBackground` → `{color.surface}`; `nav.activeForeground` → `{color.surfaceForeground}`; `nav.activeIndicator` → `{color.primary}` (bar on the active item)                                                                                                                                                                         |
+| Shell      | `nav.width` → `16rem`; `nav.background` → `{color.surface}`; `nav.foreground` → `{color.surfaceForeground}`; `nav.mutedForeground` → `{color.mutedForeground}`; `nav.border` → `{color.border}`; `nav.hoverBackground` → `{color.muted}`; `nav.itemHeight` → `{control.heightSm}`; `nav.itemPaddingX` → `{space.3}` (sidebar / app shell, ADR 0021)                            |
+
+**Computed colours** (ADR 0021, `DERIVED_COLORS`): a contract-complete theme that leaves them out gets them computed from its resolved colours, mode by mode, every foreground at WCAG AA on its background. A theme may set any of them (`$type: color`), and overrides can target them.
+
+| Token                                                  | Default                                                                                                                              |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `color.info`, `color.infoForeground`                   | `{color.primary}`, `{color.primaryForeground}` (black or white when the theme sets its own `color.info`)                             |
+| `color.secondaryFill`, `color.secondaryFillForeground` | `{color.muted}`; `{color.foreground}` moved to AA (less prominent fills, secondary buttons)                                          |
+| `color.{success,warning,danger,info}Subtle`            | the status colour mixed into `color.surface` (12% light, 20% dark); only when the status colour exists                               |
+| `color.{success,warning,danger,info}SubtleForeground`  | the status colour moved to AA on its subtle fill (soft badges, alerts)                                                               |
+| `color.surface2`, `color.surface3`                     | `color.surface` 3.5% / 7% toward `color.foreground` (6% / 12% in dark)                                                               |
+| `color.text2`, `color.text3`                           | text levels: `color.foreground` 30% toward the background, and `color.mutedForeground`, both AA on background, surface and surface 2 |
+| `color.inverseSurface`, `color.inverseForeground`      | `{color.foreground}`, `{color.background}` (tooltips, toasts, dark sidebars)                                                         |
 
 Styles are combinations of these tokens, not keywords:
 
@@ -86,6 +99,24 @@ Styles are combinations of these tokens, not keywords:
 | Dense            | `control.height: 2rem`, `table.cellPaddingY: {space.2}`, `card.padding: {space.4}`                           |
 
 Example: `color.primary` → `--tg-color-primary`; `font.family.body` → `--tg-font-family-body`.
+
+## 2b. Customization axes (runtime, optional)
+
+A theme is the starting point; each part of the look can then be switched on its own, at runtime, without another theme (ADR 0021). An axis is an attribute on `<html>` or any element, and a preset rewrites only the variables of its part, in terms of the active theme's variables:
+
+| Axis (`data-tg-…`) | Presets                         | Variables it sets                                                                                   |
+| ------------------ | ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `density`          | compact, comfortable, spacious  | `control.*`, `input.paddingX`, `button.paddingX`, `card.padding`, `table.cellPadding*`, `nav.item*` |
+| `radius`           | sharp, subtle, rounded, round   | `radius.sm/md/lg` and the button, input, card and nav item radii                                    |
+| `font`             | system, serif, editorial, mono  | `font.family.heading` (and `font.family.body` for system and serif)                                 |
+| `button`           | rounded, pill, square, caps     | `button.radius`, `button.textTransform`, `button.tracking` (caps: `button.fontWeight`)              |
+| `input`            | outlined, filled, underlined    | `input.background/foreground/border/borderWidth/borderBottomWidth/radius/shadow`                    |
+| `card`             | bordered, flat, elevated, glass | `card.background/border/borderWidth/shadow/blur`                                                    |
+| `nav`              | surface, tinted, inverse, brand | the shell colours: `nav.background/foreground/mutedForeground/border/hoverBackground/active*`       |
+| `badge`            | pill, rounded, caps             | `badge.radius`, `badge.textTransform` (caps: `badge.fontWeight`)                                    |
+| `table`            | plain, headed, striped          | `table.headerBackground`, `table.stripe`                                                            |
+
+No attribute means the theme's own look. Preset rules weigh (0,3,0), so an axis wins over a compiled theme in any mode, and they also apply to nested theme scopes that do not set the axis themselves. Load `@themegraft/core/axes.css` (or let the runtime inject it); `runtime.setAxis(axis, preset)` applies and persists a choice (`tg:axes`), `antiFlashSnippet({ axes: true })` restores it before first paint. The presets are `AXES` in `@themegraft/core`. Renaming an axis or preset is a breaking change; adding one is not.
 
 ## 3. App side
 

@@ -42,6 +42,7 @@ export default defineConfig({
           { text: 'Modes, composition and scope', link: '/guide/modes-composition-scope' },
           { text: 'SSR and no flash', link: '/guide/ssr-and-no-flash' },
           { text: 'Let users personalize the theme', link: '/guide/personalize' },
+          { text: 'Customize parts (axes)', link: '/guide/customize-parts' },
           { text: 'Playground', link: '/guide/playground' },
           { text: 'Theme from a website or image', link: '/guide/extract' },
           { text: 'Use from an AI assistant (MCP)', link: '/guide/mcp' },

@@ -1,5 +1,5 @@
-// Regenerates docs/screenshots/: the playground in every official theme (light and dark) and the
-// docs home. Build first: `pnpm build`. Then: `node tooling/scripts/screenshots.mjs`.
+// Regenerates docs/screenshots/: the playground in every official theme (light and dark), a few
+// customization-axes combinations (ADR 0021) and the docs home. Build first: `pnpm build`. Then: `node tooling/scripts/screenshots.mjs`.
 // Fonts load from Google Fonts, so run it online for the intended typography.
 import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
@@ -33,6 +33,7 @@ try {
         ([t, m]) => {
           localStorage.setItem('tg:theme', t);
           localStorage.setItem('tg:mode', m);
+          localStorage.setItem('tg:axes', '{}');
         },
         [theme, mode],
       );
@@ -41,6 +42,64 @@ try {
       await page.screenshot({ path: join(out, `playground-${theme}-${mode}.png`), fullPage: true });
     }
   }
+  // Same theme, parts changed: the "Customize parts" panel and the live preview it drives.
+  const combos = [
+    [
+      'minimal',
+      'light',
+      'compact-inverse',
+      { density: 'compact', button: 'pill', nav: 'inverse', card: 'elevated' },
+    ],
+    [
+      'ember',
+      'light',
+      'filled-tinted',
+      { button: 'pill', nav: 'tinted', input: 'filled', table: 'striped' },
+    ],
+    [
+      'midnight',
+      'dark',
+      'sharp-brand',
+      { radius: 'sharp', button: 'caps', nav: 'brand', card: 'glass', density: 'spacious' },
+    ],
+    [
+      'enterprise',
+      'light',
+      'editorial-underlined',
+      {
+        font: 'editorial',
+        input: 'underlined',
+        badge: 'caps',
+        table: 'headed',
+        density: 'compact',
+      },
+    ],
+  ];
+  for (const [theme, mode, name, axes] of combos) {
+    const shot = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    await shot.emulateMedia({ reducedMotion: 'reduce' });
+    await shot.addInitScript(
+      ([t, m, a]) => {
+        localStorage.setItem('tg:theme', t);
+        localStorage.setItem('tg:mode', m);
+        localStorage.setItem('tg:axes', a);
+      },
+      [theme, mode, JSON.stringify(axes)],
+    );
+    await shot.goto('http://127.0.0.1:4185/');
+    await shot.evaluate(() => document.fonts.ready);
+    const top = await shot.locator('[data-testid="axes-panel"]').boundingBox();
+    const gallery = await shot.locator('#gallery').boundingBox();
+    const clip = {
+      x: 0,
+      y: top.y - 16,
+      width: 1440,
+      height: gallery.y + gallery.height + 24 - (top.y - 16),
+    };
+    await shot.screenshot({ path: join(out, `axes-${theme}-${name}.png`), clip, fullPage: true });
+    await shot.close();
+  }
+
   const docs = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   await docs.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   await docs.goto('http://127.0.0.1:4186/');

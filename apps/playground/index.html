@@ -21,6 +21,8 @@
     <link rel="stylesheet" href="./themegraft/themes/midnight.css" />
     <link rel="stylesheet" href="./themegraft/themes/minimal.css" />
     <link rel="stylesheet" href="./themegraft/themes/prism.css" />
+    <!-- Customization axes (ADR 0021): data-tg-density, data-tg-button, data-tg-nav… -->
+    <link rel="stylesheet" href="./themegraft/themes/axes.css" />
     <!-- The theme being edited, compiled in the browser (scoped to the gallery). -->
     <style id="preview-css"></style>
     <link rel="stylesheet" href="./src/style.css" />
@@ -74,6 +76,22 @@
       <!-- One radio per official theme, filled in by src/main.ts. -->
       <div class="swatches" id="swatches"></div>
     </fieldset>
+
+    <section class="axes-panel" aria-labelledby="axes-title" data-testid="axes-panel">
+      <div class="axes-head">
+        <h2 id="axes-title" class="eyebrow">Customize parts</h2>
+        <span class="muted"
+          >Keep the theme, change one part. Each choice is an attribute on
+          <code>&lt;html&gt;</code>; "Theme" keeps the theme's own look.</span
+        >
+        <button type="button" class="btn btn-sm btn-ghost axes-reset" data-testid="axes-reset">
+          Reset to theme
+        </button>
+      </div>
+      <!-- One radio group per axis, filled in by src/main.ts. -->
+      <div class="axes" id="axes"></div>
+      <code class="axes-attrs mono" data-testid="axes-attrs" aria-live="polite"></code>
+    </section>
 
     <main class="layout">
       <section class="generate personalize" id="personalize" aria-labelledby="personalize-title">

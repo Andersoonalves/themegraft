@@ -9,7 +9,7 @@ import { fakeSystemDark, MemoryStorage } from './test-helpers.js';
 @Component({
   imports: [ThemeGraftScopeDirective],
   template: `@if (show()) {
-    <section id="scope" [tgScope]="id()" [tgScopeMode]="mode()"></section>
+    <section id="scope" [tgScope]="id()" [tgScopeMode]="mode()" [tgScopeAxes]="axes()"></section>
   }`,
 })
 class HostComponent {
@@ -17,6 +17,7 @@ class HostComponent {
   show = signal(true);
   id = signal('midnight');
   mode = signal<'light' | 'dark' | undefined>(undefined);
+  axes = signal<Record<string, string> | undefined>(undefined);
 }
 
 function setup() {
@@ -83,5 +84,20 @@ describe('tgScope', () => {
     const { fixture } = setup();
     fixture.componentInstance.id.set('nope');
     expect(() => fixture.detectChanges()).toThrow(/Unknown theme "nope"/);
+  });
+});
+
+describe('tgScopeAxes', () => {
+  it('sets only known axes on the scope element and clears them', () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.axes.set({ density: 'spacious', card: 'nope', evil: 'x' });
+    fixture.detectChanges();
+    expect(el()!.getAttribute('data-tg-density')).toBe('spacious');
+    expect(el()!.hasAttribute('data-tg-card')).toBe(false);
+    expect(el()!.hasAttribute('data-tg-evil')).toBe(false);
+    fixture.componentInstance.axes.set({ button: 'caps' });
+    fixture.detectChanges();
+    expect(el()!.hasAttribute('data-tg-density')).toBe(false);
+    expect(el()!.getAttribute('data-tg-button')).toBe('caps');
   });
 });

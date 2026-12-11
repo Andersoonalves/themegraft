@@ -7,7 +7,15 @@ import {
   themeFromColor,
 } from '@themegraft/core/personalize';
 import { type ThemePickerElement } from '@themegraft/core/picker';
-import { createRuntime, type ModePreference, type RuntimeState } from '@themegraft/core/runtime';
+import {
+  AXES,
+  AXIS_NAMES,
+  axisAttribute,
+  createRuntime,
+  type AxisName,
+  type ModePreference,
+  type RuntimeState,
+} from '@themegraft/core/runtime';
 import { themeFromPixels, type ExtractResult } from '@themegraft/extract/palette';
 import ember from '../../../themes/ember.json';
 import enterprise from '../../../themes/enterprise.json';
@@ -83,8 +91,47 @@ for (const button of modeButtons) {
   button.addEventListener('click', () => runtime.setMode(button.dataset['mode'] as ModePreference));
 }
 
-function render({ theme, mode, resolvedMode }: RuntimeState) {
+// --- Customize parts (ADR 0021) -------------------------------------------------------------
+
+// One radio group per axis; "Theme" (empty value) keeps what the theme defines.
+const axisRadios: HTMLInputElement[] = [];
+const axesRoot = $<HTMLElement>('#axes');
+for (const axis of AXIS_NAMES) {
+  const group = el('fieldset', 'axis', '');
+  group.append(el('legend', '', AXES[axis].label));
+  const options = el('div', 'axis-options', '');
+  const choices: [string, string][] = [['', 'Theme'], ...Object.entries(AXES[axis].values)];
+  for (const [value, label] of choices) {
+    const option = el('label', value ? 'axis-option' : 'axis-option is-theme', '');
+    const radio = Object.assign(document.createElement('input'), {
+      type: 'radio',
+      name: `axis-${axis}`,
+      value,
+    });
+    radio.dataset['testid'] = `axis-${axis}-${value || 'theme'}`;
+    radio.dataset['axis'] = axis;
+    radio.addEventListener('change', () => runtime.setAxis(axis, (value || null) as never));
+    option.append(radio, label);
+    options.append(option);
+    axisRadios.push(radio);
+  }
+  group.append(options);
+  axesRoot.append(group);
+}
+$<HTMLButtonElement>('[data-testid="axes-reset"]').addEventListener('click', () =>
+  runtime.setAxes(Object.fromEntries(AXIS_NAMES.map((a) => [a, null]))),
+);
+const axesAttrs = $<HTMLElement>('[data-testid="axes-attrs"]');
+
+function render({ theme, mode, resolvedMode, axes }: RuntimeState) {
   for (const radio of radios) radio.checked = radio.value === theme;
+  for (const radio of axisRadios) {
+    radio.checked = radio.value === (axes[radio.dataset['axis'] as AxisName] ?? '');
+  }
+  const attrs = Object.entries(axes).map(([a, v]) => `${axisAttribute(a as AxisName)}="${v}"`);
+  axesAttrs.textContent = attrs.length
+    ? `<html ${attrs.join(' ')}>`
+    : 'No part customized: everything follows the theme.';
   for (const button of modeButtons) {
     button.setAttribute('aria-pressed', String(button.dataset['mode'] === mode));
   }
@@ -410,5 +457,6 @@ render({
   theme: runtime.getTheme(),
   mode: runtime.getMode(),
   resolvedMode: runtime.getResolvedMode(),
+  axes: runtime.getAxes(),
 });
 follow();

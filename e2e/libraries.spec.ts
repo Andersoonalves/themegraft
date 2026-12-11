@@ -44,6 +44,23 @@ for (const lib of libraries) {
       await expectFollows(page, lib.card(page), 'border-top-left-radius', 'var(--tg-card-radius)');
     });
 
+    test('customization axes reshape buttons without another theme (ADR 0021)', async ({
+      page,
+    }) => {
+      await open(page, lib.url, 'minimal', 'light');
+      const button = lib.button(page);
+      const before = await computed(button, 'height');
+      await page.evaluate(() =>
+        localStorage.setItem('tg:axes', JSON.stringify({ button: 'pill', density: 'compact' })),
+      );
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-tg-button', 'pill');
+      await expectFollows(page, button, 'border-top-left-radius', 'var(--tg-radius-full)');
+      await expect.poll(() => computed(button, 'height')).not.toBe(before);
+      expect(parseFloat(await computed(button, 'height'))).toBeLessThan(parseFloat(before));
+      await expectFollows(page, button, 'background-color', 'var(--tg-color-primary)');
+    });
+
     test('switching theme and mode restyles them live', async ({ page }) => {
       await open(page, lib.url, 'minimal', 'light');
       const button = lib.button(page);

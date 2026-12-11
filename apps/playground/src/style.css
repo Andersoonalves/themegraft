@@ -223,6 +223,108 @@ th {
   box-shadow: var(--tg-shadow-sm);
 }
 
+/* Customize parts (ADR 0021): one radio group per axis, on top of the chosen theme. */
+.axes-panel {
+  max-width: 100rem;
+  margin: var(--tg-space-5) auto 0;
+  padding: 0 var(--tg-space-6);
+}
+.axes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--tg-space-3);
+  margin-bottom: var(--tg-space-3);
+  font-size: var(--tg-font-size-sm);
+}
+.axes-head h2 {
+  margin: 0;
+  color: var(--tg-color-foreground);
+}
+.axes-reset {
+  margin-left: auto;
+}
+.axes {
+  display: grid;
+  gap: var(--tg-space-3) var(--tg-space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  padding: var(--tg-space-4);
+  background: var(--tg-color-surface);
+  border: var(--tg-border-width-thin) solid var(--tg-color-border);
+  border-radius: var(--tg-card-radius);
+}
+.axis {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--tg-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.axis legend {
+  float: left;
+  padding: 0;
+  font-size: var(--tg-font-size-sm);
+  font-weight: var(--tg-font-weight-medium);
+  color: var(--tg-color-muted-foreground);
+}
+.axis-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.axis-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.875rem;
+  padding: 0 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--tg-color-muted-foreground);
+  border: var(--tg-border-width-thin) solid var(--tg-color-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color var(--tg-motion-duration-fast) var(--tg-motion-easing-standard),
+    border-color var(--tg-motion-duration-fast) var(--tg-motion-easing-standard),
+    color var(--tg-motion-duration-fast) var(--tg-motion-easing-standard);
+}
+.axis-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.axis-option:hover {
+  color: var(--tg-color-foreground);
+  border-color: color-mix(in oklab, var(--tg-color-primary) 40%, var(--tg-color-border));
+}
+.axis-option:has(input:checked) {
+  background: var(--tg-color-primary);
+  border-color: var(--tg-color-primary);
+  color: var(--tg-color-primary-foreground);
+}
+.axis-option.is-theme:has(input:checked) {
+  background: var(--tg-color-muted);
+  border-color: var(--tg-color-border);
+  color: var(--tg-color-foreground);
+}
+.axis-option:has(input:focus-visible) {
+  outline: var(--tg-focus-width) solid var(--tg-color-focus-ring);
+  outline-offset: 2px;
+}
+.axes-attrs {
+  display: block;
+  min-height: 1.5em;
+  margin-top: var(--tg-space-2);
+  color: var(--tg-color-muted-foreground);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
 /* Theme picker: one radio card per official theme, each scoped to its own theme. */
 .picker {
   margin: 0;
@@ -531,8 +633,10 @@ th {
   flex-direction: column;
   gap: var(--tg-space-4);
   padding: var(--tg-space-4) var(--tg-space-3);
-  background: color-mix(in oklab, var(--tg-color-surface) 55%, transparent);
-  border-right: var(--tg-border-width-thin) solid var(--tg-color-border);
+  /* Shell tokens and the sidebar axis (ADR 0021). */
+  background: var(--tg-nav-background);
+  color: var(--tg-nav-foreground);
+  border-right: var(--tg-border-width-thin) solid var(--tg-nav-border);
 }
 .app-logo {
   display: flex;
@@ -561,7 +665,7 @@ th {
 .nav-label {
   margin: var(--tg-space-3) var(--tg-space-2) var(--tg-space-1);
   font-size: 0.6875rem;
-  color: var(--tg-color-muted-foreground);
+  color: var(--tg-nav-muted-foreground);
 }
 .nav-label:first-child {
   margin-top: 0;
@@ -570,10 +674,10 @@ th {
   display: flex;
   align-items: center;
   gap: var(--tg-space-2);
-  min-height: var(--tg-control-height-sm);
-  padding: 0 var(--tg-space-3);
+  min-height: var(--tg-nav-item-height);
+  padding: 0 var(--tg-nav-item-padding-x);
   border-radius: var(--tg-nav-item-radius);
-  color: var(--tg-color-muted-foreground);
+  color: var(--tg-nav-muted-foreground);
   font-size: var(--tg-font-size-sm);
   font-weight: var(--tg-font-weight-medium);
   text-decoration: none;
@@ -582,8 +686,8 @@ th {
     color var(--tg-motion-duration-fast) var(--tg-motion-easing-standard);
 }
 .app-nav a:hover {
-  background: color-mix(in oklab, var(--tg-color-muted) 70%, transparent);
-  color: var(--tg-color-foreground);
+  background: var(--tg-nav-hover-background);
+  color: var(--tg-nav-foreground);
 }
 .app-nav a[aria-current='page'] {
   background: var(--tg-nav-active-background);
@@ -594,7 +698,7 @@ th {
   margin-left: auto;
   padding: 0 var(--tg-space-2);
   border-radius: var(--tg-badge-radius);
-  background: var(--tg-color-muted);
+  background: color-mix(in oklab, currentColor 14%, transparent);
   font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
 }
@@ -1085,32 +1189,16 @@ tbody tr:hover {
   background: currentColor;
 }
 .badge-success {
-  color: color-mix(
-    in oklab,
-    var(--tg-color-success, var(--tg-color-primary)) 75%,
-    var(--tg-color-foreground)
-  );
-  background: color-mix(
-    in oklab,
-    var(--tg-color-success, var(--tg-color-primary)) 13%,
-    transparent
-  );
+  color: var(--tg-color-success-subtle-foreground);
+  background: var(--tg-color-success-subtle);
 }
 .badge-warning {
-  color: color-mix(
-    in oklab,
-    var(--tg-color-warning, var(--tg-color-muted-foreground)) 75%,
-    var(--tg-color-foreground)
-  );
-  background: color-mix(
-    in oklab,
-    var(--tg-color-warning, var(--tg-color-muted-foreground)) 14%,
-    transparent
-  );
+  color: var(--tg-color-warning-subtle-foreground);
+  background: var(--tg-color-warning-subtle);
 }
 .badge-danger {
-  color: color-mix(in oklab, var(--tg-color-danger) 75%, var(--tg-color-foreground));
-  background: color-mix(in oklab, var(--tg-color-danger) 13%, transparent);
+  color: var(--tg-color-danger-subtle-foreground);
+  background: var(--tg-color-danger-subtle);
 }
 
 .form-grid {

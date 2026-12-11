@@ -9,6 +9,7 @@ const snippet = antiFlashSnippet({
   defaultMode: 'system',
   themes: ['ember', 'enterprise', 'grove', 'midnight', 'minimal', 'prism', 'custom'],
   customTheme: true,
+  axes: true,
 });
 
 /**

@@ -4,6 +4,7 @@ import { CUSTOM_THEME_ID, themeCssFromColor } from './brand.js';
 import { parseColor, toHex } from './color.js';
 import { CUSTOM_STYLE_ID, STORAGE_KEYS } from './constants.js';
 import { browserEnv, type RuntimeEnv, type StorageLike } from './env.js';
+import type { AxisName, AxisSelection, AxisValue } from './axes.js';
 import type { ThemeRuntime } from './runtime.js';
 import type { ModePreference, ThemeMode } from './types.js';
 
@@ -129,6 +130,9 @@ export interface ThemePickerController {
   getResolvedMode(): ThemeMode;
   getColor(): string | null;
   setColor(color: string): void;
+  /** Customization axes in effect (ADR 0021). Without these the picker hides "Customize". */
+  getAxes?(): AxisSelection;
+  setAxis?<A extends AxisName>(axis: A, value: AxisValue<A> | null): void;
   /** Called after any of the above changes. */
   subscribe(listener: () => void): () => void;
 }
@@ -149,6 +153,8 @@ export function pickerController(
     getResolvedMode: runtime.getResolvedMode,
     getColor: personalizer.getColor,
     setColor: personalizer.setColor,
+    getAxes: runtime.getAxes,
+    setAxis: runtime.setAxis,
     subscribe(listener) {
       const offs = [runtime.subscribe(() => listener()), personalizer.subscribe(() => listener())];
       return () => offs.forEach((off) => off());

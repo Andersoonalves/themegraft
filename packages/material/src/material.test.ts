@@ -28,7 +28,11 @@ describe('@themegraft/material', () => {
   });
 
   it('declares the mapping on the root and on every themed scope', () => {
-    expect(css).toMatch(/:root,\s*\[data-tg-theme\]\s*\{/);
+    expect(css).toMatch(/:root,\s*\[data-tg-theme\],/);
+    // Customization axes (ADR 0021) on any element re-derive the mapping below it.
+    for (const axis of ['density', 'radius', 'font', 'button', 'input', 'card', 'nav']) {
+      expect(css).toContain(`[data-tg-${axis}]`);
+    }
   });
 
   it('references only ThemeGraft tokens or its own system tokens', () => {

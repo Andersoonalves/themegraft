@@ -93,6 +93,7 @@ describe('createRuntime', () => {
       theme: 'minimal',
       mode: 'system',
       resolvedMode: 'dark',
+      axes: {},
     });
     runtime.setMode('light');
     media.set(false);

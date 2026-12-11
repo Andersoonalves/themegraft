@@ -3,4 +3,10 @@ export { provideThemeGraft } from './provide-themegraft';
 export { ThemeGraftService } from './themegraft.service';
 export { ThemeGraftScopeDirective } from './scope.directive';
 export { ThemeGraftPickerComponent } from './picker.component';
-export type { ModePreference, ThemeMode } from '@themegraft/core/runtime';
+export type {
+  AxisName,
+  AxisSelection,
+  AxisValue,
+  ModePreference,
+  ThemeMode,
+} from '@themegraft/core/runtime';
