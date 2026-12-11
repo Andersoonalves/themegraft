@@ -35,7 +35,7 @@ describe('<tg-theme-picker>', () => {
     document.body.append(picker);
 
     const legends = [...picker.querySelectorAll('legend')].map((l) => l.textContent);
-    expect(legends).toEqual(['Theme', 'Appearance']);
+    expect(legends.slice(0, 3)).toEqual(['Theme', 'Appearance', 'Brand colour']);
     const midnight = q<HTMLInputElement>(picker, '[data-testid="tgp-theme-midnight"]');
     expect(midnight.closest('label')?.textContent).toContain('Midnight');
     expect(q<HTMLInputElement>(picker, '[data-testid="tgp-theme-minimal"]').checked).toBe(true);
@@ -47,7 +47,7 @@ describe('<tg-theme-picker>', () => {
     expect(q<HTMLElement>(picker, '.tgp-swatch').getAttribute('data-tg-mode')).toBe('dark');
 
     const hex = q<HTMLInputElement>(picker, '[data-testid="tgp-hex"]');
-    expect(q<HTMLLabelElement>(picker, `label[for="${hex.id}"]`).textContent).toBe('Brand colour');
+    expect(q<HTMLLabelElement>(picker, `label[for="${hex.id}"]`).textContent).toBe('Other colour');
     hex.value = 'zzz';
     hex.dispatchEvent(new Event('change'));
     expect(hex.getAttribute('aria-invalid')).toBe('true');

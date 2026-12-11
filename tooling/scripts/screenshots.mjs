@@ -1,7 +1,7 @@
 // Regenerates docs/screenshots/: the playground (preview on the left, controls on the right) in
 // every official theme (light and dark), each preview section, a few customization-axes
-// combinations (ADR 0021), the phone layout, the image generator, the drop-in picker and the docs
-// home. Build first: `pnpm build`. Then: `node tooling/scripts/screenshots.mjs`.
+// combinations (ADR 0021), the phone layout, the image generator, the drop-in picker (and the
+// complete one in pt-BR, ADR 0026) and the docs home. Build first: `pnpm build`. Then: `node tooling/scripts/screenshots.mjs`.
 // Fonts load from Google Fonts, so run it online for the intended typography.
 import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
@@ -18,6 +18,7 @@ const themes = readdirSync(join(root, 'themes'))
 const servers = [
   ['apps/playground/dist', 4185],
   ['apps/docs/.vitepress/dist', 4186],
+  ['examples/vanilla/dist', 4187],
 ].map(([dir, port]) =>
   spawn(process.execPath, [join(root, 'tooling/scripts/serve-static.mjs'), join(root, dir), port], {
     stdio: 'ignore',
@@ -90,9 +91,11 @@ try {
     );
     await shot.goto('http://127.0.0.1:4185/');
     await shot.evaluate(() => document.fonts.ready);
-    // The "Customize parts" section in view on the right, the preview it drives on the left.
+    // The "Style" looks and "Reading" in view on the right, the preview they drive on the left.
     await shot.evaluate(() =>
-      document.querySelector('[data-testid="axes-panel"]').scrollIntoView({ block: 'start' }),
+      document
+        .querySelector('[data-testid="controls-picker"] [data-testid="tgp-style"]')
+        .scrollIntoView({ block: 'start' }),
     );
     await shot.screenshot({ path: join(out, `axes-${theme}-${name}.png`) });
     await shot.close();
@@ -159,6 +162,18 @@ try {
     await card.screenshot({ path: join(out, `personalize-${mode}.png`) });
     await shot.close();
   }
+
+  // The complete picker end users get (ADR 0026), in pt-BR, with "Fine-tune" open.
+  const full = await browser.newPage({ viewport: { width: 1440, height: 4200 } });
+  await full.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+  await full.goto('http://127.0.0.1:4187/picker.html');
+  await full.evaluate(() => document.fonts.ready);
+  await full.getByTestId('tgp-undo').waitFor();
+  await full.evaluate(() => {
+    for (const d of document.querySelectorAll('[data-testid="tgp-customize"]')) d.open = true;
+  });
+  await full.getByTestId('picker').screenshot({ path: join(out, 'picker-complete-ptbr.png') });
+  await full.close();
 
   const docs = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   await docs.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });

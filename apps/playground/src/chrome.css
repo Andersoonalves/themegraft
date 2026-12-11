@@ -252,71 +252,64 @@ body.pg-body {
   scrollbar-width: thin;
   scrollbar-color: var(--pg-line-strong) transparent;
 }
-.pg-foot {
-  display: flex;
-  gap: 6px;
-  padding: 10px 12px;
+.pg-zone + .pg-zone {
   border-top: 1px solid var(--pg-line);
 }
-.pg-foot-reset {
-  margin-left: auto;
-}
-.pg-axis-group + .pg-axis-group {
-  margin-top: 6px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--pg-line);
-}
-.pg-group-title {
-  margin: 0 0 10px;
+.pg-zone-title {
+  margin: 0;
+  padding: 18px 16px 10px;
   color: var(--pg-text-3);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-.pg-share-code {
-  display: block;
-  max-height: 4.5rem;
-  overflow: auto;
-  padding: 8px 10px;
-  font-family: var(--pg-mono);
-  font-size: 11px;
-  overflow-wrap: anywhere;
-  color: var(--pg-text);
+.pg-zone-dev {
   background: var(--pg-sunken);
-  border: 1px solid var(--pg-line);
-  border-radius: 6px;
 }
-.pg-preview-note {
-  display: grid;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid var(--pg-focus);
-  border-radius: 8px;
-  background: color-mix(in oklab, var(--pg-focus) 8%, var(--pg-panel));
+.pg-zone-dev .pg-sec:last-child {
+  border-bottom: 0;
 }
-.pg-preview-note[hidden] {
-  display: none;
+/* The picker in the column wears the neutral chrome, never the theme it edits: its --tg-*
+   variables are the playground's. Its previews (theme cards, looks, tiles) are theme scopes, so
+   they still show the real theme. */
+.pg-picker {
+  --tg-color-surface: var(--pg-panel);
+  --tg-color-surface-foreground: var(--pg-text);
+  --tg-color-background: var(--pg-sunken);
+  --tg-color-foreground: var(--pg-text);
+  --tg-color-muted: var(--pg-sunken);
+  --tg-color-muted-foreground: var(--pg-text-3);
+  --tg-color-border: var(--pg-line);
+  --tg-color-primary: var(--pg-accent);
+  --tg-color-primary-foreground: var(--pg-accent-fg);
+  --tg-color-focus-ring: var(--pg-focus);
+  --tg-color-danger: var(--pg-danger);
+  --tg-font-family-body: var(--pg-font);
+  --tg-font-family-heading: var(--pg-font);
+  --tg-font-family-mono: var(--pg-mono);
+  --tg-font-size-sm: 13px;
+  --tg-font-scale: 1;
+  --tg-font-weight-medium: 500;
+  --tg-font-weight-bold: 600;
+  --tg-radius-sm: 6px;
+  --tg-radius-md: var(--pg-radius);
+  --tg-radius-lg: 12px;
+  --tg-shadow-sm: var(--pg-shadow);
+  --tg-shadow-md: none;
+  --tg-space-2: 8px;
+  --tg-space-3: 12px;
+  --tg-space-4: 16px;
+  --tg-motion-duration-fast: 0.12s;
+  display: block;
+  padding: 0 16px 20px;
 }
-.pg-presets {
-  display: grid;
-  gap: 4px;
-  margin: 0;
+.pg-picker .tgp {
   padding: 0;
-  list-style: none;
-}
-.pg-presets li {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 4px 4px 10px;
-  border: 1px solid var(--pg-line);
-  border-radius: 6px;
-}
-.pg-presets li > span {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 [hidden] {
   display: none !important;
@@ -444,11 +437,6 @@ select.pg-input {
 .pg-input[aria-invalid='true'] {
   border-color: var(--pg-danger);
 }
-.pg-color-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .pg input[type='color'] {
   flex: none;
   width: 32px;
@@ -557,192 +545,6 @@ select.pg-input {
 .pg-icon-btn:hover {
   background: var(--pg-sunken);
   color: var(--pg-text);
-}
-
-/* Segmented control: buttons with aria-pressed, or radios inside labels. */
-.pg-seg {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 2px;
-  background: var(--pg-sunken);
-  border: 1px solid var(--pg-line);
-  border-radius: 8px;
-}
-.pg-seg-full {
-  display: flex;
-}
-.pg-seg > button,
-.pg-seg > label {
-  position: relative;
-  flex: 1 1 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 26px;
-  padding: 0 9px;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--pg-text-2);
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    color 120ms,
-    background-color 120ms,
-    box-shadow 120ms;
-}
-.pg-seg > :hover {
-  color: var(--pg-text);
-}
-.pg-seg > button[aria-pressed='true'],
-.pg-seg > label:has(:checked) {
-  color: var(--pg-text);
-  background: var(--pg-raised);
-  box-shadow:
-    var(--pg-shadow),
-    0 0 0 1px var(--pg-line);
-}
-.pg-seg > label:has(:focus-visible) {
-  outline: 2px solid var(--pg-focus);
-  outline-offset: 1px;
-}
-.pg-seg input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.pg-seg .is-theme {
-  font-style: italic;
-}
-
-/* Customize parts: one group per axis. */
-.pg-axes {
-  display: grid;
-  gap: 12px;
-}
-.pg-axis {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.pg-axis legend {
-  padding: 0;
-  margin-bottom: 6px;
-  color: var(--pg-text);
-  font-size: 12px;
-  font-weight: 500;
-}
-.pg-axis .pg-color-row {
-  margin-top: 2px;
-}
-
-/* Theme cards: each card is a scope of its own theme (and of the axes), so it shows itself. */
-.pg-swatches {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.pg-swatch {
-  position: relative;
-  display: grid;
-  gap: 6px;
-  padding: 4px 4px 6px;
-  border: 1px solid var(--pg-line);
-  border-radius: 8px;
-  background: var(--pg-raised);
-  color: var(--pg-text);
-  cursor: pointer;
-  transition:
-    border-color 120ms,
-    box-shadow 120ms,
-    transform 160ms var(--pg-ease);
-}
-.pg-swatch:hover {
-  border-color: var(--pg-line-strong);
-  transform: translateY(-1px);
-}
-.pg-swatch:has(:checked) {
-  border-color: var(--pg-accent);
-  box-shadow: 0 0 0 1px var(--pg-accent);
-}
-.pg-swatch:has(:focus-visible) {
-  outline: 2px solid var(--pg-focus);
-  outline-offset: 2px;
-}
-.pg-swatch input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.pg-swatch-art {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  height: 44px;
-  padding: 5px 6px;
-  border-radius: 5px;
-  background:
-    radial-gradient(
-      120% 90% at 100% 0%,
-      color-mix(in oklab, var(--tg-color-primary) 26%, transparent),
-      transparent 62%
-    ),
-    var(--tg-color-background);
-  color: var(--tg-color-foreground);
-  box-shadow: inset 0 0 0 1px var(--tg-color-border);
-}
-.pg-swatch-aa {
-  font-family: var(--tg-font-family-heading);
-  font-weight: var(--tg-font-weight-heading);
-  font-size: 15px;
-  line-height: 1;
-}
-.pg-swatch-dots {
-  display: flex;
-  gap: 3px;
-}
-.pg-swatch-dots i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c);
-}
-.pg-swatch-name {
-  padding: 0 2px;
-  font-size: 12px;
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pg-swatch-custom .pg-swatch-art {
-  background:
-    radial-gradient(120% 90% at 100% 0%, var(--brand) 0, transparent 70%),
-    conic-gradient(
-      from 200deg,
-      var(--brand),
-      color-mix(in oklab, var(--brand) 30%, #fff),
-      var(--brand)
-    );
-  color: #fff;
-  box-shadow: none;
-}
-.pg-swatch-custom .pg-swatch-aa {
-  font-family: var(--pg-font);
-  font-weight: 600;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
 }
 
 /* Drop zone, results, code. */

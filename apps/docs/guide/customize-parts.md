@@ -81,7 +81,7 @@ antiFlashSnippet({ defaultTheme: 'minimal', axes: true, defaultAxes: { density: 
 
 ## In the theme picker
 
-`<tg-theme-picker>` has a collapsible **Customize** section with one choice per axis and "Reset to theme". `axes="density button nav"` shows only those, `axes="none"` hides the section. See [Let users personalize the theme](./personalize).
+`<tg-theme-picker>` offers ready-made **Style** looks (several axes at once), **Reading and accessibility** (text size slider, on/off switches, colour-blind friendly colours) and a folded **Fine-tune** with every axis drawn as mini previews and "Reset to theme" (ADR 0026). `axes="density button nav"` shows only those, `axes="none"` hides the section. See [Let users personalize the theme](./personalize).
 
 ## Angular
 

@@ -1173,417 +1173,186 @@ runtime.setAxis('button', 'pill');</code></pre>
         </header>
 
         <div class="pg-scroll">
-          <details class="pg-sec" open data-testid="sec-theme">
-            <summary>Theme</summary>
-            <fieldset class="pg-body-sec pg-themes" data-testid="theme-select">
-              <legend class="visually-hidden">Theme</legend>
-              <!-- One radio per official theme, filled in by src/main.ts. -->
-              <div class="pg-swatches" id="swatches"></div>
-            </fieldset>
-          </details>
+          <!-- The same picker end users get (ADR 0026), driving the preview on the left. -->
+          <section class="pg-zone" aria-labelledby="zone-look">
+            <h2 class="pg-zone-title" id="zone-look">Look and feel</h2>
+            <tg-theme-picker
+              class="pg-picker"
+              data-testid="controls-picker"
+              aria-label="Personalize the preview"
+            ></tg-theme-picker>
+          </section>
 
-          <details class="pg-sec" open data-testid="sec-mode">
-            <summary>Appearance</summary>
-            <div class="pg-body-sec">
-              <div role="group" aria-label="Color mode" class="pg-seg pg-seg-full">
-                <button type="button" data-mode="light" data-testid="mode-light">
+          <!-- Tools for whoever builds the theme: generate, edit the JSON, copy the code. -->
+          <section class="pg-zone pg-zone-dev" aria-labelledby="zone-dev" data-testid="developer">
+            <h2 class="pg-zone-title" id="zone-dev">Developer</h2>
+            <details class="pg-sec" id="generate" data-testid="sec-generate">
+              <summary>Generate from image or website</summary>
+              <div class="pg-body-sec pg-stack">
+                <p class="pg-note">
+                  Reads the colours (and, from a page, fonts, radii and shadows), fills the rest
+                  from Minimal, adds the other mode and fixes contrast to WCAG AA. Copying another
+                  organisation's identity can infringe its rights.
+                </p>
+                <label class="pg-drop dropzone" for="image-input" data-testid="dropzone">
                   <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-                    />
+                    <path d="M4 16l4.5-4.5 3 3L16 10l4 4M4 4h16v16H4zM8.5 8.5h.01" />
                   </svg>
-                  Light
-                </button>
-                <button type="button" data-mode="dark" data-testid="mode-dark">
-                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
-                  </svg>
-                  Dark
-                </button>
-                <button type="button" data-mode="system" data-testid="mode-system">
-                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M3 4h18v12H3zM8 20h8M12 16v4" />
-                  </svg>
-                  System
-                </button>
-              </div>
-            </div>
-          </details>
-
-          <details class="pg-sec" open data-testid="sec-brand">
-            <summary>Brand colour</summary>
-            <form class="pg-body-sec pg-stack" id="brand-form" data-testid="brand-form" novalidate>
-              <p class="pg-note">
-                One colour becomes a complete theme, every text pair at WCAG AA.
-              </p>
-              <div class="pg-color-row">
-                <input
-                  type="color"
-                  id="brand-color"
-                  data-testid="brand-color"
-                  value="#6d5efc"
-                  aria-label="Brand colour"
-                />
-                <input
-                  type="text"
-                  id="brand-hex"
-                  data-testid="brand-hex"
-                  class="pg-input pg-mono"
-                  value="#6D5EFC"
-                  spellcheck="false"
-                  autocomplete="off"
-                  aria-label="Brand colour, hex"
-                />
-                <button type="submit" class="pg-btn pg-btn-primary" data-testid="brand-apply">
-                  Apply
-                </button>
-              </div>
-              <div class="pg-field">
-                <span class="pg-label" id="variant-label">Variant</span>
-                <div
-                  class="pg-seg pg-seg-full"
-                  role="radiogroup"
-                  aria-labelledby="variant-label"
-                  id="brand-variant"
-                ></div>
-              </div>
-              <label class="pg-field">
-                <span class="pg-label">Contrast</span>
-                <select class="pg-input" id="brand-contrast" data-testid="brand-contrast">
-                  <option value="standard">Standard · AA 4.5:1</option>
-                  <option value="medium">Medium · 6:1</option>
-                  <option value="high">High · AAA 7:1</option>
-                </select>
-              </label>
-              <label class="pg-field">
-                <span class="pg-label"
-                  >Saturation <output id="brand-saturation-out" class="pg-mono">1.0×</output></span
-                >
-                <input
-                  type="range"
-                  class="pg-range"
-                  id="brand-saturation"
-                  data-testid="brand-saturation"
-                  min="0"
-                  max="2"
-                  step="0.1"
-                  value="1"
-                />
-              </label>
-              <div class="pg-field">
-                <label class="pg-check">
-                  <input type="checkbox" id="brand-neutral-on" data-testid="brand-neutral-on" />
-                  <span>Tint the neutrals</span>
-                </label>
-                <div class="pg-color-row">
+                  <span><strong>Drop an image</strong> or <u>choose a file</u></span>
+                  <span class="pg-note"
+                    >PNG, JPEG or WebP. Read in your browser, never uploaded.</span
+                  >
                   <input
-                    type="color"
-                    id="brand-neutral"
-                    data-testid="brand-neutral"
-                    value="#8a8170"
-                    aria-label="Neutral tint colour"
-                    disabled
+                    type="file"
+                    id="image-input"
+                    data-testid="image-input"
+                    class="visually-hidden"
+                    accept="image/png,image/jpeg,image/webp"
                   />
-                  <span class="pg-note">Greys take this hue (warm, cool…).</span>
+                </label>
+                <form class="pg-stack" id="url-form" data-testid="url-form" novalidate>
+                  <label class="pg-field" for="url-input">
+                    <span class="pg-label">Website address</span>
+                    <input
+                      type="url"
+                      id="url-input"
+                      data-testid="url-input"
+                      class="pg-input"
+                      placeholder="https://example.com"
+                      autocomplete="url"
+                      aria-describedby="url-hint"
+                    />
+                  </label>
+                  <label class="pg-check">
+                    <input type="checkbox" id="url-dark" data-testid="url-dark" />
+                    <span>Also read its dark mode</span>
+                  </label>
+                  <button
+                    type="submit"
+                    class="pg-btn pg-btn-primary"
+                    id="url-submit"
+                    data-testid="url-submit"
+                  >
+                    Generate from website
+                  </button>
+                  <p class="pg-note" id="url-hint">
+                    Read by the local dev or preview server (headless Chromium). Without it, use
+                    <code>npx themegraft extract &lt;url&gt;</code>.
+                  </p>
+                </form>
+                <div
+                  class="pg-result"
+                  id="generate-result"
+                  data-testid="generate-result"
+                  aria-live="polite"
+                >
+                  <p class="pg-note">
+                    No theme generated yet. Key colours, contrast fixes and the full report show
+                    here.
+                  </p>
                 </div>
               </div>
-            </form>
-          </details>
+            </details>
 
-          <details class="pg-sec" open data-testid="axes-panel">
-            <summary>Customize parts</summary>
-            <div class="pg-body-sec pg-stack">
-              <div class="pg-row">
+            <details class="pg-sec" id="editor" data-testid="sec-editor">
+              <summary>Theme editor (JSON)</summary>
+              <div class="pg-body-sec pg-stack">
                 <p class="pg-note">
-                  Keep the theme, change one part. "Theme" keeps the theme's own look.
+                  DTCG JSON with <code>$extensions["dev.themegraft"]</code>. Valid edits preview
+                  live on the left; a theme may <code>extends</code> the official ones.
                 </p>
+                <div class="pg-row pg-row-start">
+                  <button
+                    type="button"
+                    class="pg-btn pg-btn-sm"
+                    id="load-theme"
+                    data-testid="load-theme"
+                  >
+                    Load selected theme
+                  </button>
+                  <button
+                    type="button"
+                    class="pg-btn pg-btn-sm"
+                    id="stop-preview"
+                    data-testid="stop-preview"
+                    disabled
+                  >
+                    Stop preview
+                  </button>
+                </div>
+                <label class="visually-hidden" for="theme-json">Theme JSON</label>
+                <textarea
+                  id="theme-json"
+                  data-testid="theme-json"
+                  class="pg-code-input"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  rows="16"
+                  wrap="off"
+                  aria-describedby="validation"
+                ></textarea>
+                <div id="validation" data-testid="validation" aria-live="polite"></div>
                 <button
                   type="button"
-                  class="pg-btn pg-btn-ghost pg-btn-sm"
-                  data-testid="axes-reset"
-                >
-                  Reset parts
-                </button>
-              </div>
-              <!-- One radio group per axis, generated from AXES by src/main.ts. -->
-              <div class="pg-axes" id="axes"></div>
-            </div>
-          </details>
-
-          <details class="pg-sec" id="generate" data-testid="sec-generate">
-            <summary>Generate from image or website</summary>
-            <div class="pg-body-sec pg-stack">
-              <p class="pg-note">
-                Reads the colours (and, from a page, fonts, radii and shadows), fills the rest from
-                Minimal, adds the other mode and fixes contrast to WCAG AA. Copying another
-                organisation's identity can infringe its rights.
-              </p>
-              <label class="pg-drop dropzone" for="image-input" data-testid="dropzone">
-                <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 16l4.5-4.5 3 3L16 10l4 4M4 4h16v16H4zM8.5 8.5h.01" />
-                </svg>
-                <span><strong>Drop an image</strong> or <u>choose a file</u></span>
-                <span class="pg-note"
-                  >PNG, JPEG or WebP. Read in your browser, never uploaded.</span
-                >
-                <input
-                  type="file"
-                  id="image-input"
-                  data-testid="image-input"
-                  class="visually-hidden"
-                  accept="image/png,image/jpeg,image/webp"
-                />
-              </label>
-              <form class="pg-stack" id="url-form" data-testid="url-form" novalidate>
-                <label class="pg-field" for="url-input">
-                  <span class="pg-label">Website address</span>
-                  <input
-                    type="url"
-                    id="url-input"
-                    data-testid="url-input"
-                    class="pg-input"
-                    placeholder="https://example.com"
-                    autocomplete="url"
-                    aria-describedby="url-hint"
-                  />
-                </label>
-                <label class="pg-check">
-                  <input type="checkbox" id="url-dark" data-testid="url-dark" />
-                  <span>Also read its dark mode</span>
-                </label>
-                <button
-                  type="submit"
                   class="pg-btn pg-btn-primary"
-                  id="url-submit"
-                  data-testid="url-submit"
-                >
-                  Generate from website
-                </button>
-                <p class="pg-note" id="url-hint">
-                  Read by the local dev or preview server (headless Chromium). Without it, use
-                  <code>npx themegraft extract &lt;url&gt;</code>.
-                </p>
-              </form>
-              <div
-                class="pg-result"
-                id="generate-result"
-                data-testid="generate-result"
-                aria-live="polite"
-              >
-                <p class="pg-note">
-                  No theme generated yet. Key colours, contrast fixes and the full report show here.
-                </p>
-              </div>
-            </div>
-          </details>
-
-          <details class="pg-sec" id="editor" data-testid="sec-editor">
-            <summary>Theme editor (JSON)</summary>
-            <div class="pg-body-sec pg-stack">
-              <p class="pg-note">
-                DTCG JSON with <code>$extensions["dev.themegraft"]</code>. Valid edits preview live
-                on the left; a theme may <code>extends</code> the official ones.
-              </p>
-              <div class="pg-row pg-row-start">
-                <button
-                  type="button"
-                  class="pg-btn pg-btn-sm"
-                  id="load-theme"
-                  data-testid="load-theme"
-                >
-                  Load selected theme
-                </button>
-                <button
-                  type="button"
-                  class="pg-btn pg-btn-sm"
-                  id="stop-preview"
-                  data-testid="stop-preview"
+                  id="download-css"
+                  data-testid="download-css"
                   disabled
                 >
-                  Stop preview
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+                  </svg>
+                  Download CSS
                 </button>
+                <details class="pg-sub">
+                  <summary>Generated CSS</summary>
+                  <pre class="pg-code"><code id="css-output" data-testid="css-output"></code></pre>
+                </details>
               </div>
-              <label class="visually-hidden" for="theme-json">Theme JSON</label>
-              <textarea
-                id="theme-json"
-                data-testid="theme-json"
-                class="pg-code-input"
-                spellcheck="false"
-                autocapitalize="off"
-                autocomplete="off"
-                rows="16"
-                wrap="off"
-                aria-describedby="validation"
-              ></textarea>
-              <div id="validation" data-testid="validation" aria-live="polite"></div>
-              <button
-                type="button"
-                class="pg-btn pg-btn-primary"
-                id="download-css"
-                data-testid="download-css"
-                disabled
-              >
-                <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-                </svg>
-                Download CSS
-              </button>
-              <details class="pg-sub">
-                <summary>Generated CSS</summary>
-                <pre class="pg-code"><code id="css-output" data-testid="css-output"></code></pre>
-              </details>
-            </div>
-          </details>
+            </details>
 
-          <details class="pg-sec" id="share" data-testid="sec-share">
-            <summary>Share and save</summary>
-            <div class="pg-body-sec pg-stack">
-              <div class="pg-preview-note" data-testid="shared-preview" hidden>
-                <p class="pg-note">
-                  You are previewing a shared look. Keep it, or go back to yours.
-                </p>
-                <div class="pg-row pg-row-start">
-                  <button
-                    type="button"
-                    class="pg-btn pg-btn-sm pg-btn-primary"
-                    data-testid="shared-keep"
-                  >
-                    Keep this look
-                  </button>
-                  <button type="button" class="pg-btn pg-btn-sm" data-testid="shared-discard">
-                    Discard
-                  </button>
+            <details class="pg-sec" data-testid="sec-code">
+              <summary>Code</summary>
+              <div class="pg-body-sec pg-stack">
+                <div class="pg-codebox">
+                  <div class="pg-codebar">
+                    <span>Applied to &lt;html&gt;</span>
+                    <button
+                      type="button"
+                      class="pg-btn pg-btn-ghost pg-btn-sm"
+                      data-copy="axes-attrs"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <pre
+                    class="pg-code"
+                  ><code id="axes-attrs" data-testid="axes-attrs" aria-live="polite"></code></pre>
                 </div>
-              </div>
-              <div class="pg-field">
-                <span class="pg-label">Share this look</span>
-                <p class="pg-note">One code holds the theme, mode, parts and colours.</p>
-                <code class="pg-share-code" id="share-code" data-testid="share-code"></code>
-                <div class="pg-row pg-row-start">
-                  <button type="button" class="pg-btn pg-btn-sm" data-copy="share-code">
-                    Copy code
-                  </button>
-                  <button type="button" class="pg-btn pg-btn-sm" data-testid="copy-link">
-                    Copy link
-                  </button>
-                </div>
-              </div>
-              <form class="pg-field" id="import-form" data-testid="import-form" novalidate>
-                <label class="pg-label" for="import-code">Paste a code</label>
-                <div class="pg-color-row">
-                  <input
-                    type="text"
-                    id="import-code"
-                    data-testid="import-code"
-                    class="pg-input pg-mono"
-                    placeholder="tg1.…"
-                    spellcheck="false"
-                    autocomplete="off"
-                    aria-describedby="import-status"
-                  />
-                  <button type="submit" class="pg-btn">Apply</button>
-                </div>
-                <p
-                  class="pg-note"
-                  id="import-status"
-                  data-testid="import-status"
-                  aria-live="polite"
-                ></p>
-              </form>
-              <form class="pg-field" id="preset-form" data-testid="preset-form" novalidate>
-                <label class="pg-label" for="preset-name">My looks</label>
-                <div class="pg-color-row">
-                  <input
-                    type="text"
-                    id="preset-name"
-                    data-testid="preset-name"
-                    class="pg-input"
-                    placeholder="Name this look"
-                    maxlength="60"
-                    autocomplete="off"
-                    aria-describedby="preset-status"
-                  />
-                  <button type="submit" class="pg-btn">Save</button>
-                </div>
-                <p class="pg-note" id="preset-status" aria-live="polite"></p>
-                <ul class="pg-presets" id="presets" data-testid="presets"></ul>
-              </form>
-            </div>
-          </details>
-
-          <details class="pg-sec" data-testid="sec-code">
-            <summary>Code</summary>
-            <div class="pg-body-sec pg-stack">
-              <div class="pg-codebox">
-                <div class="pg-codebar">
-                  <span>Applied to &lt;html&gt;</span>
-                  <button
-                    type="button"
-                    class="pg-btn pg-btn-ghost pg-btn-sm"
-                    data-copy="axes-attrs"
-                  >
-                    Copy
-                  </button>
-                </div>
-                <pre
-                  class="pg-code"
-                ><code id="axes-attrs" data-testid="axes-attrs" aria-live="polite"></code></pre>
-              </div>
-              <div class="pg-codebox">
-                <div class="pg-codebar">
-                  <span>Picker for your users</span>
-                  <button
-                    type="button"
-                    class="pg-btn pg-btn-ghost pg-btn-sm"
-                    data-copy="picker-code"
-                  >
-                    Copy
-                  </button>
-                </div>
-                <pre class="pg-code"><code id="picker-code">&lt;script type="module"&gt;
+                <div class="pg-codebox">
+                  <div class="pg-codebar">
+                    <span>Picker for your users</span>
+                    <button
+                      type="button"
+                      class="pg-btn pg-btn-ghost pg-btn-sm"
+                      data-copy="picker-code"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <pre class="pg-code"><code id="picker-code">&lt;script type="module"&gt;
   import '@themegraft/core/picker';
 &lt;/script&gt;
 &lt;tg-theme-picker
   themes="minimal midnight custom"
   default-theme="minimal"&gt;
 &lt;/tg-theme-picker&gt;</code></pre>
+                </div>
               </div>
-            </div>
-          </details>
+            </details>
+          </section>
         </div>
-
-        <footer class="pg-foot">
-          <button
-            type="button"
-            class="pg-btn"
-            data-testid="undo"
-            aria-keyshortcuts="Meta+Z Control+Z"
-            disabled
-          >
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
-            </svg>
-            Undo
-          </button>
-          <button
-            type="button"
-            class="pg-btn"
-            data-testid="redo"
-            aria-keyshortcuts="Meta+Shift+Z Control+Shift+Z"
-            disabled
-          >
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />
-            </svg>
-            Redo
-          </button>
-          <button type="button" class="pg-btn pg-foot-reset" data-testid="reset-all">
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" />
-            </svg>
-            Reset all
-          </button>
-        </footer>
       </aside>
     </div>
 
