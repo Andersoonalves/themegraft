@@ -21,6 +21,7 @@ import {
 import {
   createPersonalizer,
   pickerController,
+  type BrandOptions,
   type PersonalizerOptions,
   type ColorOptions,
   type ThemePickerController,
@@ -53,6 +54,7 @@ export class ThemeGraftService {
   private readonly state = signal<RuntimeState>(this.runtimeState());
   private readonly color = signal<string | null>(this.personalizer.getColor());
   private readonly nav = signal<string | null>(this.personalizer.getNavColor());
+  private readonly options = signal<BrandOptions>(this.personalizer.getColorOptions());
   private readonly history = signal(this.historyState());
 
   /** Theme ids available to the app. */
@@ -69,6 +71,8 @@ export class ThemeGraftService {
   readonly axes: Signal<AxisSelection> = computed(() => this.state().axes);
   /** Custom sidebar colour (`nav: custom`, ADR 0024), or `null`. */
   readonly navColor: Signal<string | null> = this.nav.asReadonly();
+  /** How the brand colour becomes a theme: neutral, contrast, variant, saturation (ADR 0025). */
+  readonly brandOptions: Signal<BrandOptions> = this.options.asReadonly();
   /** True when `undo()` has a step to go back to (ADR 0023). */
   readonly canUndo: Signal<boolean> = computed(() => this.history().canUndo);
   readonly canRedo: Signal<boolean> = computed(() => this.history().canRedo);
@@ -82,6 +86,7 @@ export class ThemeGraftService {
     const unsubscribeColor = this.personalizer.subscribe((c) => {
       this.color.set(c);
       this.nav.set(this.personalizer.getNavColor());
+      this.options.set(this.personalizer.getColorOptions());
     });
     const unsubscribeSettings = this.settings.subscribe(() =>
       this.history.set(this.historyState()),
@@ -136,6 +141,11 @@ export class ThemeGraftService {
     this.personalizer.setNavColor(color, options);
   }
 
+  /** Brand options (stored with the colour); regenerates the custom theme. Throws when invalid. */
+  setBrandOptions(options: BrandOptions): void {
+    this.personalizer.setColorOptions(options);
+  }
+
   /** The whole look (theme, mode, axes, colours), to `restore` later. */
   snapshot(): ThemeSettings {
     return this.settings.snapshot();
@@ -154,6 +164,16 @@ export class ThemeGraftService {
   /** Stores what a preview shows. */
   commit(): void {
     this.settings.commit();
+  }
+
+  /** Ends a preview, putting the stored look back. */
+  discard(): void {
+    this.settings.discard();
+  }
+
+  /** Back to the app's defaults (theme, mode, axes, sidebar colour, brand options); undoable. */
+  reset(): void {
+    this.settings.reset();
   }
 
   undo(): boolean {
@@ -204,7 +224,7 @@ export class ThemeGraftService {
 
   /** What `<tg-theme-picker>` drives (used by `ThemeGraftPickerComponent`). */
   pickerController(): ThemePickerController {
-    return pickerController(this.runtime, this.personalizer, this.themes);
+    return pickerController(this.runtime, this.personalizer, this.themes, this.settings);
   }
 
   /** Gives `element` its own theme (used by `tgScope`). */

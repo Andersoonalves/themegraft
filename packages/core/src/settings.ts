@@ -3,7 +3,12 @@
 import { isAxisValue, sanitizeAxes, type AxisSelection } from './axes.js';
 import { MAX_SETTINGS_CODE_LENGTH, SETTINGS_CODE_PREFIX, STORAGE_KEYS } from './constants.js';
 import { browserEnv, type RuntimeEnv, type StorageLike } from './env.js';
-import { normalizeColor, type Personalizer } from './personalize.js';
+import {
+  normalizeColor,
+  sanitizeBrandOptions,
+  type BrandOptions,
+  type Personalizer,
+} from './personalize.js';
 import type { ThemeRuntime } from './runtime.js';
 import type { ModePreference } from './types.js';
 
@@ -19,6 +24,8 @@ export interface ThemeSettings {
   brand: string | null;
   /** Custom sidebar colour (`nav: custom`, ADR 0024), or `null`. */
   navColor: string | null;
+  /** How the brand colour becomes a theme (ADR 0025); `{}` is the defaults. */
+  brandOptions: BrandOptions;
 }
 
 /** Default key of the saved looks. */
@@ -39,8 +46,11 @@ const fromBase64Url = (body: string): string => {
 
 /** `tg1.<base64url JSON>`: URL-safe, no padding. Only the fields given are written. */
 export function encodeSettings(settings: Partial<ThemeSettings>): string {
-  const { theme, mode, axes, brand, navColor } = settings;
-  return SETTINGS_CODE_PREFIX + toBase64Url(JSON.stringify({ theme, mode, axes, brand, navColor }));
+  const { theme, mode, axes, brand, navColor, brandOptions } = settings;
+  return (
+    SETTINGS_CODE_PREFIX +
+    toBase64Url(JSON.stringify({ theme, mode, axes, brand, navColor, brandOptions }))
+  );
 }
 
 export interface DecodeOptions {
@@ -85,6 +95,8 @@ export function decodeSettings(
     out.mode = input.mode as ModePreference;
   }
   if (typeof input.axes === 'object' && input.axes !== null) out.axes = sanitizeAxes(input.axes);
+  if (typeof input.brandOptions === 'object' && input.brandOptions !== null)
+    out.brandOptions = sanitizeBrandOptions(input.brandOptions);
   for (const field of ['brand', 'navColor'] as const) {
     if (input[field] === null) out[field] = null;
     else {
@@ -138,8 +150,15 @@ export interface SettingsController {
   apply(settings: Partial<ThemeSettings>, options?: ApplyOptions): void;
   /** Stores what is shown (ends a preview). */
   commit(): void;
+  /** Puts back the stored settings and ends a preview (the opposite of `commit`). */
+  discard(): void;
   /** True while a `persist: false` change is shown and not committed or restored. */
   isPreviewing(): boolean;
+  /**
+   * Back to the app's defaults: default theme, mode and axes, no sidebar colour, default brand
+   * options (the brand colour itself is kept). One undo step.
+   */
+  reset(): void;
   /** The current settings as a shareable code. */
   exportSettings(): string;
   /** Applies a code (untrusted input is validated). `false` when it is not a settings code. */
@@ -191,6 +210,7 @@ export function createSettings(
     axes: { ...runtime.getAxes() },
     brand: personalizer?.getColor() ?? null,
     navColor: personalizer?.getNavColor() ?? null,
+    brandOptions: personalizer?.getColorOptions() ?? {},
   });
   const same = (a: ThemeSettings, b: ThemeSettings) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -240,10 +260,22 @@ export function createSettings(
       else if (value !== undefined)
         colors[field] = normalizeColor(value) ?? fail(`"${value}" is not a colour.`);
     }
+    let brandOptions: BrandOptions | undefined;
+    if (next.brandOptions !== undefined) {
+      brandOptions = sanitizeBrandOptions(next.brandOptions);
+      const given = Object.values(next.brandOptions).filter((v) => v !== undefined);
+      if (Object.keys(brandOptions).length !== given.length)
+        throw new TypeError('Invalid brand options.');
+    }
     const persist = opts.persist !== false;
     previewing = !persist;
     if (personalizer) {
       const quiet = { persist: false, activate: false };
+      if (
+        brandOptions &&
+        JSON.stringify(brandOptions) !== JSON.stringify(personalizer.getColorOptions())
+      )
+        personalizer.setColorOptions(brandOptions, quiet);
       // The brand theme's CSS goes in before the runtime switches to it.
       if (colors.brand && colors.brand !== personalizer.getColor())
         personalizer.setColor(colors.brand, quiet);
@@ -302,6 +334,21 @@ export function createSettings(
   };
   if (storage) view?.addEventListener('storage', onStorage);
 
+  // A shared link is read once: after keep or discard, a reload must not preview it again.
+  const dropUrlParam = () => {
+    const loc = env.document?.location;
+    const history = env.document?.defaultView?.history;
+    if (!options.urlParam || !loc || !history) return;
+    try {
+      const url = new URL(loc.href);
+      if (!url.searchParams.has(options.urlParam)) return;
+      url.searchParams.delete(options.urlParam);
+      history.replaceState(history.state, '', url.href);
+    } catch {
+      // Sandboxed or opaque origin: the link stays, nothing else changes.
+    }
+  };
+
   const controller: SettingsController = {
     snapshot,
     restore: (s, opts) => apply(s, opts),
@@ -309,6 +356,19 @@ export function createSettings(
     commit() {
       previewing = false;
       persistAll();
+      dropUrlParam();
+      schedule();
+    },
+    discard() {
+      if (previewing) apply(committed);
+      previewing = false;
+      dropUrlParam();
+      schedule();
+    },
+    reset() {
+      personalizer?.setNavColor(null, { activate: false });
+      personalizer?.setColorOptions({});
+      runtime.reset();
       schedule();
     },
     isPreviewing: () => previewing,

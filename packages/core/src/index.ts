@@ -30,6 +30,7 @@ export {
 } from './brand.js';
 export {
   AXES,
+  AXIS_GROUPS,
   AXES_SENTINEL,
   AXIS_NAMES,
   axesCss,
@@ -39,6 +40,7 @@ export {
   navCustomVar,
   sanitizeAxes,
   type AxisDefinition,
+  type AxisGroup,
   type AxisName,
   type AxisPreset,
   type AxisSelection,

@@ -51,6 +51,8 @@ bootstrapApplication(App, {
 | `applyScope(element, id, mode?)` | same as the core runtime                      |
 | `removeScope(element)`           | same as the core runtime                      |
 | `brandColor`                     | `Signal<string \| null>`: user's brand colour |
+| `brandOptions`                   | `Signal<BrandOptions>` (ADR 0025)             |
+| `setBrandOptions(options)`       | neutral, contrast, variant, saturation        |
 | `setBrandColor(color)`           | generates and applies the `custom` theme      |
 | `pickerController()`             | what `<tg-theme-picker>` drives               |
 | `axes`                           | `Signal<AxisSelection>`: customization axes   |
@@ -61,6 +63,8 @@ bootstrapApplication(App, {
 | `snapshot()` / `restore(s)`      | the whole look; restore cancels a preview     |
 | `apply(s, { persist })`          | several settings at once; `false` previews    |
 | `commit()` / `previewing`        | keep a preview / `Signal<boolean>`            |
+| `discard()`                      | drop a preview, put the stored look back      |
+| `reset()`                        | back to the defaults, one undo step           |
 | `undo()` / `redo()`              | with `canUndo` / `canRedo` signals            |
 | `exportSettings()`               | shareable `tg1.…` code                        |
 | `importSettings(code)`           | validated; `false` when not a code            |
@@ -94,8 +98,16 @@ Add `ThemeGraftScopeDirective` to the component's `imports`.
 
 ## `ThemeGraftPickerComponent` (`<themegraft-theme-picker />`)
 
-Standalone component that wraps the framework-free `<tg-theme-picker>` and drives it with `ThemeGraftService`: theme, light/dark/system and, when `'custom'` is in the configured `themes`, a brand colour, plus a "Customize" section with one choice per axis (`axes="density button nav"` limits it, `axes="none"` hides it). See [Let users personalize the theme](/guide/personalize) and [Customize parts](/guide/customize-parts).
+Standalone component that wraps the framework-free `<tg-theme-picker>` and drives it with `ThemeGraftService`: theme, light/dark/system and, when `'custom'` is in the configured `themes`, a brand colour with its options; a "Customize" section grouped into Accessibility, Style and Components (with the sidebar colour); undo/redo, reset all, preview bar, share code/link and saved looks (ADR 0025).
+
+| Input    | Type                | Default                                                   |
+| -------- | ------------------- | --------------------------------------------------------- |
+| `axes`   | `string`            | all axes; `'density button nav'` limits, `'none'` hides   |
+| `locale` | `string`            | `<html lang>`; `'pt-BR'` for the built-in Portuguese text |
+| `labels` | `PickerLabelsInput` | none; any strings to override, merged over the locale     |
+
+"Copy link" uses the configured `urlParam` (default `tg`). See [Let users personalize the theme](/guide/personalize) and [Customize parts](/guide/customize-parts).
 
 ## Also exported
 
-`THEMEGRAFT_CONFIG` (injection token), `ThemeGraftConfig` (its `storageKeys` may also set `brand` and `axes`; `defaultAxes` and `injectAxesCss` as in the core runtime), and the types `ModePreference`, `ThemeMode`, `AxisName`, `AxisSelection` and `AxisValue` (re-exported from core).
+`THEMEGRAFT_CONFIG` (injection token), `ThemeGraftConfig` (its `storageKeys` may also set `brand` and `axes`; `defaultAxes` and `injectAxesCss` as in the core runtime), and the types `ModePreference`, `ThemeMode`, `AxisName`, `AxisSelection`, `AxisValue`, `BrandOptions`, `PickerLabels`, `PickerLabelsInput` and `PickerLocale` (re-exported from core).

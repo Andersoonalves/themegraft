@@ -49,6 +49,7 @@ describe('createPersonalizer', () => {
     expect(JSON.parse(storage.data.get('tg:brand')!)).toEqual({
       color: '#7c3aed',
       css: themeCssFromColor('#7c3aed'),
+      options: {},
     });
     expect(storage.data.get('tg:theme')).toBe('custom');
     expect(seen).toEqual(['#7c3aed']);

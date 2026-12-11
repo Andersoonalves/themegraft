@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ThemeGraft: theme picker</title>
+    <!-- Anti-flash snippet: theme, mode, axes, the brand theme, the sidebar colour and ?tg= links. -->
+    <!--themegraft-snippet-->
+    <link rel="stylesheet" href="./themegraft/themes/ember.css" />
+    <link rel="stylesheet" href="./themegraft/themes/midnight.css" />
+    <link rel="stylesheet" href="./themegraft/themes/minimal.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="side" aria-label="Exemplo de menu lateral">
+        <p class="eyebrow">ThemeGraft</p>
+        <a href="#" aria-current="page">Painel</a>
+        <a href="#">Pedidos</a>
+        <a href="#">Clientes</a>
+        <a href="#">Relatórios</a>
+      </nav>
+      <main>
+        <header class="hero">
+          <p class="eyebrow">Exemplo · seletor completo</p>
+          <h1>Cada pessoa no seu visual</h1>
+          <p class="lead">
+            Tema, modo, cor da marca, acessibilidade, estilo e componentes — e um código para
+            compartilhar tudo. Um único <code>&lt;tg-theme-picker&gt;</code>.
+          </p>
+        </header>
+        <section class="card" data-testid="main-card">
+          <div class="card-head">
+            <h2>Receita do mês</h2>
+            <span class="chip">Ao vivo</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">R$ 48.210</span><span class="delta">+12,4%</span>
+          </div>
+          <div class="meter" aria-hidden="true"><span></span></div>
+          <div class="toolbar">
+            <button type="button" class="primary">Exportar</button>
+            <button type="button">Filtrar</button>
+          </div>
+        </section>
+      </main>
+      <aside>
+        <tg-theme-picker
+          data-testid="picker"
+          themes="minimal midnight ember custom"
+          default-theme="minimal"
+          locale="pt-BR"
+        ></tg-theme-picker>
+      </aside>
+    </div>
+    <script type="module" src="./picker.js"></script>
+  </body>
+</html>

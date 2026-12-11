@@ -179,6 +179,7 @@ interface ThemeRuntime {
   hasTheme(id: string): boolean; // configured or registered
   setState(next: Partial<{ theme; mode; axes }>, options?: { persist?: boolean }): void; // one change
   persist(): void; // stores the current theme, mode and axes (ends a preview)
+  reset(): void; // default theme, mode and axes; persisted
   registerTheme(id: string, css: string): void; // compileCss output only (checkThemeCss)
   loadThemeCss(url: string, init?: RequestInit): Promise<string>; // fetch + check + register
   destroy(): void; // stops following the system preference and other tabs; attributes stay
@@ -209,6 +210,8 @@ function antiFlashSnippet(options: {
   defaultAxes?: AxisSelection;
   /** Also paint theme, mode and axes of a shared ?<urlParam>=tg1.… code (ADR 0023). */
   urlParam?: string;
+  /** Also paint the stored sidebar colour, --tg-nav-custom-* hex values only (ADR 0025). */
+  navColor?: boolean | { storageKey: string };
 }): string;
 ```
 
@@ -231,7 +234,13 @@ interface ThemeFromColorOptions {
   saturation?: number; // 0–2
 }
 function createPersonalizer(runtime: ThemeRuntime, options?: PersonalizerOptions): Personalizer;
-function pickerController(runtime, personalizer, themes: readonly string[]): ThemePickerController;
+function pickerController(
+  runtime,
+  personalizer,
+  themes: readonly string[],
+  settings?: SettingsController, // adds undo, preview, share, looks and reset all to the picker
+): ThemePickerController;
+function sanitizeBrandOptions(input: unknown): BrandOptions; // keeps valid options only
 ```
 
 `themeFromColor` and `themeCssFromColor` are also exported from `@themegraft/core`. The id defaults to `CUSTOM_THEME_ID` (`'custom'`).
@@ -244,6 +253,8 @@ function pickerController(runtime, personalizer, themes: readonly string[]): The
 | `getNavColor()`                          | custom sidebar colour as `#rrggbb`, or `null`                                               |
 | `setNavColor(color)`                     | sets `--tg-nav-custom-*` on `<html>`, stores `tg:nav`, selects `nav: custom`; `null` clears |
 | `setColor(color, { persist, activate })` | `persist: false` previews; `activate: false` keeps the theme                                |
+| `getColorOptions()`                      | brand options: `neutral`, `contrast`, `variant`, `saturation` (ADR 0025)                    |
+| `setColorOptions(options, { persist })`  | regenerates the custom theme with them and stores them in `tg:brand`; throws when invalid   |
 | `persist()`                              | stores the current colours (ends a preview)                                                 |
 | `subscribe(listener)`                    | called with the new colour; returns an unsubscribe function                                 |
 | `destroy()`                              | drops listeners and stops following other tabs                                              |
@@ -259,6 +270,7 @@ interface ThemeSettings {
   axes: AxisSelection;
   brand: string | null; // #rrggbb
   navColor: string | null;
+  brandOptions: BrandOptions; // { neutral?, contrast?, variant?, saturation? }
 }
 function encodeSettings(settings: Partial<ThemeSettings>): string; // 'tg1.<base64url JSON>'
 function decodeSettings(
@@ -286,6 +298,8 @@ interface SettingsController {
   restore(snapshot: Partial<ThemeSettings>, options?: { persist?: boolean }): void;
   apply(settings: Partial<ThemeSettings>, options?: { persist?: boolean }): void; // throws on invalid
   commit(): void;
+  discard(): void; // puts the stored look back, ends a preview
+  reset(): void; // defaults: theme, mode, axes, no sidebar colour, default brand options
   isPreviewing(): boolean;
   exportSettings(): string;
   importSettings(code: string, options?: { persist?: boolean }): boolean;
@@ -305,3 +319,25 @@ interface SettingsController {
 `encodeSettings`, `decodeSettings`, `SETTINGS_CODE_PREFIX` and `MAX_SETTINGS_CODE_LENGTH` are also exported from `@themegraft/core`.
 
 `PersonalizerOptions`: `themeId`, `env`, `storage` (`null` turns persistence off), `storageKey` (default `tg:brand`), `navStorageKey` (default `tg:nav`) and `defaultColor` (used when the custom theme is restored without a colour; default `#6d5efc`).
+
+## Theme picker — `@themegraft/core/picker`
+
+Importing the entry defines `<tg-theme-picker>` (`ThemePickerElement`). See [Let users personalize the theme](/guide/personalize) and ADR 0025.
+
+| Attribute / property                      | What it does                                                                                 |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `controller` (property)                   | a `ThemePickerController` (`pickerController(...)`); without it, `themes` makes it run alone |
+| `themes`, `default-theme`, `default-mode` | run on its own (runtime, personalizer and, lazily, settings)                                 |
+| `axes`                                    | axes offered under Customize (`"density nav"`); `"none"` hides it                            |
+| `locale`                                  | `en` or `pt-BR` (`pt`, `pt-*`); default `<html lang>`                                        |
+| `labels` (property or JSON attribute)     | any `PickerLabels` strings to override, deep-merged                                          |
+| `url-param`                               | query parameter of "Copy link" and of the own controller's preview; default `tg`             |
+
+```ts
+function pickerLabels(locale?: string | null, ...overrides: PickerLabelsInput[]): PickerLabels;
+const EN_LABELS: PickerLabels;
+const PT_BR_LABELS: PickerLabels;
+const PICKER_LOCALES: readonly ['en', 'pt-BR'];
+```
+
+`AXIS_GROUPS` (`['accessibility', 'style', 'components']`) and `AxisDefinition.group` decide where each axis appears.

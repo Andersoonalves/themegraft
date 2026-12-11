@@ -25,7 +25,41 @@ Your users can pick a theme, choose light, dark or system, and brand the app wit
 </body>
 ```
 
-With the `themes` attribute the element runs on its own: it creates the runtime, applies the choice to `<html>` and saves it in `localStorage` (`tg:theme`, `tg:mode`, `tg:brand`). Optional attributes: `default-theme` (first listed theme by default) and `default-mode` (`system` by default).
+With the `themes` attribute the element runs on its own: it creates the runtime, applies the choice to `<html>` and saves it in `localStorage` (`tg:theme`, `tg:mode`, `tg:brand`, `tg:axes`, `tg:nav`, `tg:presets`). Optional attributes: `default-theme` (first listed theme by default), `default-mode` (`system` by default), `axes`, `locale`, `labels` and `url-param` (below).
+
+### What the picker offers
+
+| Section                   | What the user can do                                                                                                    |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Toolbar                   | Undo, Redo, Reset all (default theme, mode and parts, no sidebar colour, default colour options)                        |
+| Preview bar               | Shown while a shared look is on screen but not stored: **Keep this** or **Discard**                                     |
+| Theme · Appearance        | Theme cards that preview themselves; Light / Dark / System                                                              |
+| Brand colour              | Colour well and hex field (when `custom` is listed); **Colour options**: neutral tint, text contrast, style, saturation |
+| Customize · Accessibility | Text size, text spacing, focus ring, motion, colour vision, contrast, and an "Extra-legible font" checkbox              |
+| Customize · Style         | Density, corners, typeface, shadows, borders                                                                            |
+| Customize · Components    | Buttons, fields, cards, sidebar (with a colour field for "Custom colour"), badges, tables                               |
+| Share                     | Copy code, Copy link (`?tg=`), Paste a code (validated; a friendly error otherwise; a good one is previewed)            |
+| My looks                  | Save under a name, Apply, Delete; a message when storage is full                                                        |
+
+Groups come from each axis's metadata (`AXES[axis].group`), so an axis added later lands in its group. On motion and contrast, the `system` value reads **Follow system**. `axes="density button nav"` limits Customize (empty groups disappear); `axes="none"` hides it. The undo, preview, share and looks controls appear when the picker has a settings controller: a picker running from attributes loads one by itself, right after the first paint.
+
+### Language and your own words
+
+The picker ships English and Brazilian Portuguese (every label, axis and value). It follows `<html lang>`; set `locale` to force one (`pt`, `pt-BR` and any `pt-*` give Portuguese, anything else English). Override any string, at any depth, with `labels`:
+
+```html
+<tg-theme-picker
+  themes="minimal midnight custom"
+  locale="pt-BR"
+  labels='{"keep":"Usar este","axes":{"nav":{"label":"Barra lateral"}}}'
+></tg-theme-picker>
+```
+
+```js
+picker.labels = { theme: 'Look', themeNames: { midnight: 'Night' } };
+```
+
+`pickerLabels(locale, ...overrides)`, `EN_LABELS` and `PT_BR_LABELS` are exported from `@themegraft/core/picker` for your own UI.
 
 If your app already has a runtime, give the picker a controller instead of attributes, so there is a single source of truth:
 
@@ -37,16 +71,20 @@ import '@themegraft/core/picker';
 const themes = ['minimal', 'midnight', 'custom'];
 const runtime = createRuntime({ themes, defaultTheme: 'minimal' });
 const personalizer = createPersonalizer(runtime);
+const settings = createSettings(runtime, personalizer, { urlParam: 'tg' }); // optional
 document.querySelector('tg-theme-picker').controller = pickerController(
   runtime,
   personalizer,
   themes,
+  settings, // leave out to hide undo, preview, share and looks
 );
 ```
 
+(`createSettings` comes from `@themegraft/core/settings`.)
+
 ## Angular
 
-Add `'custom'` to the configured themes and drop in the component. It wraps `<tg-theme-picker>` and drives it with `ThemeGraftService`, so `theme()`, `mode()` and `brandColor()` follow every pick.
+Add `'custom'` to the configured themes and drop in the component. It wraps `<tg-theme-picker>` and drives it with `ThemeGraftService` (settings included), so `theme()`, `mode()`, `axes()`, `brandColor()`, `brandOptions()`, `navColor()`, `canUndo()`, `previewing()` and `presets()` follow every pick. Inputs: `axes`, `locale` and `labels`; "Copy link" uses the configured `urlParam` (default `tg`).
 
 ```ts
 provideThemeGraft({ themes: ['minimal', 'midnight', 'custom'], defaultTheme: 'minimal' });
@@ -57,7 +95,7 @@ import { ThemeGraftPickerComponent } from '@themegraft/angular';
 
 @Component({
   imports: [ThemeGraftPickerComponent],
-  template: `<themegraft-theme-picker />`,
+  template: `<themegraft-theme-picker locale="pt-BR" [labels]="{ keep: 'Usar este' }" />`,
 })
 export class SettingsPage {}
 ```
@@ -81,11 +119,15 @@ const css = themeCssFromColor('#7c3aed', { id: 'acme' }); // [data-tg-theme="acm
 
 ## Customize parts
 
-Below the brand colour, the picker has a collapsible **Customize** section: density, corners, text size, typeface, text spacing, shadows, borders, focus ring, motion, buttons, fields, cards, sidebar, badges, tables and contrast, each with "Theme" (the theme's own look) and its presets, plus "Reset to theme". Choices are saved under `tg:axes`. Limit it with `axes="density button nav"` or hide it with `axes="none"`. See [Customize parts without changing the theme](./customize-parts).
+Below the brand colour, the picker has a collapsible **Customize** section in three groups (Accessibility, Style, Components), each axis with "Theme" (the theme's own look) and its presets, plus "Reset to theme". Choices are saved under `tg:axes`. Limit it with `axes="density button nav"` or hide it with `axes="none"`. See [Customize parts without changing the theme](./customize-parts).
+
+### Brand colour options
+
+`personalizer.setColorOptions({ neutral, contrast, variant, saturation })` regenerates the custom theme with [the generator options](./colors) and stores them with the colour (`tg:brand`); `getColorOptions()` reads them. They travel in share codes and saved looks (`ThemeSettings.brandOptions`) and undo like any other change.
 
 ## Share, preview, undo and save looks
 
-`createSettings` from `@themegraft/core/settings` joins the runtime and the personalizer into one value, `{ theme, mode, axes, brand, navColor }`:
+The picker does all of this for the user. In code, `createSettings` from `@themegraft/core/settings` joins the runtime and the personalizer into one value, `{ theme, mode, axes, brand, navColor, brandOptions }`:
 
 ```js
 import { createSettings } from '@themegraft/core/settings';
@@ -100,7 +142,9 @@ settings.importSettings(code); // false when it is not a settings code
 const before = settings.snapshot();
 settings.apply({ theme: 'midnight', axes: { density: 'compact' } }, { persist: false });
 settings.restore(before); // cancel
+settings.discard(); // or: put the stored look back
 settings.commit(); // or keep
+settings.reset(); // back to the defaults, one undo step
 
 // Undo / redo (one step per change, 50 kept)
 settings.undo();
@@ -115,7 +159,7 @@ settings.deletePreset('Night shift');
 
 A code is **untrusted input**: only themes your runtime knows, known modes and axis presets, and colours (regenerated into CSS) are used. Nothing else in it is read, and it can never carry CSS.
 
-With `urlParam`, a `?tg=` link is **previewed** on load: call `commit()` (for example from a "Keep this look" button) to store it.
+With `urlParam`, a `?tg=` link is **previewed** on load: call `commit()` (for example from a "Keep this look" button) to store it, or `discard()`. Both remove the parameter from the address, so a reload does not preview it again.
 
 ### Other tabs and other devices
 
@@ -146,13 +190,15 @@ Only CSS shaped like `compileCss` output for one theme is accepted (`checkThemeC
 
 ## No flash after a reload
 
-`createPersonalizer` stores the colour and its CSS under `tg:brand`. Pass `customTheme: true` (and `axes: true` for the customized parts) to `antiFlashSnippet` and the snippet injects that CSS before the first paint, so a returning user never sees the default theme first. The runtime then regenerates the CSS from the colour alone, so a tampered store cannot change more than the theme.
+`createPersonalizer` stores the colour, its options and its CSS under `tg:brand`, and the sidebar colour with its computed variables under `tg:nav`. Pass `customTheme: true`, `navColor: true` and `axes: true` (and `urlParam: 'tg'` for shared links) to `antiFlashSnippet`, and the snippet paints all of it before the first paint, so a returning user never sees the default look first. The runtime then regenerates the CSS from the colour alone, and the snippet only sets `--tg-nav-custom-*` variables holding hex colours, so a tampered store cannot change more than the look.
 
 ## Accessibility
 
-- Native radio groups: Tab reaches each group, arrow keys move inside it.
-- Every control has a visible label; the colour field reports invalid input through `aria-invalid` and a polite live hint.
+- Native radio groups: Tab reaches each group, arrow keys move inside it. Sections are native `<details>`; forms submit with Enter.
+- Every control has a visible label; invalid input is reported through `aria-invalid`, `aria-describedby` and a message marked with a border (not colour text alone).
+- One polite live region (`role="status"`) announces every result: copied, saved, applied, deleted, kept, discarded, reset.
+- After a pasted code, focus moves to **Keep this**; after a delete, to the next look (or the name field).
 - Focus rings use `--tg-color-focus-ring`, targets are at least 24 px, motion stops under `prefers-reduced-motion`.
 - The element is styled only with `--tg-*` tokens, in light DOM and with low specificity (`:where`), so your own CSS can restyle it.
 
-Decision records: ADR 0018 and ADR 0023 in the repository.
+Decision records: ADR 0018, ADR 0023 and ADR 0025 in the repository.

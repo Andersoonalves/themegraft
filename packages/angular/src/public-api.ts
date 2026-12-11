@@ -16,3 +16,5 @@ export type {
   SettingsPreset,
   ThemeSettings,
 } from '@themegraft/core/settings';
+export type { BrandOptions } from '@themegraft/core/personalize';
+export type { PickerLabels, PickerLabelsInput, PickerLocale } from '@themegraft/core/picker';

@@ -87,3 +87,59 @@ describe('ThemeGraftPickerComponent Customize', () => {
     expect(host.querySelector('tg-theme-picker')!.getAttribute('axes')).toBe('density nav');
   });
 });
+
+describe('ThemeGraftPickerComponent complete (ADR 0025)', () => {
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  it('locale and labels inputs reach <tg-theme-picker>', () => {
+    const { fixture } = setup();
+    fixture.componentRef.setInput('locale', 'pt-BR');
+    fixture.componentRef.setInput('labels', { keep: 'Usar este' });
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const picker = host.querySelector('tg-theme-picker')!;
+    expect(picker.getAttribute('locale')).toBe('pt-BR');
+    expect(picker.getAttribute('url-param')).toBe('tg');
+    expect(host.querySelector('legend')!.textContent).toBe('Tema');
+    expect(host.querySelector('[data-testid="tgp-keep"]')!.textContent).toBe('Usar este');
+  });
+
+  it('undo, reset all, brand options and sidebar colour drive the service signals', async () => {
+    const { input, service } = setup();
+    const root = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLElement;
+    input('tgp-theme-midnight').click();
+    await tick();
+    expect(service.canUndo()).toBe(true);
+    root('tgp-undo').click();
+    await tick();
+    expect(service.theme()).toBe('minimal');
+
+    const variant = root('tgp-variant') as HTMLSelectElement;
+    variant.value = 'mono';
+    variant.dispatchEvent(new Event('change'));
+    expect(service.brandOptions()).toEqual({ variant: 'mono' });
+
+    service.setAxis('nav', 'custom');
+    const hex = root('tgp-nav-hex') as HTMLInputElement;
+    hex.value = '#0f172a';
+    hex.dispatchEvent(new Event('change'));
+    expect(service.navColor()).toBe('#0f172a');
+
+    root('tgp-reset-all').click();
+    await tick();
+    expect([service.theme(), service.navColor(), service.brandOptions()]).toEqual([
+      'minimal',
+      null,
+      {},
+    ]);
+  });
+
+  it('saves a look through the picker into the presets signal', async () => {
+    const { service } = setup();
+    const name = document.querySelector('[data-testid="tgp-look-name"]') as HTMLInputElement;
+    name.value = 'Mine';
+    name.closest('form')!.requestSubmit();
+    await tick();
+    expect(service.presets().map((p) => p.name)).toEqual(['Mine']);
+  });
+});

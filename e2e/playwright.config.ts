@@ -4,7 +4,8 @@ import { defineConfig } from '@playwright/test';
 // identical; playground.spec.ts runs against the built playground; extract.spec.ts reads the
 // fixture pages with @themegraft/extract; playground-generate.spec.ts runs against the built
 // playground on `vite preview`, whose /api/extract middleware reads the fixture pages;
-// tailwind.spec.ts and libraries.spec.ts run against the integration examples (built output).
+// tailwind.spec.ts and libraries.spec.ts run against the integration examples (built output);
+// picker.spec.ts runs against examples/vanilla/picker.html.
 const apps: { name: string; dir: string; port: number; spec: string; command?: string }[] = [
   { name: 'vanilla', dir: 'examples/vanilla/dist', port: 4173, spec: 'examples.spec.ts' },
   { name: 'angular', dir: 'examples/angular/dist', port: 4174, spec: 'examples.spec.ts' },
@@ -25,6 +26,8 @@ const apps: { name: string; dir: string; port: number; spec: string; command?: s
     port: 4179,
     spec: 'libraries.spec.ts',
   },
+  // The complete <tg-theme-picker> (ADR 0025) on its own test page of the vanilla example.
+  { name: 'picker', dir: 'examples/vanilla/dist', port: 4180, spec: 'picker.spec.ts' },
 ];
 
 export default defineConfig({

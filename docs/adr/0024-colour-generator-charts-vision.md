@@ -37,7 +37,7 @@ The owner wants the most complete theme personalization possible. A market revie
 - `contrast`: `standard` (WCAG 2.2 AA, 4.5:1 text, 3:1 focus), `medium` (6:1 text), `high` (7:1 text, i.e. AAA; 4.5:1 focus ring; borders at 3:1 on surface and background). Applies to every contract pair, to the status fills and to every computed text colour (`deriveColors` takes the target).
 - `variant`: `tonal` (default, today's output), `vibrant` (brand chroma ×1.3, accent 60° away, neutrals more tinted), `neutral` (brand chroma capped at 0.06 on pure greys), `mono` (near-black / near-white primary on pure greys; status colours keep their hues because they carry meaning).
 - `saturation`: multiplies the brand chroma, 0 to 2. Unknown values throw a `TypeError` (the function is reached from JS, the playground and tools).
-- `THEME_CONTRAST_LEVELS` and `THEME_VARIANTS` are exported for UIs. The picker controls for these options belong to the next batch (Lote D); this ADR only ships the API.
+- `THEME_CONTRAST_LEVELS` and `THEME_VARIANTS` are exported for UIs. The picker controls for these options arrived with ADR 0025.
 
 ### Custom sidebar colour
 
@@ -80,4 +80,4 @@ Generator: 500 seeded brand colours in each of the 12 `variant` × `contrast` co
 - A complete theme's CSS grows by 48 colour variables per mode (8 chart, 40 vision).
 - The `vision` axis needs theme CSS compiled by this core or later; with older CSS its variables are undefined and status colours fall back to whatever `var()` fallback the app uses.
 - `nav: custom` is restored by the personalizer, not by the anti-flash snippet: a returning user sees the theme's sidebar for the first frame until the personalizer runs. Adding it to the snippet would need `navColorTokens` (or the stored tokens) in the inline script.
-- Not done: info re-hued for CVD; a per-CVD palette for illustrations; picker and Angular controls for the generator options and the sidebar colour (Lote D).
+- Not done: info re-hued for CVD; a per-CVD palette for illustrations (the picker and Angular controls for the generator options and the sidebar colour came with ADR 0025).
