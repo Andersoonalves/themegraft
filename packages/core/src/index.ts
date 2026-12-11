@@ -21,6 +21,22 @@ export {
   themeFromColor,
   type ThemeFromColorOptions,
 } from './brand.js';
+export {
+  AXES,
+  AXES_SENTINEL,
+  AXIS_NAMES,
+  axesCss,
+  axisAttribute,
+  axisValueCss,
+  isAxisValue,
+  sanitizeAxes,
+  type AxisDefinition,
+  type AxisName,
+  type AxisPreset,
+  type AxisSelection,
+  type AxisValue,
+} from './axes.js';
+export { DERIVED_COLORS, deriveColors } from './derived-colors.js';
 export { validateTheme, type ValidateOptions } from './validate.js';
 export { resolveTheme, ThemeGraftError, type ResolveOptions } from './resolve.js';
 export {

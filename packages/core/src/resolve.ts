@@ -8,7 +8,10 @@ import {
   THEME_MODES,
   TOKEN_TYPES,
 } from './constants.js';
+import { toHex, type Rgb } from './color.js';
 import { cssVarName } from './compile.js';
+import { colorToRgb } from './contrast.js';
+import { DERIVED_COLOR_PATHS, deriveColors } from './derived-colors.js';
 import { ALIAS_PATTERN, VALUE_HINTS, themeMetaSchema, valueSchemas } from './schema.js';
 import type {
   IssueCode,
@@ -360,7 +363,12 @@ export function analyzeTheme(
 
   // 3. Overrides: whole value, or only the modes given as { light?, dark? }.
   for (const [path, value] of Object.entries(options.overrides ?? {})) {
-    const cell = cells.get(path);
+    let cell = cells.get(path);
+    if (!cell && complete && DERIVED_COLOR_PATHS.has(path)) {
+      // A computed colour (ADR 0021) can be overridden like a token the theme sets.
+      cell = { type: 'color', values: {}, label: '' };
+      cells.set(path, cell);
+    }
     if (!cell) {
       report(
         c,
@@ -537,6 +545,26 @@ export function analyzeTheme(
       );
     }
     tokens.push(token);
+  }
+
+  // 6b. Optional colour roles computed from the resolved colours (ADR 0021), mode by mode, for a
+  // contract-complete theme that leaves them out.
+  if (complete) {
+    const added = new Map<string, Partial<Record<ThemeMode, string>>>();
+    for (const m of modes) {
+      const colors: Record<string, Rgb> = {};
+      for (const t of tokens) {
+        const rgb = t.type === 'color' ? colorToRgb(t.values[m]) : undefined;
+        if (rgb) colors[t.path] = rgb;
+      }
+      for (const [path, rgb] of Object.entries(deriveColors(colors))) {
+        if (cells.has(path)) continue;
+        added.set(path, { ...added.get(path), [m]: toHex(rgb) });
+      }
+    }
+    for (const [path, values] of added) {
+      if (modes.every((m) => values[m] !== undefined)) tokens.push({ path, type: 'color', values });
+    }
   }
 
   // 7. Two paths must not compile to the same CSS variable (`a.bC` and `a.b-c`).

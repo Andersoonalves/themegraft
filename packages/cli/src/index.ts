@@ -1,6 +1,10 @@
 // `themegraft` command line. Thin over @themegraft/core and @themegraft/extract: no theme logic here.
 import { readFile, writeFile } from 'node:fs/promises';
 import {
+  AXES,
+  AXIS_NAMES,
+  axesCss,
+  axisAttribute,
   checkContrast,
   compileCss,
   resolveTheme,
@@ -128,6 +132,28 @@ export function createProgram(io: Io, setCode: (code: number) => void): Command 
         io.stdout(
           `${m.id.padEnd(12)}${m.name.padEnd(12)}${m.modes.join('/').padEnd(12)}${t.$description ?? ''}\n`,
         );
+      }
+    });
+
+  program
+    .command('axes')
+    .description(
+      'List the customization axes (data-tg-<axis>="<preset>"), or write their stylesheet with --css.',
+    )
+    .option('--css', 'print the axes stylesheet (same as @themegraft/core/axes.css)')
+    .option('-o, --out <file>', 'with --css, write the stylesheet to this file')
+    .action(async (opts: { css?: boolean; out?: string }) => {
+      if (opts.css) {
+        const css = axesCss();
+        if (opts.out) {
+          await writeFile(opts.out, css);
+          io.stderr(`Wrote ${opts.out}\n`);
+        } else io.stdout(css);
+        return;
+      }
+      for (const axis of AXIS_NAMES) {
+        const values = Object.keys(AXES[axis].values).join(' | ');
+        io.stdout(`${axis.padEnd(9)}${axisAttribute(axis).padEnd(17)}${values}\n`);
       }
     });
 

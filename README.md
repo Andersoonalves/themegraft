@@ -34,6 +34,12 @@ Drop `<tg-theme-picker>` (or `<themegraft-theme-picker />` in Angular) into your
 
 ![The theme picker](docs/screenshots/personalize-light.png)
 
+## Change one part, keep the theme
+
+Pick a theme, then change only its buttons, its sidebar or its density: nine customization axes (density, corners, typeface, buttons, fields, cards, sidebar, badges, tables) are attributes such as `data-tg-button="pill"` or `data-tg-nav="inverse"` on `<html>` or any element. They switch at runtime, persist (`runtime.setAxis('density', 'compact')`), work with every theme in light and dark, and show up in the picker under "Customize". Guide: [Customize parts without changing the theme](apps/docs/guide/customize-parts.md).
+
+![Minimal with compact density, pill buttons, an inverse sidebar and elevated cards](docs/screenshots/axes-minimal-compact-inverse.png)
+
 ## Packages
 
 | Package                | What it does                                                                                          |

@@ -170,3 +170,13 @@ export function pushContrast(fg: Rgb, bg: Rgb, min: number): Rgb {
   }
   return readableOn(bg);
 }
+
+/** Pure white or black, whichever reads better on `bg` (always at least 4.58:1). */
+export const bestText = (bg: Rgb): Rgb =>
+  contrastRatio(WHITE, bg) >= contrastRatio(BLACK, bg) ? WHITE : BLACK;
+
+/** Moves `fg` until it reads on `bg`; pure black or white when lightness alone cannot. */
+export function ensureContrast(fg: Rgb, bg: Rgb, min: number): Rgb {
+  const next = pushContrast(fg, bg, min);
+  return contrastRatio(next, bg) >= min ? next : bestText(bg);
+}

@@ -25,6 +25,7 @@ const code = antiFlashSnippet({
 - Stored values that are not known themes or modes are ignored.
 - The output is stable for the same options: compute one CSP hash for it, or serve it as a file with a blocking `<script src>`.
 - Without the snippet the page still works, but the first frame may show the default theme.
+- `axes: true` (with the runtime's `defaultAxes`) also restores the [customized parts](./customize-parts) (`tg:axes`); load `@themegraft/core/axes.css` in `<head>` so their rules are there for the first paint.
 
 ## 3. Nothing browser-only on the server
 

@@ -122,6 +122,32 @@ exports[`compileCss > compiles the official theme ember (snapshot) 1`] = `
   --tg-nav-active-background: #f3ece2;
   --tg-nav-active-foreground: #b04722;
   --tg-nav-active-indicator: #b04722;
+  --tg-nav-width: 16rem;
+  --tg-nav-background: #fffdfa;
+  --tg-nav-foreground: #1d1712;
+  --tg-nav-muted-foreground: #685846;
+  --tg-nav-border: #e8ddcf;
+  --tg-nav-hover-background: #f3ece2;
+  --tg-nav-item-height: 2.25rem;
+  --tg-nav-item-padding-x: 12px;
+  --tg-color-info: #b04722;
+  --tg-color-info-foreground: #fffdfa;
+  --tg-color-secondary-fill: #f3ece2;
+  --tg-color-secondary-fill-foreground: #1d1712;
+  --tg-color-success-subtle: #e7ece1;
+  --tg-color-success-subtle-foreground: #3b7329;
+  --tg-color-warning-subtle: #f2e9dc;
+  --tg-color-warning-subtle-foreground: #8f5700;
+  --tg-color-danger-subtle: #f6e2e5;
+  --tg-color-danger-subtle-foreground: #b81d4b;
+  --tg-color-info-subtle: #f6e7e0;
+  --tg-color-info-subtle-foreground: #b04722;
+  --tg-color-surface2: #f7f5f2;
+  --tg-color-surface3: #efedea;
+  --tg-color-text2: #5f5a55;
+  --tg-color-text3: #685846;
+  --tg-color-inverse-surface: #1d1712;
+  --tg-color-inverse-foreground: #faf6f0;
 }
 
 [data-tg-theme="ember"][data-tg-mode="dark"] {
@@ -157,6 +183,29 @@ exports[`compileCss > compiles the official theme ember (snapshot) 1`] = `
   --tg-nav-active-background: #272019;
   --tg-nav-active-foreground: #f08f62;
   --tg-nav-active-indicator: #f08f62;
+  --tg-nav-background: #1d1712;
+  --tg-nav-foreground: #f3ece2;
+  --tg-nav-muted-foreground: #b09e89;
+  --tg-nav-border: #33291f;
+  --tg-nav-hover-background: #272019;
+  --tg-color-info: #f08f62;
+  --tg-color-info-foreground: #14100c;
+  --tg-color-secondary-fill: #272019;
+  --tg-color-secondary-fill-foreground: #f3ece2;
+  --tg-color-success-subtle: #363d29;
+  --tg-color-success-subtle-foreground: #9bd486;
+  --tg-color-warning-subtle: #483920;
+  --tg-color-warning-subtle-foreground: #f2c25a;
+  --tg-color-danger-subtle: #492e2f;
+  --tg-color-danger-subtle-foreground: #fb8aa3;
+  --tg-color-info-subtle: #472f22;
+  --tg-color-info-subtle-foreground: #f08f62;
+  --tg-color-surface2: #2a241e;
+  --tg-color-surface3: #37312b;
+  --tg-color-text2: #b0aaa2;
+  --tg-color-text3: #b09e89;
+  --tg-color-inverse-surface: #f3ece2;
+  --tg-color-inverse-foreground: #14100c;
 }
 "
 `;
@@ -283,6 +332,32 @@ exports[`compileCss > compiles the official theme enterprise (snapshot) 1`] = `
   --tg-nav-active-background: #ecf0f4;
   --tg-nav-active-foreground: #121a26;
   --tg-nav-active-indicator: #1a63b3;
+  --tg-nav-width: 16rem;
+  --tg-nav-background: #ffffff;
+  --tg-nav-foreground: #121a26;
+  --tg-nav-muted-foreground: #4b5b70;
+  --tg-nav-border: #dde3ea;
+  --tg-nav-hover-background: #ecf0f4;
+  --tg-nav-item-height: 1.75rem;
+  --tg-nav-item-padding-x: 8px;
+  --tg-color-info: #1a63b3;
+  --tg-color-info-foreground: #ffffff;
+  --tg-color-secondary-fill: #ecf0f4;
+  --tg-color-secondary-fill-foreground: #121a26;
+  --tg-color-success-subtle: #e3efe9;
+  --tg-color-success-subtle-foreground: #137a46;
+  --tg-color-warning-subtle: #f3ebe1;
+  --tg-color-warning-subtle-foreground: #975a06;
+  --tg-color-danger-subtle: #f8e6e6;
+  --tg-color-danger-subtle-foreground: #c22f2f;
+  --tg-color-info-subtle: #e4ecf6;
+  --tg-color-info-subtle-foreground: #1a63b3;
+  --tg-color-surface2: #f7f7f7;
+  --tg-color-surface3: #eeeff0;
+  --tg-color-text2: #565c65;
+  --tg-color-text3: #4b5b70;
+  --tg-color-inverse-surface: #121a26;
+  --tg-color-inverse-foreground: #f4f6f9;
 }
 
 [data-tg-theme="enterprise"][data-tg-mode="dark"] {
@@ -318,6 +393,29 @@ exports[`compileCss > compiles the official theme enterprise (snapshot) 1`] = `
   --tg-nav-active-background: #19232f;
   --tg-nav-active-foreground: #ecf0f4;
   --tg-nav-active-indicator: #62a6ee;
+  --tg-nav-background: #121a26;
+  --tg-nav-foreground: #ecf0f4;
+  --tg-nav-muted-foreground: #93a2b5;
+  --tg-nav-border: #222e40;
+  --tg-nav-hover-background: #19232f;
+  --tg-color-info: #62a6ee;
+  --tg-color-info-foreground: #0a1019;
+  --tg-color-secondary-fill: #19232f;
+  --tg-color-secondary-fill-foreground: #ecf0f4;
+  --tg-color-success-subtle: #1e3e3b;
+  --tg-color-success-subtle-foreground: #4fcf91;
+  --tg-color-warning-subtle: #3f3a2d;
+  --tg-color-warning-subtle-foreground: #f4b949;
+  --tg-color-danger-subtle: #3f2e37;
+  --tg-color-danger-subtle-foreground: #f47c7c;
+  --tg-color-info-subtle: #22364e;
+  --tg-color-info-subtle-foreground: #62a6ee;
+  --tg-color-surface2: #1f2732;
+  --tg-color-surface3: #2c343f;
+  --tg-color-text2: #a8adb2;
+  --tg-color-text3: #93a2b5;
+  --tg-color-inverse-surface: #ecf0f4;
+  --tg-color-inverse-foreground: #0a1019;
 }
 "
 `;
@@ -444,6 +542,32 @@ exports[`compileCss > compiles the official theme grove (snapshot) 1`] = `
   --tg-nav-active-background: #1d7a4c1a;
   --tg-nav-active-foreground: #1d7a4c;
   --tg-nav-active-indicator: #00000000;
+  --tg-nav-width: 16rem;
+  --tg-nav-background: #ffffff;
+  --tg-nav-foreground: #131a12;
+  --tg-nav-muted-foreground: #515f4c;
+  --tg-nav-border: #dfe5d9;
+  --tg-nav-hover-background: #ecf0e8;
+  --tg-nav-item-height: 2.125rem;
+  --tg-nav-item-padding-x: 12px;
+  --tg-color-info: #1d7a4c;
+  --tg-color-info-foreground: #ffffff;
+  --tg-color-secondary-fill: #ecf0e8;
+  --tg-color-secondary-fill-foreground: #131a12;
+  --tg-color-success-subtle: #e4efea;
+  --tg-color-success-subtle-foreground: #1d7a4c;
+  --tg-color-warning-subtle: #f2ebe0;
+  --tg-color-warning-subtle-foreground: #8f5c00;
+  --tg-color-danger-subtle: #f7e7e4;
+  --tg-color-danger-subtle-foreground: #bf3520;
+  --tg-color-info-subtle: #e4efea;
+  --tg-color-info-subtle-foreground: #1d7a4c;
+  --tg-color-surface2: #f7f7f7;
+  --tg-color-surface3: #eeefee;
+  --tg-color-text2: #575c56;
+  --tg-color-text3: #515f4c;
+  --tg-color-inverse-surface: #131a12;
+  --tg-color-inverse-foreground: #f5f7f3;
 }
 
 [data-tg-theme="grove"][data-tg-mode="dark"] {
@@ -478,6 +602,29 @@ exports[`compileCss > compiles the official theme grove (snapshot) 1`] = `
   --tg-table-stripe: #131a12;
   --tg-nav-active-background: #64cc9324;
   --tg-nav-active-foreground: #64cc93;
+  --tg-nav-background: #131a12;
+  --tg-nav-foreground: #ecf0e8;
+  --tg-nav-muted-foreground: #98a690;
+  --tg-nav-border: #252e23;
+  --tg-nav-hover-background: #1b231a;
+  --tg-color-info: #64cc93;
+  --tg-color-info-foreground: #0b100b;
+  --tg-color-secondary-fill: #1b231a;
+  --tg-color-secondary-fill-foreground: #ecf0e8;
+  --tg-color-success-subtle: #233e2c;
+  --tg-color-success-subtle-foreground: #64cc93;
+  --tg-color-warning-subtle: #3f3c20;
+  --tg-color-warning-subtle-foreground: #f0c457;
+  --tg-color-danger-subtle: #413228;
+  --tg-color-danger-subtle-foreground: #f8907f;
+  --tg-color-info-subtle: #233e2c;
+  --tg-color-info-subtle-foreground: #64cc93;
+  --tg-color-surface2: #20271f;
+  --tg-color-surface3: #2d342c;
+  --tg-color-text2: #a9ada6;
+  --tg-color-text3: #98a690;
+  --tg-color-inverse-surface: #ecf0e8;
+  --tg-color-inverse-foreground: #0b100b;
 }
 "
 `;
@@ -604,6 +751,32 @@ exports[`compileCss > compiles the official theme midnight (snapshot) 1`] = `
   --tg-nav-active-background: #5ce5cd1f;
   --tg-nav-active-foreground: #5ce5cd;
   --tg-nav-active-indicator: #5ce5cd;
+  --tg-nav-width: 16rem;
+  --tg-nav-background: #0f1422;
+  --tg-nav-foreground: #e9edf6;
+  --tg-nav-muted-foreground: #8f9ab5;
+  --tg-nav-border: #1f2639;
+  --tg-nav-hover-background: #161c2d;
+  --tg-nav-item-height: 2.125rem;
+  --tg-nav-item-padding-x: 12px;
+  --tg-color-info: #5ce5cd;
+  --tg-color-info-foreground: #070a14;
+  --tg-color-secondary-fill: #161c2d;
+  --tg-color-secondary-fill-foreground: #e9edf6;
+  --tg-color-success-subtle: #273d3a;
+  --tg-color-success-subtle-foreground: #86e39a;
+  --tg-color-warning-subtle: #3f382e;
+  --tg-color-warning-subtle-foreground: #ffc760;
+  --tg-color-danger-subtle: #3f2937;
+  --tg-color-danger-subtle-foreground: #ff7d8c;
+  --tg-color-info-subtle: #1e3e44;
+  --tg-color-info-subtle-foreground: #5ce5cd;
+  --tg-color-surface2: #1c212f;
+  --tg-color-surface3: #292e3b;
+  --tg-color-text2: #a5a9b2;
+  --tg-color-text3: #8f9ab5;
+  --tg-color-inverse-surface: #e9edf6;
+  --tg-color-inverse-foreground: #070a14;
 }
 
 [data-tg-theme="midnight"][data-tg-mode="light"] {
@@ -640,6 +813,29 @@ exports[`compileCss > compiles the official theme midnight (snapshot) 1`] = `
   --tg-nav-active-background: #0b74661a;
   --tg-nav-active-foreground: #0b7466;
   --tg-nav-active-indicator: #0b7466;
+  --tg-nav-background: #ffffff;
+  --tg-nav-foreground: #0f1422;
+  --tg-nav-muted-foreground: #4b556f;
+  --tg-nav-border: #d9dfec;
+  --tg-nav-hover-background: #e9edf6;
+  --tg-color-info: #0b7466;
+  --tg-color-info-foreground: #ffffff;
+  --tg-color-secondary-fill: #e9edf6;
+  --tg-color-secondary-fill-foreground: #0f1422;
+  --tg-color-success-subtle: #e4efe8;
+  --tg-color-success-subtle-foreground: #1f7a3d;
+  --tg-color-warning-subtle: #f3ebe0;
+  --tg-color-warning-subtle-foreground: #9a5800;
+  --tg-color-danger-subtle: #f9e6e9;
+  --tg-color-danger-subtle-foreground: #c92342;
+  --tg-color-info-subtle: #e2eeed;
+  --tg-color-info-subtle-foreground: #0b7466;
+  --tg-color-surface2: #f7f7f7;
+  --tg-color-surface3: #eeeff0;
+  --tg-color-text2: #545863;
+  --tg-color-text3: #4b556f;
+  --tg-color-inverse-surface: #0f1422;
+  --tg-color-inverse-foreground: #f4f6fb;
 }
 "
 `;
@@ -765,6 +961,32 @@ exports[`compileCss > compiles the official theme minimal (snapshot) 1`] = `
   --tg-nav-active-background: #f1f1ef;
   --tg-nav-active-foreground: #181817;
   --tg-nav-active-indicator: #00000000;
+  --tg-nav-width: 16rem;
+  --tg-nav-background: #ffffff;
+  --tg-nav-foreground: #181817;
+  --tg-nav-muted-foreground: #5c5c57;
+  --tg-nav-border: #e6e6e3;
+  --tg-nav-hover-background: #f1f1ef;
+  --tg-nav-item-height: 2rem;
+  --tg-nav-item-padding-x: 12px;
+  --tg-color-info: #181817;
+  --tg-color-info-foreground: #f8f8f7;
+  --tg-color-secondary-fill: #f1f1ef;
+  --tg-color-secondary-fill-foreground: #181817;
+  --tg-color-success-subtle: #e3efea;
+  --tg-color-success-subtle-foreground: #18794e;
+  --tg-color-warning-subtle: #f3ebe0;
+  --tg-color-warning-subtle-foreground: #9a5b00;
+  --tg-color-danger-subtle: #f9e6e6;
+  --tg-color-danger-subtle-foreground: #c82427;
+  --tg-color-info-subtle: #e3e3e3;
+  --tg-color-info-subtle-foreground: #181817;
+  --tg-color-surface2: #f7f7f7;
+  --tg-color-surface3: #efefef;
+  --tg-color-text2: #5b5b5a;
+  --tg-color-text3: #5c5c57;
+  --tg-color-inverse-surface: #181817;
+  --tg-color-inverse-foreground: #f8f8f7;
 }
 
 [data-tg-theme="minimal"][data-tg-mode="dark"] {
@@ -798,6 +1020,29 @@ exports[`compileCss > compiles the official theme minimal (snapshot) 1`] = `
   --tg-table-stripe: #181817;
   --tg-nav-active-background: #20201e;
   --tg-nav-active-foreground: #f1f1ef;
+  --tg-nav-background: #181817;
+  --tg-nav-foreground: #f1f1ef;
+  --tg-nav-muted-foreground: #a3a39e;
+  --tg-nav-border: #2b2b28;
+  --tg-nav-hover-background: #20201e;
+  --tg-color-info: #f8f8f7;
+  --tg-color-info-foreground: #181817;
+  --tg-color-secondary-fill: #20201e;
+  --tg-color-secondary-fill-foreground: #f1f1ef;
+  --tg-color-success-subtle: #263e2e;
+  --tg-color-success-subtle-foreground: #5fd68b;
+  --tg-color-warning-subtle: #443922;
+  --tg-color-warning-subtle-foreground: #f5bd4f;
+  --tg-color-danger-subtle: #462c29;
+  --tg-color-danger-subtle-foreground: #ff7b72;
+  --tg-color-info-subtle: #454544;
+  --tg-color-info-subtle-foreground: #f8f8f7;
+  --tg-color-surface2: #252524;
+  --tg-color-surface3: #323231;
+  --tg-color-text2: #adadab;
+  --tg-color-text3: #a3a39e;
+  --tg-color-inverse-surface: #f1f1ef;
+  --tg-color-inverse-foreground: #0e0e0d;
 }
 "
 `;
@@ -924,6 +1169,32 @@ exports[`compileCss > compiles the official theme prism (snapshot) 1`] = `
   --tg-nav-active-background: #6142ee;
   --tg-nav-active-foreground: #ffffff;
   --tg-nav-active-indicator: #00000000;
+  --tg-nav-width: 16rem;
+  --tg-nav-background: #ffffff;
+  --tg-nav-foreground: #15112b;
+  --tg-nav-muted-foreground: #58537c;
+  --tg-nav-border: #e3e0f4;
+  --tg-nav-hover-background: #efedfa;
+  --tg-nav-item-height: 2.25rem;
+  --tg-nav-item-padding-x: 12px;
+  --tg-color-info: #6142ee;
+  --tg-color-info-foreground: #ffffff;
+  --tg-color-secondary-fill: #efedfa;
+  --tg-color-secondary-fill-foreground: #15112b;
+  --tg-color-success-subtle: #e2efeb;
+  --tg-color-success-subtle-foreground: #067a52;
+  --tg-color-warning-subtle: #f3eae0;
+  --tg-color-warning-subtle-foreground: #985200;
+  --tg-color-danger-subtle: #fae5e7;
+  --tg-color-danger-subtle-foreground: #cc1934;
+  --tg-color-info-subtle: #ece8fd;
+  --tg-color-info-subtle-foreground: #6142ee;
+  --tg-color-surface2: #f7f7f8;
+  --tg-color-surface3: #efeef0;
+  --tg-color-text2: #59566a;
+  --tg-color-text3: #58537c;
+  --tg-color-inverse-surface: #15112b;
+  --tg-color-inverse-foreground: #f7f6fd;
 }
 
 [data-tg-theme="prism"][data-tg-mode="dark"] {
@@ -958,6 +1229,29 @@ exports[`compileCss > compiles the official theme prism (snapshot) 1`] = `
   --tg-table-stripe: #15112b;
   --tg-nav-active-background: #a594ff;
   --tg-nav-active-foreground: #0c091c;
+  --tg-nav-background: #15112b;
+  --tg-nav-foreground: #efedfa;
+  --tg-nav-muted-foreground: #a29bc6;
+  --tg-nav-border: #2a2448;
+  --tg-nav-hover-background: #1e1939;
+  --tg-color-info: #a594ff;
+  --tg-color-info-foreground: #0c091c;
+  --tg-color-secondary-fill: #1e1939;
+  --tg-color-secondary-fill-foreground: #efedfa;
+  --tg-color-success-subtle: #223a44;
+  --tg-color-success-subtle-foreground: #56e0aa;
+  --tg-color-warning-subtle: #443534;
+  --tg-color-warning-subtle-foreground: #ffc657;
+  --tg-color-danger-subtle: #44273c;
+  --tg-color-danger-subtle-foreground: #ff8080;
+  --tg-color-info-subtle: #322b55;
+  --tg-color-info-subtle-foreground: #a594ff;
+  --tg-color-surface2: #221e37;
+  --tg-color-surface3: #2f2b44;
+  --tg-color-text2: #aba9b7;
+  --tg-color-text3: #a29bc6;
+  --tg-color-inverse-surface: #efedfa;
+  --tg-color-inverse-foreground: #0c091c;
 }
 "
 `;

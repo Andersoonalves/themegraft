@@ -19,5 +19,8 @@ export default defineConfig({
   async onSuccess() {
     const { themeJsonSchema } = await import('./src/schema.js');
     writeFileSync('dist/schema.json', `${JSON.stringify(themeJsonSchema(), null, 2)}\n`);
+    // Customization axes stylesheet (ADR 0021), exported as `@themegraft/core/axes.css`.
+    const { axesCss } = await import('./src/axes.js');
+    writeFileSync('dist/axes.css', axesCss());
   },
 });

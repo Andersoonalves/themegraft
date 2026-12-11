@@ -6,6 +6,10 @@ import { createRequire } from 'node:module';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
+  AXES,
+  AXIS_NAMES,
+  axesCss,
+  axisAttribute,
   authorTheme,
   checkContrast,
   compileCss,
@@ -213,6 +217,36 @@ export function createServer(options: ServerOptions = {}): McpServer {
           };
         }),
       ),
+    ),
+  );
+
+  server.registerTool(
+    'list_axes',
+    {
+      title: 'List customization axes',
+      description:
+        'Lists the customization axes (ADR 0021): parts of the look an app or its users switch on top of any theme at runtime (density, corners, typeface, buttons, fields, cards, sidebar, badges, tables). Each axis is an attribute (data-tg-<axis>="<preset>") on <html> or any element; every preset lists the CSS variables it sets. Set includeCss to also get the stylesheet (the same as @themegraft/core/axes.css).',
+      inputSchema: {
+        includeCss: z.boolean().optional().describe('Also return the axes stylesheet.'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    guard(async ({ includeCss }: { includeCss?: boolean | undefined }) =>
+      json({
+        axes: AXIS_NAMES.map((axis) => ({
+          axis,
+          label: AXES[axis].label,
+          attribute: axisAttribute(axis),
+          presets: Object.entries(AXES[axis].values).map(([id, label]) => ({
+            id,
+            label,
+            sets: (AXES[axis].presets as Record<string, Record<string, string>>)[id],
+          })),
+        })),
+        usage:
+          'Load @themegraft/core/axes.css (or let the runtime inject it), then set data-tg-density="compact" on <html> or a container; runtime.setAxis(axis, preset) persists the choice. Omit an axis to keep what the theme defines.',
+        ...(includeCss ? { css: axesCss() } : {}),
+      }),
     ),
   );
 

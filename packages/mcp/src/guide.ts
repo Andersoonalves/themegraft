@@ -2,6 +2,7 @@
 // and the Minimal theme (for each type's example value), so it cannot drift from the code.
 import {
   CONTRAST_PAIRS,
+  DERIVED_COLORS,
   DERIVED_TOKENS,
   REQUIRED_TOKENS,
   TEXT_TRANSFORMS,
@@ -42,7 +43,11 @@ export function personalityTokensText(): string {
       `${d.path} (${d.type}, default ${typeof d.value === 'object' ? 'none' : JSON.stringify(d.value)})`,
     ]);
   }
-  return [...groups].map(([group, items]) => `- ${group}: ${items.join(', ')}`).join('\n');
+  const colors = DERIVED_COLORS.map((d) => `${d.path} (default ${d.rule})`).join(', ');
+  return [
+    ...[...groups].map(([group, items]) => `- ${group}: ${items.join(', ')}`),
+    `- computed colours (ADR 0021): ${colors}`,
+  ].join('\n');
 }
 
 export const contrastPairsText = () =>

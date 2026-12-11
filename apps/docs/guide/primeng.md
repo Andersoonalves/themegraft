@@ -51,6 +51,8 @@ Another base preset: `withThemeGraft(Lara)` (or `definePreset(Nora, themeGraftTo
 - Severities: `danger` ← `color.danger`, `success` ← `color.success`, `warn` ← `color.warning` (optional tokens fall back to Aura's hue). `info`, `help` and `contrast` keep Aura's colors.
 - Border radius `xs` … `xl` ← `radius.*`; font family, size and line height ← `font.*`; overlay and card shadows ← `shadow.*`; transitions ← `motion.duration.fast`.
 
+Form fields and buttons take their vertical padding from `--tg-control-height`, so the density axis (`data-tg-density="compact"`) makes them shorter; the button and field shape follow the button, field and corners axes (ADR 0021). See [Customize parts](./customize-parts).
+
 ## Modes and scopes
 
 PrimeUIX picks palette steps with `light-dark()` (PrimeNG 22) or a dark selector (PrimeNG 20, 21); both follow the ThemeGraft mode. PrimeNG declares its variables on `:root` only, so a [scoped theme](./modes-composition-scope) does **not** restyle PrimeNG components inside the scope: they use the page theme.

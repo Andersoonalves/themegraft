@@ -38,6 +38,8 @@ If you keep a `mat.theme()` include (for example during a migration), the ThemeG
 
 Buttons and button toggles take `radius.md` instead of M3's pill shape, so they match the theme's other controls. Override `--mat-button-*-container-shape` if you want pills back.
 
+Density and the sidebar follow ThemeGraft too (ADR 0021): buttons take `--tg-control-height`, form fields the M3 density math (`control.height + 1rem`, so 56px at the default 2.5rem), and `mat-sidenav` / nav lists the shell tokens (`--tg-nav-*`). The mapping is also declared on any element with a customization axis (`data-tg-density`, `data-tg-nav`…), so `data-tg-density="compact"` on a container makes the Material components inside it compact. See [Customize parts](./customize-parts).
+
 ## Modes and scopes
 
 The mapping is declared on `:root` and on every `[data-tg-theme]` element, so it follows mode switches and [scoped themes](./modes-composition-scope): a Material component inside a `tgScope` uses the scope's theme. Overlays (menus, dialogs, tooltips) render at the end of `<body>` and use the page theme.

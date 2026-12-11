@@ -27,7 +27,8 @@
   ],
   "type": "module",
   "sideEffects": [
-    "./dist/picker.js"
+    "./dist/picker.js",
+    "./dist/axes.css"
   ],
   "exports": {
     ".": {
@@ -58,7 +59,8 @@
       "types": "./dist/picker.d.ts",
       "import": "./dist/picker.js"
     },
-    "./schema.json": "./dist/schema.json"
+    "./schema.json": "./dist/schema.json",
+    "./axes.css": "./dist/axes.css"
   },
   "files": [
     "dist",

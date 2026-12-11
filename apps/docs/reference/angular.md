@@ -48,6 +48,10 @@ bootstrapApplication(App, {
 | `brandColor`                     | `Signal<string \| null>`: user's brand colour |
 | `setBrandColor(color)`           | generates and applies the `custom` theme      |
 | `pickerController()`             | what `<tg-theme-picker>` drives               |
+| `axes`                           | `Signal<AxisSelection>`: customization axes   |
+| `setAxis(axis, preset \| null)`  | one part, `null` = the theme's own (ADR 0021) |
+| `setAxes(selection)`             | several axes at once                          |
+| `resetAxes()`                    | back to `defaultAxes`, then the theme         |
 
 ```ts
 export class ThemeSwitcher {
@@ -61,7 +65,7 @@ On the server the service uses no document, storage or `matchMedia`: state lives
 
 ## `ThemeGraftScopeDirective` (`[tgScope]`)
 
-Standalone directive. Inputs: `tgScope` (required theme id) and `tgScopeMode` (optional fixed mode; without it the scope follows the page's applied mode). Removes the scope on destroy.
+Standalone directive. Inputs: `tgScope` (required theme id), `tgScopeMode` (optional fixed mode; without it the scope follows the page's applied mode) and `tgScopeAxes` (optional customization axes for this scope only, e.g. `{ density: 'compact' }`). Removes the scope on destroy.
 
 ```html
 <section tgScope="enterprise">…</section>
@@ -72,8 +76,8 @@ Add `ThemeGraftScopeDirective` to the component's `imports`.
 
 ## `ThemeGraftPickerComponent` (`<themegraft-theme-picker />`)
 
-Standalone component that wraps the framework-free `<tg-theme-picker>` and drives it with `ThemeGraftService`: theme, light/dark/system and, when `'custom'` is in the configured `themes`, a brand colour. See [Let users personalize the theme](/guide/personalize).
+Standalone component that wraps the framework-free `<tg-theme-picker>` and drives it with `ThemeGraftService`: theme, light/dark/system and, when `'custom'` is in the configured `themes`, a brand colour, plus a "Customize" section with one choice per axis (`axes="density button nav"` limits it, `axes="none"` hides it). See [Let users personalize the theme](/guide/personalize) and [Customize parts](/guide/customize-parts).
 
 ## Also exported
 
-`THEMEGRAFT_CONFIG` (injection token), `ThemeGraftConfig` (its `storageKeys` may also set `brand`), and the types `ModePreference` and `ThemeMode` (re-exported from core).
+`THEMEGRAFT_CONFIG` (injection token), `ThemeGraftConfig` (its `storageKeys` may also set `brand` and `axes`; `defaultAxes` and `injectAxesCss` as in the core runtime), and the types `ModePreference`, `ThemeMode`, `AxisName`, `AxisSelection` and `AxisValue` (re-exported from core).

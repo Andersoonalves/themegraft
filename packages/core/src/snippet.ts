@@ -5,6 +5,7 @@ import {
   THEME_ATTRIBUTE,
   THEME_ID_PATTERN,
 } from './constants.js';
+import { AXES, AXIS_NAMES, sanitizeAxes, type AxisSelection } from './axes.js';
 import type { ModePreference } from './types.js';
 
 export interface AntiFlashOptions {
@@ -12,12 +13,19 @@ export interface AntiFlashOptions {
   defaultTheme: string;
   defaultMode?: ModePreference;
   themes?: readonly string[];
-  storageKeys?: { theme: string; mode: string };
+  storageKeys?: { theme: string; mode: string; axes?: string };
   /**
    * Also paints the theme the user generated from a brand colour (ADR 0018), stored by
    * `createPersonalizer`. `true` reads `tg:brand`; give `{ storageKey }` when it is customised.
    */
   customTheme?: boolean | { storageKey: string };
+  /**
+   * Also sets the customization axes (ADR 0021) stored by the runtime (`tg:axes`, or
+   * `storageKeys.axes`) as `data-tg-<axis>` on `<html>`. Give the same `defaultAxes` as the
+   * runtime. Load `@themegraft/core/axes.css` in `<head>` for a flash-free first paint.
+   */
+  axes?: boolean;
+  defaultAxes?: AxisSelection;
 }
 
 // JSON is valid JS; escape "<" so the value can never close the surrounding <script>.
@@ -44,6 +52,14 @@ export function antiFlashSnippet(options: AntiFlashOptions): string {
     ? `;try{r=JSON.parse(localStorage.getItem(${js(brandKey)}));if(r&&typeof r.css==="string"){` +
       `var s=document.createElement("style");s.id="${CUSTOM_STYLE_ID}";s.textContent=r.css;document.head.appendChild(s)}}catch(e){}`
     : '';
+  // Known presets per axis, so a stored value can only ever be one of them.
+  const known = Object.fromEntries(AXIS_NAMES.map((a) => [a, Object.keys(AXES[a].values)]));
+  const paintAxes = options.axes
+    ? `;var A=${js(known)},D=${js(sanitizeAxes(options.defaultAxes ?? {}))},S={};` +
+      `try{S=JSON.parse(localStorage.getItem(${js(keys.axes ?? STORAGE_KEYS.axes)}))}catch(e){}` +
+      `if(!S||typeof S!=="object")S={};` +
+      `for(var a in A){var v=a in S?S[a]:D[a];if(v&&A[a].indexOf(v)>=0)d.setAttribute("data-tg-"+a,v)}`
+    : '';
   const args = [
     js([keys.theme, keys.mode]),
     js(options.defaultTheme),
@@ -55,6 +71,6 @@ export function antiFlashSnippet(options: AntiFlashOptions): string {
     `try{r=localStorage.getItem(k[0]);if(r&&(T?T.indexOf(r)>=0:${THEME_ID_PATTERN}.test(r)))t=r;` +
     `r=localStorage.getItem(k[1]);if(r==="light"||r==="dark"||r==="system")m=r}catch(e){}` +
     `if(m==="system")m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";` +
-    `d.setAttribute("${THEME_ATTRIBUTE}",t);d.setAttribute("${MODE_ATTRIBUTE}",m)${paintCustom}})(${args});`
+    `d.setAttribute("${THEME_ATTRIBUTE}",t);d.setAttribute("${MODE_ATTRIBUTE}",m)${paintAxes}${paintCustom}})(${args});`
   );
 }

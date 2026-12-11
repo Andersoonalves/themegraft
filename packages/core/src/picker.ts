@@ -10,6 +10,7 @@ import {
   type ThemePickerController,
 } from './personalize.js';
 import { CUSTOM_THEME_ID } from './brand.js';
+import { AXES, AXIS_NAMES, type AxisName } from './axes.js';
 import { MODE_ATTRIBUTE, THEME_ATTRIBUTE } from './constants.js';
 import type { ModePreference } from './types.js';
 
@@ -51,6 +52,19 @@ tg-theme-picker{display:block;color:var(--tg-color-surface-foreground);font-fami
 :where(tg-theme-picker) .tgp-hex{flex:1;min-inline-size:0;block-size:38px;padding:0 10px;border:1px solid var(--tg-color-border);border-radius:var(--tg-radius-md,8px);background:var(--tg-color-background);color:var(--tg-color-foreground);font:500 .8125rem var(--tg-font-family-mono,ui-monospace,monospace);text-transform:uppercase}
 :where(tg-theme-picker) .tgp-hex:focus-visible{outline:2px solid var(--tg-color-focus-ring);outline-offset:1px}
 :where(tg-theme-picker) .tgp-hex[aria-invalid=true]{border-color:var(--tg-color-danger)}
+:where(tg-theme-picker) .tgp-more{border-top:1px solid var(--tg-color-border);padding-top:var(--tg-space-3,12px)}
+:where(tg-theme-picker) .tgp-more>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;border-radius:var(--tg-radius-sm,4px)}
+:where(tg-theme-picker) .tgp-more>summary::-webkit-details-marker{display:none}
+:where(tg-theme-picker) .tgp-more>summary::after{content:"";inline-size:7px;block-size:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform var(--tg-motion-duration-fast,.12s);color:var(--tg-color-muted-foreground)}
+:where(tg-theme-picker) .tgp-more[open]>summary::after{transform:rotate(225deg)}
+:where(tg-theme-picker) .tgp-more>summary:focus-visible{outline:2px solid var(--tg-color-focus-ring);outline-offset:2px}
+:where(tg-theme-picker) .tgp-axes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:var(--tg-space-2,8px) var(--tg-space-3,12px);margin-top:var(--tg-space-3,12px)}
+:where(tg-theme-picker) .tgp-axis{display:grid;gap:4px;min-inline-size:0}
+:where(tg-theme-picker) .tgp-axis span{font-size:.75rem;color:var(--tg-color-muted-foreground)}
+:where(tg-theme-picker) .tgp-axis select{inline-size:100%;block-size:32px;padding:0 8px;border:1px solid var(--tg-color-border);border-radius:var(--tg-radius-sm,6px);background:var(--tg-color-background);color:var(--tg-color-foreground);font:inherit;cursor:pointer}
+:where(tg-theme-picker) .tgp-axis select:focus-visible{outline:2px solid var(--tg-color-focus-ring);outline-offset:1px}
+:where(tg-theme-picker) .tgp-reset{justify-self:start;margin-top:var(--tg-space-2,8px);padding:0;border:0;background:none;color:var(--tg-color-primary);font:inherit;font-weight:var(--tg-font-weight-medium,500);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+:where(tg-theme-picker) .tgp-reset:focus-visible{outline:2px solid var(--tg-color-focus-ring);outline-offset:2px}
 :where(tg-theme-picker) .tgp-hint{margin:0;font-size:.75rem;color:var(--tg-color-muted-foreground)}
 @media (prefers-reduced-motion:reduce){:where(tg-theme-picker) *{transition:none!important}:where(tg-theme-picker) .tgp-theme:hover{transform:none}}
 `;
@@ -75,6 +89,7 @@ const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
 /**
  * Give it a `controller` (see `pickerController`), or let it run on its own from attributes:
  * `themes="minimal midnight custom"`, `default-theme`, `default-mode`. Without either it waits.
+ * `axes="density button nav"` limits the "Customize" section to those axes; `axes="none"` hides it.
  */
 export class ThemePickerElement extends Base {
   #controller: ThemePickerController | undefined;
@@ -251,6 +266,41 @@ export class ThemePickerElement extends Base {
       root.append(colorGroup);
     }
 
+    // Customize (ADR 0021): one select per axis, "Theme" keeps what the theme defines.
+    const selects = new Map<AxisName, HTMLSelectElement>();
+    const wanted = this.getAttribute('axes');
+    const shown =
+      wanted === null ? AXIS_NAMES : AXIS_NAMES.filter((a) => wanted.split(/[\s,]+/).includes(a));
+    const setAxis = c.setAxis?.bind(c);
+    if (setAxis && c.getAxes && shown.length > 0) {
+      const more = el('details', 'tgp-more');
+      more.dataset['testid'] = 'tgp-customize';
+      const summary = el('summary', 'tgp-label', 'Customize');
+      const grid = el('div', 'tgp-axes');
+      for (const axis of shown) {
+        const def = AXES[axis];
+        const field = el('label', 'tgp-axis');
+        const select = el('select');
+        select.dataset['testid'] = `tgp-axis-${axis}`;
+        select.append(Object.assign(el('option', '', 'Theme'), { value: '' }));
+        for (const [value, label] of Object.entries(def.values)) {
+          select.append(Object.assign(el('option', '', label), { value }));
+        }
+        select.addEventListener('change', () => setAxis(axis, (select.value || null) as never));
+        field.append(el('span', '', def.label), select);
+        grid.append(field);
+        selects.set(axis, select);
+      }
+      const reset = el('button', 'tgp-reset', 'Reset to theme');
+      reset.setAttribute('type', 'button');
+      reset.dataset['testid'] = 'tgp-axes-reset';
+      reset.addEventListener('click', () => {
+        for (const axis of shown) setAxis(axis, null);
+      });
+      more.append(summary, grid, reset);
+      root.append(more);
+    }
+
     const render = () => {
       const theme = c.getTheme();
       const mode = c.getMode();
@@ -268,6 +318,8 @@ export class ThemePickerElement extends Base {
         hex.removeAttribute('aria-invalid');
       }
       this.style.setProperty('--tgp-brand', color);
+      const axes = c.getAxes?.() ?? {};
+      for (const [axis, select] of selects) select.value = axes[axis] ?? '';
     };
 
     this.replaceChildren(root);

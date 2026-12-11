@@ -6,7 +6,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileCss, resolveTheme, validateTheme } from '@themegraft/core';
+import { axesCss, compileCss, resolveTheme, validateTheme } from '@themegraft/core';
 import { antiFlashSnippet } from '@themegraft/core/snippet';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -48,6 +48,8 @@ for (const file of files) {
   writeFileSync(join(resolve(args.out), `${id}.css`), compileCss(resolveTheme(result.theme)));
   ids.push(id);
 }
+// Customization axes stylesheet (ADR 0021), next to the themes.
+writeFileSync(join(resolve(args.out), 'axes.css'), axesCss());
 if (failed) process.exit(1);
 
 if (args.snippet) {

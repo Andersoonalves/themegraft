@@ -135,6 +135,17 @@ describe('themegraft themes', () => {
   });
 });
 
+describe('themegraft axes', () => {
+  it('lists the axes and prints their stylesheet', async () => {
+    const r = await cli('axes');
+    expect(r.code).toBe(EXIT.ok);
+    expect(r.stdout).toMatch(/^density {2}data-tg-density {2}compact \| comfortable \| spacious$/m);
+    expect(r.stdout).toMatch(/^nav /m);
+    const css = await cli('axes', '--css');
+    expect(css.stdout).toContain('[data-tg-button="pill"]');
+  });
+});
+
 describe('themegraft contrast', () => {
   it('passes an official theme by id or file', async () => {
     for (const source of ['grove', minimal]) {

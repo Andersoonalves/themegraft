@@ -74,6 +74,7 @@ describe('themegraft MCP server', () => {
       'extract_theme_from_url',
       'get_theme',
       'get_tokens',
+      'list_axes',
       'list_themes',
       'update_tokens',
       'validate_theme',
@@ -97,6 +98,19 @@ describe('themegraft MCP server', () => {
     expect((prompt.messages[0]!.content as { text: string }).text).toMatch(
       /on top of "grove"[\s\S]*Brief: calm teal/,
     );
+  });
+
+  it('lists the customization axes and their stylesheet', async () => {
+    const c = await connect();
+    const r = JSON.parse((await call(c, 'list_axes', { includeCss: true })).text) as {
+      axes: { axis: string; attribute: string; presets: { id: string; sets: object }[] }[];
+      css: string;
+    };
+    const density = r.axes.find((a) => a.axis === 'density')!;
+    expect(density.attribute).toBe('data-tg-density');
+    expect(density.presets.map((p) => p.id)).toEqual(['compact', 'comfortable', 'spacious']);
+    expect(density.presets[0]!.sets).toHaveProperty('control.height', '2rem');
+    expect(r.css).toContain('[data-tg-nav="inverse"]');
   });
 
   it('lists, gets, validates and builds themes', async () => {

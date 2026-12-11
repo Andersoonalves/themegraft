@@ -11,7 +11,14 @@
  * used with a fallback to a required one, so any contract-complete theme works.
  */
 :root,
-[data-tg-theme] {
+[data-tg-theme],
+[data-tg-density],
+[data-tg-radius],
+[data-tg-font],
+[data-tg-button],
+[data-tg-input],
+[data-tg-card],
+[data-tg-nav] {
   /* Color roles. Containers are tints of the role on the surface; text on them is the
      foreground, so contrast follows the theme's own AA pairs. */
   --mat-sys-primary: var(--tg-color-primary);
@@ -170,6 +177,25 @@
   );
   --mat-button-protected-label-text-transform: var(--tg-button-text-transform, none);
   --mat-button-protected-label-text-tracking: var(--tg-button-tracking, normal);
+  /* Density (ADR 0021): buttons take the control height, fields the M3 density math
+     (56px and 16px padding at the default 2.5rem control). */
+  --mat-button-filled-container-height: var(--tg-control-height, 40px);
+  --mat-button-outlined-container-height: var(--tg-control-height, 40px);
+  --mat-button-protected-container-height: var(--tg-control-height, 40px);
+  --mat-button-text-container-height: var(--tg-control-height, 40px);
+  --mat-button-tonal-container-height: var(--tg-control-height, 40px);
+  --mat-form-field-container-height: calc(var(--tg-control-height, 2.5rem) + 1rem);
+  --mat-form-field-container-vertical-padding: calc(
+    (var(--tg-control-height, 2.5rem) + 1rem - 24px) / 2
+  );
+
+  /* Sidenav and navigation lists follow the shell tokens and the sidebar axis (ADR 0021). */
+  --mat-sidenav-container-background-color: var(--tg-nav-background, var(--tg-color-surface));
+  --mat-sidenav-container-text-color: var(--tg-nav-foreground, var(--tg-color-surface-foreground));
+  --mat-sidenav-container-divider-color: var(--tg-nav-border, var(--tg-color-border));
+  --mat-sidenav-container-width: var(--tg-nav-width, 360px);
+  --mat-list-active-indicator-color: var(--tg-nav-active-background, var(--tg-color-muted));
+  --mat-list-active-indicator-shape: var(--tg-nav-item-radius, var(--tg-radius-md));
 
   /* Cards and form fields follow the card and input personality tokens. */
   --mat-card-elevated-container-color: var(--tg-card-background, var(--tg-color-surface));

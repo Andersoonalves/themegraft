@@ -146,7 +146,9 @@ interface RuntimeOptions {
   themes?: readonly string[]; // known ids; others are rejected / ignored when stored
   env?: RuntimeEnv; // default: browser globals if present, else nothing (server)
   storage?: StorageLike | null; // overrides env.storage; null turns persistence off
-  storageKeys?: { theme: string; mode: string }; // default { theme: 'tg:theme', mode: 'tg:mode' }
+  storageKeys?: { theme: string; mode: string; axes?: string }; // default tg:theme, tg:mode, tg:axes
+  defaultAxes?: AxisSelection; // the app's choice per customization axis (ADR 0021)
+  injectAxesCss?: boolean; // default true: add <style id="tg-axes"> when axes.css is not loaded
 }
 
 interface RuntimeEnv {
@@ -167,6 +169,10 @@ interface ThemeRuntime {
   getResolvedMode(): ThemeMode; // what is applied
   setMode(mode: ModePreference): void; // persists
   toggleMode(): void; // opposite of the applied mode, stored as an explicit choice
+  getAxes(): AxisSelection; // e.g. { density: 'compact', button: 'pill' }
+  setAxis(axis: AxisName, preset: string | null): void; // null = the theme's own; persists
+  setAxes(selection: Partial<Record<AxisName, string | null>>): void;
+  resetAxes(): void; // back to defaultAxes, then the theme
   applyScope(element: Element, themeId: string, mode?: ThemeMode): void;
   removeScope(element: Element): void;
   subscribe(listener: (state: RuntimeState) => void): () => void;
@@ -177,10 +183,11 @@ interface RuntimeState {
   theme: string;
   mode: ModePreference;
   resolvedMode: ThemeMode;
+  axes: AxisSelection;
 }
 ```
 
-The runtime only sets `data-tg-theme` and `data-tg-mode` (on `<html>` and on scope elements); it never writes styles. Blocked or full storage is tolerated: the choice still applies for the page.
+The runtime only sets `data-tg-theme`, `data-tg-mode` and the `data-tg-<axis>` attributes (on `<html>` and on scope elements); the only style it may add is the static axes stylesheet. `AXES`, `AXIS_NAMES`, `axesCss()`, `axisAttribute()`, `isAxisValue()` and `sanitizeAxes()` are exported from `@themegraft/core` and `@themegraft/core/runtime`; the stylesheet is `@themegraft/core/axes.css`. See [Customize parts](/guide/customize-parts). Blocked or full storage is tolerated: the choice still applies for the page.
 
 ## `antiFlashSnippet(options)` — `@themegraft/core/snippet`
 
@@ -192,6 +199,9 @@ function antiFlashSnippet(options: {
   storageKeys?: { theme: string; mode: string };
   /** Also paint the theme generated from the user's brand colour (ADR 0018). */
   customTheme?: boolean | { storageKey: string };
+  /** Also set the stored customization axes, data-tg-<axis> (ADR 0021). */
+  axes?: boolean;
+  defaultAxes?: AxisSelection;
 }): string;
 ```
 

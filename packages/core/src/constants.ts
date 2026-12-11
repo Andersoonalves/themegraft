@@ -17,6 +17,7 @@ export const STORAGE_KEYS = {
   theme: `${PREFIX}:theme`,
   mode: `${PREFIX}:mode`,
   brand: `${PREFIX}:brand`,
+  axes: `${PREFIX}:axes`,
 } as const;
 
 /** `id` of the `<style>` holding a theme generated from a brand colour (ADR 0018). */
@@ -193,6 +194,15 @@ export const DERIVED_TOKENS: readonly { path: string; type: TokenTypeName; value
   { path: 'nav.activeBackground', type: 'color', value: '{color.surface}' },
   { path: 'nav.activeForeground', type: 'color', value: '{color.surfaceForeground}' },
   { path: 'nav.activeIndicator', type: 'color', value: '{color.primary}' },
+  // App shell / sidebar (ADR 0021)
+  { path: 'nav.width', type: 'dimension', value: '16rem' },
+  { path: 'nav.background', type: 'color', value: '{color.surface}' },
+  { path: 'nav.foreground', type: 'color', value: '{color.surfaceForeground}' },
+  { path: 'nav.mutedForeground', type: 'color', value: '{color.mutedForeground}' },
+  { path: 'nav.border', type: 'color', value: '{color.border}' },
+  { path: 'nav.hoverBackground', type: 'color', value: '{color.muted}' },
+  { path: 'nav.itemHeight', type: 'dimension', value: '{control.heightSm}' },
+  { path: 'nav.itemPaddingX', type: 'dimension', value: '{space.3}' },
 ];
 
 /** `string` tokens of `DERIVED_TOKENS` that must hold one of `TEXT_TRANSFORMS`. */

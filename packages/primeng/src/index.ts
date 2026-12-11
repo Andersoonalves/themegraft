@@ -130,6 +130,9 @@ const schemeTokens = {
   },
 };
 
+// Vertical padding that gives a field or button the theme's control height (density axis).
+const DENSITY_PADDING_Y = 'calc((var(--tg-control-height, 2.5rem) - 1.5rem) / 2)';
+
 /** Values shared by both color schemes: palettes, shape, type, motion. */
 const commonTokens = {
   primitive: {
@@ -166,6 +169,8 @@ const commonTokens = {
     formField: {
       borderRadius: 'var(--tg-input-radius, var(--tg-radius-md))',
       paddingX: 'var(--tg-input-padding-x, 0.75rem)',
+      // Density (ADR 0021): the field grows with the control height (0.5rem at 2.5rem).
+      paddingY: DENSITY_PADDING_Y,
     },
     overlay: {
       select: { borderRadius: 'var(--tg-radius-md)', shadow: 'var(--tg-shadow-md)' },
@@ -193,6 +198,7 @@ const commonTokens = {
       root: {
         borderRadius: 'var(--tg-button-radius, var(--tg-radius-md))',
         paddingX: 'var(--tg-button-padding-x, 1rem)',
+        paddingY: DENSITY_PADDING_Y,
       },
       label: { fontWeight: 'var(--tg-button-font-weight, var(--tg-font-weight-bold))' },
     },

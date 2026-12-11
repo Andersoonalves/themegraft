@@ -234,3 +234,102 @@ test('each official theme has its own personality: fonts, inputs, cards, buttons
   expect(height('Minimal')).toBeLessThan(height('Ember'));
   expect(looks['Minimal']!.cardShadow).toBe('rgba(0, 0, 0, 0) 0px 0px 0px 0px');
 });
+
+// Customization axes (ADR 0021): one part changes, the rest of the theme stays.
+test.describe('customize parts', () => {
+  const parts = {
+    button: '.app-header .btn-primary',
+    card: '.chart-card',
+    input: '.field input',
+    side: '.app-side',
+    cell: 'tbody td',
+  };
+  const look = (page: Page) =>
+    page.evaluate((p) => {
+      const css = (sel: string, prop: string) =>
+        getComputedStyle(document.querySelector(sel)!).getPropertyValue(prop);
+      return {
+        buttonRadius: css(p.button, 'border-radius'),
+        buttonHeight: css(p.button, 'min-height'),
+        cardRadius: css(p.card, 'border-radius'),
+        cardShadow: css(p.card, 'box-shadow'),
+        inputBorder: css(p.input, 'border-top-width'),
+        inputHeight: css(p.input, 'min-height'),
+        sideBackground: css(p.side, 'background-color'),
+        cellPadding: css(p.cell, 'padding-top'),
+        primary: css('body', '--tg-color-primary'),
+        font: css('body', 'font-family'),
+      };
+    }, parts);
+  const pick = (page: Page, axis: string, value: string) =>
+    page.getByTestId(`axis-${axis}-${value}`).check();
+
+  test('the button axis changes only buttons, and persists', async ({ page }) => {
+    const before = await look(page);
+    await pick(page, 'button', 'square');
+    await expect(page.locator('html')).toHaveAttribute('data-tg-button', 'square');
+    await expect.poll(async () => (await look(page)).buttonRadius).toBe('0px');
+    const after = await look(page);
+    expect({ ...after, buttonRadius: '' }).toEqual({ ...before, buttonRadius: '' });
+    expect(before.buttonRadius).not.toBe('0px');
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-button', 'square');
+    await expect(page.getByTestId('axis-button-square')).toBeChecked();
+    await page.getByTestId('axes-reset').click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-tg-button');
+    await expect.poll(async () => (await look(page)).buttonRadius).toBe(before.buttonRadius);
+  });
+
+  test('density, sidebar and cards each change their own part', async ({ page }) => {
+    const before = await look(page);
+    await pick(page, 'density', 'compact');
+    await expect.poll(async () => (await look(page)).inputHeight).toBe('32px');
+    let now = await look(page);
+    expect(now.buttonHeight).toBe('32px');
+    expect(now.cellPadding).not.toBe(before.cellPadding);
+    expect([now.sideBackground, now.cardRadius, now.primary]).toEqual([
+      before.sideBackground,
+      before.cardRadius,
+      before.primary,
+    ]);
+
+    await pick(page, 'nav', 'inverse');
+    await expect
+      .poll(async () => (await look(page)).sideBackground)
+      .toBe(await token(page, 'body', '--tg-color-inverse-surface').then(hexToRgb));
+    now = await look(page);
+    expect([now.cardShadow, now.buttonRadius]).toEqual([before.cardShadow, before.buttonRadius]);
+
+    await pick(page, 'card', 'elevated');
+    await expect.poll(async () => (await look(page)).cardShadow).not.toBe(before.cardShadow);
+    expect((await look(page)).inputBorder).toBe(before.inputBorder);
+  });
+
+  test('axes win over every theme in both modes, and reach theme scopes', async ({ page }) => {
+    await pick(page, 'button', 'pill');
+    for (const theme of ['Enterprise', 'Ember']) {
+      await page.getByTestId('theme-select').getByRole('radio', { name: theme }).check();
+      for (const mode of ['light', 'dark']) {
+        await page.getByTestId(`mode-${mode}`).click();
+        await expect
+          .poll(() => token(page, 'body', '--tg-button-radius'))
+          .toBe(await token(page, 'body', '--tg-radius-full'));
+      }
+    }
+    // The gallery as a scope of another theme (editor preview) still follows the axis.
+    const edited = structuredClone(minimal);
+    edited.$extensions['dev.themegraft'].id = 'my-theme';
+    edited.color.primary.$value = '#0f766e';
+    await page.getByTestId('theme-json').fill(JSON.stringify(edited));
+    await expect(page.locator('#gallery')).toHaveAttribute('data-tg-theme', 'playground-preview');
+    expect(await token(page, '#gallery', '--tg-button-radius')).toBe(
+      await token(page, '#gallery', '--tg-radius-full'),
+    );
+  });
+});
+
+function hexToRgb(hex: string): string {
+  const n = (i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return `rgb(${n(1)}, ${n(3)}, ${n(5)})`;
+}

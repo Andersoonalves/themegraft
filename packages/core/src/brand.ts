@@ -1,18 +1,19 @@
 // One brand colour in, a contract-complete theme out (ADR 0018). Deterministic and browser-safe:
 // no zod, no DOM, so `@themegraft/core/personalize` can run it in the page on every pick.
 import {
-  BLACK,
   WHITE,
+  bestText,
   contrastRatio,
+  ensureContrast,
   fromOklch,
   parseColor,
-  pushContrast,
   toHex,
   toOklch,
   withLightness,
   type Rgb,
 } from './color.js';
 import { compileCss } from './compile.js';
+import { deriveColors } from './derived-colors.js';
 import { CONTRAST_PAIRS, EXTENSION_KEY, THEME_ID_PATTERN, THEME_MODES } from './constants.js';
 import type { ResolvedTheme, ThemeDocument, ThemeMode, TokenType } from './types.js';
 
@@ -137,6 +138,14 @@ const BASE: [path: string, type: TokenType, light: unknown, dark?: unknown][] = 
   ['nav.activeBackground', 'color', '{color.muted}'],
   ['nav.activeForeground', 'color', '{color.foreground}'],
   ['nav.activeIndicator', 'color', '#00000000'],
+  ['nav.width', 'dimension', '16rem'],
+  ['nav.background', 'color', '{color.surface}'],
+  ['nav.foreground', 'color', '{color.surfaceForeground}'],
+  ['nav.mutedForeground', 'color', '{color.mutedForeground}'],
+  ['nav.border', 'color', '{color.border}'],
+  ['nav.hoverBackground', 'color', '{color.muted}'],
+  ['nav.itemHeight', 'dimension', '2rem'],
+  ['nav.itemPaddingX', 'dimension', '12px'],
 ];
 
 const COLOR_ROLES = [
@@ -163,10 +172,6 @@ type Role = (typeof COLOR_ROLES)[number];
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const AA = 4.5;
 
-/** The text colour that reads better on `bg`: pure white or pure black (always ≥ 4.58:1). */
-const bestText = (bg: Rgb) =>
-  contrastRatio(WHITE, bg) >= contrastRatio(BLACK, bg) ? WHITE : BLACK;
-
 /**
  * A filled colour and its text, AA guaranteed. Keeps `c` when white or a deep ink of the same hue
  * already reads on it; otherwise moves its lightness the shortest way that makes one of them read.
@@ -192,11 +197,7 @@ function solid(c: Rgb): [fill: Rgb, text: Rgb] {
   return best ? [best[0], best[1]] : [c, bestText(c)];
 }
 
-/** Moves `fg` until it reads on `bg`; pure black or white when lightness alone cannot. */
-function ensure(fg: Rgb, bg: Rgb, min: number): Rgb {
-  const next = pushContrast(fg, bg, min);
-  return contrastRatio(next, bg) >= min ? next : bestText(bg);
-}
+const ensure = ensureContrast;
 
 function palette(brand: Rgb, mode: Mode): Record<Role, Rgb> {
   const { c, h } = toOklch(brand);
@@ -261,6 +262,9 @@ function palette(brand: Rgb, mode: Mode): Record<Role, Rgb> {
   return p;
 }
 
+const derived = (p: Record<Role, Rgb>) =>
+  deriveColors(Object.fromEntries(COLOR_ROLES.map((r) => [`color.${r}`, p[r]])));
+
 function resolved(color: string, options: ThemeFromColorOptions): ResolvedTheme {
   const brand = parseColor(color);
   if (!brand) throw new TypeError(`"${color}" is not a colour; use #rgb, #rrggbb or rgb().`);
@@ -268,6 +272,8 @@ function resolved(color: string, options: ThemeFromColorOptions): ResolvedTheme 
   if (!THEME_ID_PATTERN.test(id)) throw new TypeError(`Invalid theme id "${id}".`);
   const opaque = { ...brand, a: 1 };
   const colors = { light: palette(opaque, 'light'), dark: palette(opaque, 'dark') };
+  // Optional roles (ADR 0021), computed as resolveTheme would for a theme that leaves them out.
+  const extras = { light: derived(colors.light), dark: derived(colors.dark) };
   return {
     id,
     meta: {
@@ -286,6 +292,11 @@ function resolved(color: string, options: ThemeFromColorOptions): ResolvedTheme 
         path: `color.${r}`,
         type: 'color' as const,
         values: { light: toHex(colors.light[r]), dark: toHex(colors.dark[r]) },
+      })),
+      ...Object.keys(extras.light).map((path) => ({
+        path,
+        type: 'color' as const,
+        values: { light: toHex(extras.light[path]!), dark: toHex(extras.dark[path]!) },
       })),
       ...BASE.map(([path, type, light, dark]) => {
         const role = typeof light === 'string' && /^\{color\.(\w+)\}$/.exec(light)?.[1];

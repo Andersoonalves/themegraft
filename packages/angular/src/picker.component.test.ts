@@ -66,3 +66,23 @@ describe('ThemeGraftPickerComponent', () => {
     expect(() => service.setBrandColor('nope')).toThrow(/not a colour/);
   });
 });
+
+describe('ThemeGraftPickerComponent Customize', () => {
+  it('drives the axes signal and can be limited to some axes', () => {
+    const { fixture, service } = setup();
+    const select = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="tgp-axis-card"]',
+    ) as HTMLSelectElement;
+    select.value = 'glass';
+    select.dispatchEvent(new Event('change'));
+    expect(service.axes()).toEqual({ card: 'glass' });
+    service.resetAxes();
+
+    TestBed.resetTestingModule();
+    const limited = setup();
+    limited.fixture.componentRef.setInput('axes', 'density nav');
+    limited.fixture.detectChanges();
+    const host = limited.fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('tg-theme-picker')!.getAttribute('axes')).toBe('density nav');
+  });
+});

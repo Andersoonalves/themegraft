@@ -146,3 +146,27 @@ describe('on the server platform', () => {
     expect(matchMedia).not.toHaveBeenCalled();
   });
 });
+
+describe('customization axes', () => {
+  beforeEach(() => {
+    for (const a of ['density', 'button', 'nav']) root().removeAttribute(`data-tg-${a}`);
+  });
+
+  it('exposes axes as a signal, applies them on <html> and persists them', () => {
+    const service = setup({ defaultAxes: { density: 'compact' } });
+    expect(service.axes()).toEqual({ density: 'compact' });
+    expect(root().getAttribute('data-tg-density')).toBe('compact');
+    service.setAxis('button', 'pill');
+    service.setAxes({ nav: 'inverse', density: null });
+    expect(service.axes()).toEqual({ button: 'pill', nav: 'inverse' });
+    expect(root().getAttribute('data-tg-button')).toBe('pill');
+    expect(root().hasAttribute('data-tg-density')).toBe(false);
+    expect(JSON.parse(storage.data.get('tg:axes')!)).toEqual({
+      button: 'pill',
+      nav: 'inverse',
+      density: null,
+    });
+    service.resetAxes();
+    expect(service.axes()).toEqual({ density: 'compact' });
+  });
+});
