@@ -178,10 +178,11 @@ ${P} .tgp-switch:first-child{border-top:0;padding-top:4px}
 ${P} .tgp-switch-text{display:grid;gap:1px;min-inline-size:0}
 ${P} .tgp-switch-label{font-weight:var(--tg-font-weight-medium,500)}
 ${P} .tgp-switch-hint{font-size:.75rem;color:var(--tg-color-muted-foreground)}
-${P} .tgp-switch input{flex:none;position:relative;inline-size:40px;block-size:24px;margin:0;border:1px solid color-mix(in oklab,var(--tg-color-foreground) 28%,var(--tg-color-border));border-radius:12px;background:var(--tg-color-muted);appearance:none;cursor:pointer;transition:background ${FAST},border-color ${FAST}}
-${P} .tgp-switch input::before{content:"";position:absolute;inset-block-start:2px;inset-inline-start:2px;inline-size:18px;block-size:18px;border-radius:50%;background:var(--tg-color-surface);box-shadow:0 1px 2px rgb(0 0 0 / .25);transition:transform ${FAST}}
+${P} .tgp-switch input{flex:none;position:relative;inline-size:40px;block-size:24px;margin:0;border:1px solid var(--tg-color-muted-foreground);border-radius:12px;background:var(--tg-color-muted);appearance:none;cursor:pointer;transition:background ${FAST},border-color ${FAST}}
+${P} .tgp-switch input::before{content:"";position:absolute;inset-block-start:2px;inset-inline-start:2px;inline-size:18px;block-size:18px;border-radius:50%;background:var(--tg-color-muted-foreground);box-shadow:0 1px 2px rgb(0 0 0 / .25);transition:transform ${FAST}}
 ${P} .tgp-switch input:checked{border-color:var(--tg-color-primary);background:var(--tg-color-primary)}
-${P} .tgp-switch input:checked::before{transform:translateX(16px)}
+${P} .tgp-switch input:checked::before{transform:translateX(16px);background:var(--tg-color-primary-foreground)}
+${P} :dir(rtl) .tgp-switch input:checked::before{transform:translateX(-16px)}
 ${P} .tgp-vision{display:grid;gap:6px;min-inline-size:0;margin:0;padding:0;border:0}
 ${P} .tgp-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
 ${P} .tgp-tile{display:grid;gap:4px;padding:4px 4px 6px;border:1px solid var(--tg-color-border);border-radius:var(--tg-radius-md,8px);background:var(--tg-color-surface);text-align:center;cursor:pointer;transition:border-color ${FAST},box-shadow ${FAST}}

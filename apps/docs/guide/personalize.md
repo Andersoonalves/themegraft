@@ -29,19 +29,25 @@ With the `themes` attribute the element runs on its own: it creates the runtime,
 
 ### What the picker offers
 
-| Section                   | What the user can do                                                                                                    |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Toolbar                   | Undo, Redo, Reset all (default theme, mode and parts, no sidebar colour, default colour options)                        |
-| Preview bar               | Shown while a shared look is on screen but not stored: **Keep this** or **Discard**                                     |
-| Theme · Appearance        | Theme cards that preview themselves; Light / Dark / System                                                              |
-| Brand colour              | Colour well and hex field (when `custom` is listed); **Colour options**: neutral tint, text contrast, style, saturation |
-| Customize · Accessibility | Text size, text spacing, focus ring, motion, colour vision, contrast, and an "Extra-legible font" checkbox              |
-| Customize · Style         | Density, corners, typeface, shadows, borders                                                                            |
-| Customize · Components    | Buttons, fields, cards, sidebar (with a colour field for "Custom colour"), badges, tables                               |
-| Share                     | Copy code, Copy link (`?tg=`), Paste a code (validated; a friendly error otherwise; a good one is previewed)            |
-| My looks                  | Save under a name, Apply, Delete; a message when storage is full                                                        |
+Laid out like the display settings of a phone or an app's Appearance page (ADR 0026): pictures before words, a few big choices first, the details folded away.
 
-Groups come from each axis's metadata (`AXES[axis].group`), so an axis added later lands in its group. On motion and contrast, the `system` value reads **Follow system**. `axes="density button nav"` limits Customize (empty groups disappear); `axes="none"` hides it. The undo, preview, share and looks controls appear when the picker has a settings controller: a picker running from attributes loads one by itself, right after the first paint.
+| Section                   | What the user can do                                                                                                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Toolbar                   | Undo, Redo, Reset all (default theme, mode and parts, no sidebar colour, default colour options)                                                                                                                         |
+| Preview bar               | Shown while a shared look is on screen but not stored: **Keep this** or **Discard**                                                                                                                                      |
+| Theme · Appearance        | Theme cards that preview themselves; Light / Dark / System with icons                                                                                                                                                    |
+| Brand colour              | Eight ready swatches, then any colour (well + hex) when `custom` is listed; **Colour options**: neutral tint, text contrast, style, saturation                                                                           |
+| Style                     | Six looks drawn as mini screens — As designed, Compact, Comfortable, Rounded, Classic, Editorial — each setting several parts at once                                                                                    |
+| Reading and accessibility | A text size slider (A … **A**) with a live sample; on/off switches: Increase contrast, Reduce motion, Easy-to-read font, More space between text, Bold focus outline; colour-blind friendly colours shown as colour dots |
+| Fine-tune (folded)        | Every part on its own, each value drawn as a mini preview (buttons, fields, cards, sidebar with a colour for "Custom colour", corners, shadows, borders, density, tables, badges, typeface…)                             |
+| Share                     | Copy code, Copy link (`?tg=`), Paste a code (validated; a friendly error otherwise; a good one is previewed)                                                                                                             |
+| My looks                  | Save under a name, Apply, Delete; a message when storage is full                                                                                                                                                         |
+
+There is no "Theme" option to pick: a part you leave alone keeps the theme's design. Each section shows how many things you changed and a **Reset** that clears only that section, and each part in Fine-tune shows its current value and its own Reset. A switch that is on because of `system` (motion and contrast following the device) says so. Fine-tune is generated from `AXES` and grouped by `AXES[axis].group`, so an axis added later shows up there by itself; text size and colour vision are complete in Reading, so they are not repeated. `axes="density button nav"` limits what is shown (a look or a switch whose parts are not listed disappears); `axes="none"` hides it all. The undo, preview, share and looks controls appear when the picker has a settings controller: a picker running from attributes loads one by itself, right after the first paint.
+
+The looks, switches, swatches and the kind of mini preview of each axis are plain data in `@themegraft/core` (`STYLE_LOOKS`, `activeLook`, `lookSelection`, `ACCESSIBILITY_SWITCHES`, `TEXT_SIZES`, `BRAND_SWATCHES`, `AXIS_SAMPLES`), so an app can build its own settings screen with the same choices.
+
+![The complete picker in Brazilian Portuguese](https://raw.githubusercontent.com/Andersoonalves/themegraft/main/docs/screenshots/picker-complete-ptbr.png)
 
 ### Language and your own words
 
@@ -119,7 +125,7 @@ const css = themeCssFromColor('#7c3aed', { id: 'acme' }); // [data-tg-theme="acm
 
 ## Customize parts
 
-Below the brand colour, the picker has a collapsible **Customize** section in three groups (Accessibility, Style, Components), each axis with "Theme" (the theme's own look) and its presets, plus "Reset to theme". Choices are saved under `tg:axes`. Limit it with `axes="density button nav"` or hide it with `axes="none"`. See [Customize parts without changing the theme](./customize-parts).
+Below the brand colour, the picker offers **Style** looks and **Reading and accessibility**, then a folded **Fine-tune** with every axis in three groups (Reading, Style, Parts), each value drawn as a mini preview, plus "Reset to theme". Choices are saved under `tg:axes`. Limit it with `axes="density button nav"` or hide it with `axes="none"`. See [Customize parts without changing the theme](./customize-parts).
 
 ### Brand colour options
 

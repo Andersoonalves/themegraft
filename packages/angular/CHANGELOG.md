@@ -4,6 +4,7 @@
 
 ### Minor Changes
 
+- `<themegraft-theme-picker>` gets the redesigned picker of ADR 0026 (Style looks, Reading and accessibility switches, text size slider, Fine-tune with mini previews); a look applies in one undo step.
 - The complete picker (ADR 0025): `<themegraft-theme-picker>` gains `locale` and `labels` inputs and the full picker (grouped Customize, sidebar colour, brand options, undo/redo, reset all, preview bar, share, saved looks); "Copy link" uses the configured `urlParam`. `ThemeGraftService` gains `brandOptions` (signal), `setBrandOptions`, `discard` and `reset`, and its `pickerController()` now includes the settings controller. Re-exports `BrandOptions`, `PickerLabels`, `PickerLabelsInput`, `PickerLocale`.
 - Settings (ADR 0023): `ThemeGraftService` gains `snapshot`, `restore`, `apply`, `commit`, `undo`, `redo`, `exportSettings`, `importSettings`, `savePreset`, `applyPreset`, `deletePreset`, `setNavColor`, `registerTheme`, `loadThemeCss`, `settingsController()` and the signals `canUndo`, `canRedo`, `previewing`, `presets`, `navColor`. `provideThemeGraft` takes `initialState` (applied during SSR too), `urlParam`, `historyLimit`, `storageKeys.presets` and `storageKeys.nav`. Other tabs are followed automatically.
 - Customization axes (ADR 0021): `ThemeGraftService.axes` signal, `setAxis`, `setAxes`, `resetAxes`; `defaultAxes`, `injectAxesCss` and `storageKeys.axes` in `provideThemeGraft`; `[tgScopeAxes]` on `tgScope`; `<themegraft-theme-picker axes="…">` with the picker's "Customize" section.

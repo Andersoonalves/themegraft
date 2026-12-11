@@ -29,3 +29,4 @@ One short file per decision: context, decision, alternatives, consequences. Stat
 | [0023](0023-settings-share-sync-history.md)    | Settings: share codes, sync, preview, history, tenant themes | Accepted                  |
 | [0024](0024-colour-generator-charts-vision.md) | Colour: generator options, charts, colour vision, sidebar    | Accepted                  |
 | [0025](0025-complete-theme-picker.md)          | The complete theme picker: i18n, groups, share, looks        | Accepted                  |
+| [0026](0026-usable-picker.md)                  | A picker people can use: looks, switches and pictures        | Accepted                  |
