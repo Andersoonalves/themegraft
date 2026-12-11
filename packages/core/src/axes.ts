@@ -479,12 +479,12 @@ export const AXES = {
   // Colour vision (ADR 0024): status colours and chart order that stay distinct for people with
   // a colour-vision deficiency. Needs theme CSS compiled by a core that computes them.
   vision: {
-    label: 'Colour vision',
+    label: 'Colour-blind friendly colours',
     group: 'accessibility',
     values: {
       default: 'Default',
-      'protan-deutan': 'Red-green safe (protan/deutan)',
-      tritan: 'Blue-yellow safe (tritan)',
+      'protan-deutan': 'Red and green',
+      tritan: 'Blue and yellow',
     },
     presets: {
       default: {},

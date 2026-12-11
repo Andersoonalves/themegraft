@@ -310,6 +310,8 @@ export interface ThemePickerController {
   /** Customization axes in effect (ADR 0021). Without these the picker hides "Customize". */
   getAxes?(): AxisSelection;
   setAxis?<A extends AxisName>(axis: A, value: AxisValue<A> | null): void;
+  /** Several axes in one change (one undo step), for style looks (ADR 0026). */
+  setAxes?(selection: { [A in AxisName]?: AxisValue<A> | null }): void;
   /** Sidebar colour for `nav: custom` (ADR 0024). Without these the picker hides it. */
   getNavColor?(): string | null;
   setNavColor?(color: string | null): void;
@@ -348,6 +350,7 @@ export function pickerController(
     setColor: personalizer.setColor,
     getAxes: runtime.getAxes,
     setAxis: runtime.setAxis,
+    setAxes: runtime.setAxes,
     getNavColor: personalizer.getNavColor,
     setNavColor: (color) => personalizer.setNavColor(color),
     getColorOptions: personalizer.getColorOptions,

@@ -46,6 +46,21 @@ export {
   type AxisSelection,
   type AxisValue,
 } from './axes.js';
+// Picker metadata (ADR 0026): style looks, accessibility switches, swatches, mini previews.
+export {
+  ACCESSIBILITY_SWITCHES,
+  AXIS_SAMPLES,
+  BRAND_SWATCHES,
+  STYLE_LOOKS,
+  STYLE_LOOK_AXES,
+  TEXT_SIZES,
+  TEXT_SIZE_DEFAULT,
+  activeLook,
+  lookSelection,
+  type AccessibilitySwitch,
+  type AxisSample,
+  type StyleLook,
+} from './looks.js';
 export {
   CHART_MIN_CONTRAST,
   CHART_SIZE,

@@ -70,11 +70,10 @@ describe('ThemeGraftPickerComponent', () => {
 describe('ThemeGraftPickerComponent Customize', () => {
   it('drives the axes signal', () => {
     const { fixture, service } = setup();
-    const select = (fixture.nativeElement as HTMLElement).querySelector(
-      '[data-testid="tgp-axis-card"]',
-    ) as HTMLSelectElement;
-    select.value = 'glass';
-    select.dispatchEvent(new Event('change'));
+    const glass = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="tgp-axis-card-glass"]',
+    ) as HTMLInputElement;
+    glass.click();
     expect(service.axes()).toEqual({ card: 'glass' });
     service.resetAxes();
   });

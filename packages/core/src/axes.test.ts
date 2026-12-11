@@ -264,36 +264,47 @@ describe('<tg-theme-picker> Customize', () => {
     return { runtime, picker };
   };
 
-  it('offers one labelled select per axis and drives the runtime', () => {
+  it('offers one labelled radio group per axis, with a tile per value, and drives the runtime', () => {
     const { runtime, picker } = mount();
-    const selects = [...picker.querySelectorAll<HTMLSelectElement>('select')];
-    // Grouped (ADR 0025): accessibility, style, components; every axis once.
-    expect(selects.map((s) => s.dataset['testid']).sort()).toEqual(
-      AXIS_NAMES.map((a) => `tgp-axis-${a}`).sort(),
-    );
-    expect(selects[0]!.dataset['testid']).toBe('tgp-axis-text');
-    const density = picker.querySelector<HTMLSelectElement>('[data-testid="tgp-axis-density"]')!;
-    expect(density.closest('label')?.textContent).toContain('Density');
-    expect(density.value).toBe('');
-    density.value = 'spacious';
-    density.dispatchEvent(new Event('change'));
+    const groups = [...picker.querySelectorAll<HTMLFieldSetElement>('fieldset[data-axis]')];
+    // Grouped (ADR 0025), every axis once; no "theme" tile: leaving an axis alone is the theme.
+    expect(groups.map((g) => g.dataset['axis']).sort()).toEqual([...AXIS_NAMES].sort());
+    expect(groups[0]!.dataset['axis']).toBe('text');
+    for (const g of groups) {
+      const axis = g.dataset['axis'] as keyof typeof AXES;
+      expect(g.querySelectorAll('input[type=radio]')).toHaveLength(
+        Object.keys(AXES[axis].values).length,
+      );
+    }
+    const density = picker.querySelector('[data-testid="tgp-axis-density"]')!;
+    expect(density.querySelector('legend')?.textContent).toBe('Density');
+    const spacious = q(picker, 'tgp-axis-density-spacious');
+    expect(spacious.checked).toBe(false);
+    spacious.click();
     expect(runtime.getAxes()).toEqual({ density: 'spacious' });
+    // Each tile draws its preset: the preview carries the axis attribute.
+    expect(spacious.parentElement!.querySelector('[data-tg-density="spacious"]')).not.toBeNull();
     runtime.setAxis('nav', 'tinted');
-    expect(picker.querySelector<HTMLSelectElement>('[data-testid="tgp-axis-nav"]')!.value).toBe(
-      'tinted',
-    );
-    picker.querySelector<HTMLButtonElement>('[data-testid="tgp-axes-reset"]')!.click();
+    expect(q(picker, 'tgp-axis-nav-tinted').checked).toBe(true);
+    q(picker, 'tgp-axis-nav-reset').click();
+    expect(runtime.getAxes()).toEqual({ density: 'spacious' });
+    q(picker, 'tgp-axes-reset').click();
     expect(runtime.getAxes()).toEqual({});
   });
 
   it('limits or hides the section with the axes attribute', () => {
     const { picker } = mount({ axes: 'button nav' });
-    expect(picker.querySelectorAll('select')).toHaveLength(2);
+    expect(picker.querySelectorAll('fieldset[data-axis]')).toHaveLength(2);
+    expect(picker.querySelector('[data-testid="tgp-reading"]')).toBeNull();
+    expect(picker.querySelector('[data-testid="tgp-style"]')).toBeNull();
     document.body.replaceChildren();
     const hidden = mount({ axes: 'none' }).picker;
     expect(hidden.querySelector('[data-testid="tgp-customize"]')).toBeNull();
   });
 });
+
+const q = (root: Element, id: string) =>
+  root.querySelector(`[data-testid="${id}"]`) as HTMLInputElement;
 
 describe('colour vision and custom sidebar colour (ADR 0024)', () => {
   afterEach(clearHtml);

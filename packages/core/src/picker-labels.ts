@@ -34,15 +34,44 @@ export interface PickerLabels {
   variant: string;
   variants: Record<ThemeVariant, string>;
   saturation: string;
-  customize: string;
+  /** Names of the one-tap brand swatches (`BRAND_SWATCHES`), for screen readers and tooltips. */
+  swatchNames: Record<string, string>;
+  /** The free colour well next to the swatches. */
+  otherColor: string;
+  /** "Style" section: the looks of `STYLE_LOOKS`. */
+  style: string;
+  lookNames: Record<string, string>;
+  lookHints: Record<string, string>;
+  /** "Reading and accessibility" section. */
+  reading: string;
+  textSize: string;
+  /** Sentence drawn at the chosen text size. */
+  textSample: string;
+  /** On/off settings of `ACCESSIBILITY_SWITCHES`, by axis. */
+  switches: Record<
+    'contrast' | 'motion' | 'font' | 'spacing' | 'focus',
+    { label: string; hint: string }
+  >;
+  /** Shown under a switch whose axis follows the device setting. */
+  followingSystem: string;
+  /** "Fine-tune": every axis, grouped. */
+  fineTune: string;
+  fineTuneHint: string;
   groups: Record<AxisGroup, string>;
-  /** First option of every axis: keep what the theme defines. */
+  /** Shown as the current value of an axis left to the theme. */
   themeValue: string;
   /** Label of the `system` value of axes that follow an OS setting (motion, contrast). */
   followSystem: string;
   axes: AxisLabels;
-  /** Accessibility shortcut for `font: legible`. */
-  legibleFont: string;
+  /** Button that clears one section. */
+  reset: string;
+  /** Button that clears one axis; `{name}` is the axis. */
+  resetItem: string;
+  /** Count of changed settings; `{n}` is the number. */
+  changed: string;
+  /** Words drawn inside the mini previews. */
+  sampleButton: string;
+  sampleBadge: string;
   navColor: string;
   navPicker: string;
   resetAxes: string;
@@ -113,12 +142,56 @@ export const EN_LABELS: PickerLabels = {
   variant: 'Style',
   variants: { tonal: 'Tonal', vibrant: 'Vibrant', neutral: 'Neutral', mono: 'Mono' },
   saturation: 'Saturation',
-  customize: 'Customize',
-  groups: { accessibility: 'Accessibility', style: 'Style', components: 'Components' },
-  themeValue: 'Theme',
-  followSystem: 'Follow system',
+  swatchNames: {
+    violet: 'Violet',
+    blue: 'Blue',
+    teal: 'Teal',
+    green: 'Green',
+    amber: 'Amber',
+    red: 'Red',
+    pink: 'Pink',
+    graphite: 'Graphite',
+  },
+  otherColor: 'Other colour',
+  style: 'Style',
+  lookNames: {
+    theme: 'As designed',
+    compact: 'Compact',
+    comfortable: 'Comfortable',
+    rounded: 'Rounded',
+    classic: 'Classic',
+    editorial: 'Editorial',
+  },
+  lookHints: {
+    theme: 'The theme’s own look',
+    compact: 'More on screen',
+    comfortable: 'Roomy and soft',
+    rounded: 'Pills and soft cards',
+    classic: 'Square, clear lines',
+    editorial: 'Serif titles, flat',
+  },
+  reading: 'Reading and accessibility',
+  textSize: 'Text size',
+  textSample: 'Text looks like this.',
+  switches: {
+    contrast: { label: 'Increase contrast', hint: 'Darker text and clearer borders' },
+    motion: { label: 'Reduce motion', hint: 'Calmer, shorter animations' },
+    font: { label: 'Easy-to-read font', hint: 'Letters that are hard to confuse' },
+    spacing: { label: 'More space between text', hint: 'Wider lines, letters and words' },
+    focus: { label: 'Bold focus outline', hint: 'See where the keyboard is' },
+  },
+  followingSystem: 'On, following your device',
+  fineTune: 'Fine-tune',
+  fineTuneHint: 'Change each part on its own. Anything you leave keeps the theme’s design.',
+  groups: { accessibility: 'Reading', style: 'Style', components: 'Parts' },
+  themeValue: 'Theme default',
+  followSystem: 'Like my device',
   axes: axisLabels,
-  legibleFont: 'Extra-legible font',
+  reset: 'Reset',
+  resetItem: 'Reset {name}',
+  changed: '{n} changed',
+  sampleButton: 'Save',
+  sampleBadge: 'New',
   navColor: 'Sidebar colour',
   navPicker: 'Sidebar colour picker',
   resetAxes: 'Reset to theme',
@@ -176,10 +249,50 @@ export const PT_BR_LABELS: PickerLabels = {
   variant: 'Estilo',
   variants: { tonal: 'Tonal', vibrant: 'Vibrante', neutral: 'Neutro', mono: 'Mono' },
   saturation: 'Saturação',
-  customize: 'Personalizar',
-  groups: { accessibility: 'Acessibilidade', style: 'Estilo', components: 'Componentes' },
-  themeValue: 'Do tema',
-  followSystem: 'Seguir sistema',
+  swatchNames: {
+    violet: 'Violeta',
+    blue: 'Azul',
+    teal: 'Verde-azulado',
+    green: 'Verde',
+    amber: 'Âmbar',
+    red: 'Vermelho',
+    pink: 'Rosa',
+    graphite: 'Grafite',
+  },
+  otherColor: 'Outra cor',
+  style: 'Estilo',
+  lookNames: {
+    theme: 'Original',
+    compact: 'Compacto',
+    comfortable: 'Confortável',
+    rounded: 'Arredondado',
+    classic: 'Clássico',
+    editorial: 'Editorial',
+  },
+  lookHints: {
+    theme: 'Como o tema foi desenhado',
+    compact: 'Mais coisas na tela',
+    comfortable: 'Espaçoso e suave',
+    rounded: 'Pílulas e cartões suaves',
+    classic: 'Reto, linhas nítidas',
+    editorial: 'Títulos serifados, plano',
+  },
+  reading: 'Leitura e acessibilidade',
+  textSize: 'Tamanho do texto',
+  textSample: 'O texto fica assim.',
+  switches: {
+    contrast: { label: 'Aumentar contraste', hint: 'Texto mais escuro e bordas mais nítidas' },
+    motion: { label: 'Reduzir movimento', hint: 'Animações mais curtas e calmas' },
+    font: { label: 'Fonte fácil de ler', hint: 'Letras difíceis de confundir' },
+    spacing: { label: 'Mais espaço no texto', hint: 'Linhas, letras e palavras mais soltas' },
+    focus: { label: 'Foco bem visível', hint: 'Veja onde o teclado está' },
+  },
+  followingSystem: 'Ligado, seguindo o dispositivo',
+  fineTune: 'Ajustes finos',
+  fineTuneHint: 'Mude cada parte separadamente. O que você não mexer segue o tema.',
+  groups: { accessibility: 'Leitura', style: 'Estilo', components: 'Partes' },
+  themeValue: 'Padrão do tema',
+  followSystem: 'Como no dispositivo',
   axes: {
     density: {
       label: 'Densidade',
@@ -242,11 +355,11 @@ export const PT_BR_LABELS: PickerLabels = {
       values: { plain: 'Simples', headed: 'Com cabeçalho', striped: 'Listradas' },
     },
     vision: {
-      label: 'Visão de cores',
+      label: 'Cores para daltonismo',
       values: {
         default: 'Padrão',
-        'protan-deutan': 'Segura para vermelho-verde (protan/deutan)',
-        tritan: 'Segura para azul-amarelo (tritan)',
+        'protan-deutan': 'Vermelho e verde',
+        tritan: 'Azul e amarelo',
       },
     },
     contrast: {
@@ -254,7 +367,11 @@ export const PT_BR_LABELS: PickerLabels = {
       values: { standard: 'Padrão', more: 'Mais', system: 'Sistema' },
     },
   },
-  legibleFont: 'Fonte extralegível',
+  reset: 'Restaurar',
+  resetItem: 'Restaurar {name}',
+  changed: '{n} alterado(s)',
+  sampleButton: 'Salvar',
+  sampleBadge: 'Novo',
   navColor: 'Cor do menu lateral',
   navPicker: 'Seletor da cor do menu lateral',
   resetAxes: 'Voltar ao tema',

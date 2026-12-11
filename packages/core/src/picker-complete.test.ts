@@ -8,6 +8,10 @@ import { createRuntime } from './runtime.js';
 import { createSettings, decodeSettings, encodeSettings } from './settings.js';
 import { antiFlashSnippet } from './snippet.js';
 import { AXES, AXIS_NAMES } from './axes.js';
+import { BRAND_SWATCHES, STYLE_LOOKS, activeLook } from './looks.js';
+
+const picker_checked = (root: Element) =>
+  [...root.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value);
 
 const THEMES = ['minimal', 'midnight', 'custom'];
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -78,17 +82,16 @@ describe('picker labels', () => {
       'Aparência',
     ]);
     expect($('tgp-keep').textContent).toBe('Usar este');
-    expect($('tgp-group-accessibility').querySelector('summary')!.textContent).toContain(
-      'Acessibilidade',
-    );
-    const motion = $<HTMLSelectElement>('tgp-axis-motion');
-    expect([...motion.options].map((o) => o.textContent)).toEqual([
-      'Do tema',
+    expect($('tgp-group-accessibility').querySelector('h4')!.textContent).toBe('Leitura');
+    const motion = $('tgp-axis-motion');
+    expect([...motion.querySelectorAll('.tgp-tile-name')].map((o) => o.textContent)).toEqual([
       'Completo',
       'Reduzido',
       'Nenhum',
-      'Seguir sistema',
+      'Como no dispositivo',
     ]);
+    expect($('tgp-switch-contrast').closest('label')!.textContent).toContain('Aumentar contraste');
+    expect($('tgp-look-compact').closest('label')!.textContent).toContain('Compacto');
     picker.labels = { theme: 'Look' };
     expect(picker.querySelector('legend')!.textContent).toBe('Look');
     picker.setAttribute('locale', 'en');
@@ -109,46 +112,114 @@ describe('Customize groups', () => {
     );
     expect(ids).toEqual(['tgp-group-accessibility', 'tgp-group-style', 'tgp-group-components']);
     for (const axis of AXIS_NAMES) {
-      const select = picker.querySelector(`[data-testid="tgp-axis-${axis}"]`)!;
-      expect(select.closest(`[data-testid="tgp-group-${AXES[axis].group}"]`)).not.toBeNull();
+      const group = picker.querySelector(`[data-testid="tgp-axis-${axis}"]`)!;
+      expect(group.closest(`[data-testid="tgp-group-${AXES[axis].group}"]`)).not.toBeNull();
     }
     document.body.replaceChildren();
     const limited = setup({ axes: 'button nav' }).picker;
     expect(limited.querySelector('[data-testid="tgp-group-accessibility"]')).toBeNull();
-    expect(limited.querySelectorAll('[data-testid^="tgp-axis-"]')).toHaveLength(2);
+    expect(limited.querySelectorAll('fieldset[data-axis]')).toHaveLength(2);
   });
 
-  it('only axes with a system rule show "Follow system"; counts show changes per group', () => {
+  it('only axes with a system rule say "Like my device"; each axis shows its value and a reset', () => {
     const { $, runtime } = setup();
     const label = (axis: string) =>
-      [...$<HTMLSelectElement>(`tgp-axis-${axis}`).options].find((o) => o.value === 'system')
-        ?.textContent;
+      $(`tgp-axis-${axis}-system`)?.closest('label')!.querySelector('.tgp-tile-name')!.textContent;
     expect([label('motion'), label('contrast'), label('font')]).toEqual([
-      'Follow system',
-      'Follow system',
+      'Like my device',
+      'Like my device',
       'System',
     ]);
-    const count = $('tgp-group-accessibility').querySelector<HTMLElement>('.tgp-count')!;
-    expect(count.hidden).toBe(true);
-    runtime.setAxes({ text: 'lg', contrast: 'more' });
-    expect([count.textContent, count.hidden]).toEqual(['2', false]);
+    const value = $('tgp-axis-density').querySelector('.tgp-part-value')!;
+    expect([value.textContent, $('tgp-axis-density-reset').hidden]).toEqual([
+      'Theme default',
+      true,
+    ]);
+    runtime.setAxis('density', 'compact');
+    expect([value.textContent, $('tgp-axis-density-reset').hidden]).toEqual(['Compact', false]);
+    const count = $('tgp-customize').querySelector<HTMLElement>('summary .tgp-count')!;
+    expect([count.textContent, count.hidden]).toEqual(['1', false]);
   });
 
-  it('the legible font shortcut drives the font axis', () => {
+  it('style looks set several axes in one undo step and clear the other look axes', async () => {
+    const { $, runtime, settings } = setup();
+    expect($<HTMLInputElement>('tgp-look-theme').checked).toBe(true);
+    $('tgp-look-rounded').click();
+    await tick();
+    expect(runtime.getAxes()).toMatchObject(STYLE_LOOKS.find((l) => l.id === 'rounded')!.axes);
+    expect($<HTMLInputElement>('tgp-look-rounded').checked).toBe(true);
+    $('tgp-look-classic').click();
+    await tick();
+    expect(runtime.getAxes().button).toBe('square');
+    expect(runtime.getAxes().badge).toBeUndefined(); // set by "rounded", not by "classic"
+    settings.undo();
+    await tick();
+    expect(activeLook(runtime.getAxes())?.id).toBe('rounded');
+    // A hand-picked axis outside every look matches no look card.
+    runtime.setAxis('density', 'spacious');
+    expect(picker_checked($('tgp-style'))).toEqual([]);
+    $('tgp-reset-style').click();
+    expect(activeLook(runtime.getAxes())?.id).toBe('theme');
+    // Each look card is drawn with its own axes on a theme scope.
+    const mock = $('tgp-look-compact').closest('label')!.querySelector('.tgp-mock')!;
+    expect(mock.getAttribute('data-tg-density')).toBe('compact');
+    expect(mock.getAttribute('data-tg-button')).toBe(''); // masks the page's own choice
+    expect(mock.getAttribute('data-tg-theme')).toBe('minimal');
+  });
+
+  it('reading: text size slider, switches that follow the device, colour-blind tiles', () => {
     const { $, runtime } = setup();
-    const box = $<HTMLInputElement>('tgp-legible');
-    box.click();
+    const slider = $<HTMLInputElement>('tgp-text-size');
+    expect([slider.value, slider.getAttribute('aria-valuetext')]).toEqual(['1', 'Medium']);
+    slider.value = '3';
+    slider.dispatchEvent(new Event('input'));
+    expect(runtime.getAxes().text).toBeUndefined(); // live preview only while dragging
+    slider.dispatchEvent(new Event('change'));
+    expect(runtime.getAxes().text).toBe('xl');
+    slider.value = '1';
+    slider.dispatchEvent(new Event('change'));
+    expect(runtime.getAxes().text).toBeUndefined(); // medium is the theme's own size
+
+    const contrast = $<HTMLInputElement>('tgp-switch-contrast');
+    expect(contrast.getAttribute('role')).toBe('switch');
+    contrast.click();
+    expect(runtime.getAxes().contrast).toBe('more');
+    runtime.setAxis('contrast', 'system');
+    expect(contrast.checked).toBe(true);
+    expect(contrast.closest('label')!.textContent).toContain('following your device');
+    contrast.click();
+    expect(runtime.getAxes().contrast).toBeUndefined();
+    $('tgp-switch-font').click();
     expect(runtime.getAxes().font).toBe('legible');
-    expect($<HTMLSelectElement>('tgp-axis-font').value).toBe('legible');
-    box.click();
-    expect(runtime.getAxes().font).toBeUndefined();
+
+    const tile = $('tgp-reading').querySelector<HTMLInputElement>(
+      '[data-testid="tgp-axis-vision-tritan"]',
+    )!;
+    tile.click();
+    expect(runtime.getAxes().vision).toBe('tritan');
+    const count = $('tgp-reading').querySelector<HTMLElement>('.tgp-head .tgp-count')!;
+    expect(count.textContent).toBe('2');
+    $('tgp-reset-reading').click();
+    expect(runtime.getAxes()).toEqual({});
+  });
+
+  it('brand swatches pick the colour in one tap; the axes stylesheet is there for the tiles', () => {
+    const { $, runtime, personalizer } = setup();
+    $('tgp-swatch-teal').click();
+    expect([runtime.getTheme(), personalizer.getColor()]).toEqual([
+      'custom',
+      BRAND_SWATCHES['teal'],
+    ]);
+    expect($<HTMLInputElement>('tgp-swatch-teal').checked).toBe(true);
+    expect($<HTMLInputElement>('tgp-swatch-teal').getAttribute('aria-label')).toBe('Teal');
+    expect(document.getElementById('tg-axes')?.textContent).toContain('data-tg-density');
   });
 
   it('nav: custom reveals the sidebar colour, which sets the colour', () => {
     const { $, change, personalizer } = setup();
-    const field = $('tgp-nav-hex').closest('.tgp-axis') as HTMLElement;
+    const field = $('tgp-nav-hex').closest('.tgp-field') as HTMLElement;
     expect(field.hidden).toBe(true);
-    change('tgp-axis-nav', 'custom');
+    $('tgp-axis-nav-custom').click();
     expect(field.hidden).toBe(false);
     change('tgp-nav-hex', '#0f172a');
     expect(personalizer.getNavColor()).toBe('#0f172a');
