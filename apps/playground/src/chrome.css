@@ -253,8 +253,73 @@ body.pg-body {
   scrollbar-color: var(--pg-line-strong) transparent;
 }
 .pg-foot {
+  display: flex;
+  gap: 6px;
   padding: 10px 12px;
   border-top: 1px solid var(--pg-line);
+}
+.pg-foot-reset {
+  margin-left: auto;
+}
+.pg-axis-group + .pg-axis-group {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--pg-line);
+}
+.pg-group-title {
+  margin: 0 0 10px;
+  color: var(--pg-text-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.pg-share-code {
+  display: block;
+  max-height: 4.5rem;
+  overflow: auto;
+  padding: 8px 10px;
+  font-family: var(--pg-mono);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  color: var(--pg-text);
+  background: var(--pg-sunken);
+  border: 1px solid var(--pg-line);
+  border-radius: 6px;
+}
+.pg-preview-note {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--pg-focus);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--pg-focus) 8%, var(--pg-panel));
+}
+.pg-preview-note[hidden] {
+  display: none;
+}
+.pg-presets {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pg-presets li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--pg-line);
+  border-radius: 6px;
+}
+.pg-presets li > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[hidden] {
+  display: none !important;
 }
 
 /* Accordion sections. */

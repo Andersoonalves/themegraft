@@ -20,11 +20,13 @@ import {
   themeFromColor,
 } from '@themegraft/core/personalize';
 import { type ThemePickerElement } from '@themegraft/core/picker';
+import { createSettings, type ThemeSettings } from '@themegraft/core/settings';
 import {
   AXES,
   AXIS_NAMES,
   axisAttribute,
   createRuntime,
+  type AxisDefinition,
   type AxisName,
   type ModePreference,
   type RuntimeState,
@@ -56,6 +58,10 @@ document.querySelector<ThemePickerElement>('tg-theme-picker')!.controller = pick
   personalizer,
   [...THEMES, CUSTOM_THEME_ID],
 );
+
+// Share codes, ?tg= links (previewed until kept), undo/redo and saved looks (ADR 0023).
+const SHARE_PARAM = 'tg'; // also in the anti-flash snippet (vite.config.ts)
+const settings = createSettings(runtime, personalizer, { urlParam: SHARE_PARAM });
 
 const $ = <T extends Element>(selector: string) => document.querySelector(selector) as T;
 const swatches = $<HTMLElement>('#swatches');
@@ -128,11 +134,35 @@ const navColor = Object.assign(document.createElement('input'), {
 navColor.dataset['testid'] = 'nav-color';
 navColor.setAttribute('aria-label', 'Sidebar colour');
 navColor.addEventListener('input', () => personalizer.setNavColor(navColor.value));
+// Axes grouped for people; an axis missing here (a new one) lands in "Style".
+const AXIS_GROUPS = {
+  Accessibility: ['text', 'contrast', 'motion', 'focus', 'spacing', 'vision'],
+  Style: ['density', 'radius', 'font', 'shadow', 'border'],
+  Components: ['button', 'input', 'card', 'nav', 'badge', 'table'],
+} as const;
+const groupOf = (axis: AxisName) =>
+  (Object.entries(AXIS_GROUPS).find(([, axes]) =>
+    (axes as readonly string[]).includes(axis),
+  )?.[0] ?? 'Style') as keyof typeof AXIS_GROUPS;
+const groupRoots = Object.fromEntries(
+  Object.keys(AXIS_GROUPS).map((name) => {
+    const wrap = el('div', 'pg-axis-group', '');
+    wrap.dataset['testid'] = `axis-group-${name.toLowerCase()}`;
+    const list = el('div', 'pg-axes', '');
+    wrap.append(el('h3', 'pg-group-title', name), list);
+    axesRoot.append(wrap);
+    return [name, list];
+  }),
+) as Record<keyof typeof AXIS_GROUPS, HTMLElement>;
+const navColorRow = el('div', 'pg-color-row', '');
+navColorRow.append(navColor, el('span', 'pg-note', 'Sidebar colour'));
+
 for (const axis of AXIS_NAMES) {
+  const def = AXES[axis] as AxisDefinition;
   const group = el('fieldset', 'pg-axis', '');
-  group.append(el('legend', '', AXES[axis].label));
+  group.append(el('legend', '', def.label));
   const options = el('div', 'pg-seg pg-seg-full', '');
-  const choices: [string, string][] = [['', 'Theme'], ...Object.entries(AXES[axis].values)];
+  const choices: [string, string][] = [['', 'Theme'], ...Object.entries(def.values)];
   for (const [value, label] of choices) {
     const option = el('label', value ? '' : 'is-theme', '');
     const radio = Object.assign(document.createElement('input'), {
@@ -147,17 +177,15 @@ for (const axis of AXIS_NAMES) {
       if (axis === 'nav' && value === 'custom') personalizer.setNavColor(navColor.value);
       else runtime.setAxis(axis, (value || null) as never);
     });
-    option.append(radio, label);
+    // An axis with a `system` value follows the operating system setting (ADR 0022).
+    option.append(radio, def.system && value === 'system' ? 'Follow system' : label);
     options.append(option);
     axisRadios.push(radio);
   }
   group.append(options);
-  if (axis === 'nav') {
-    const row = el('div', 'pg-color-row', '');
-    row.append(navColor, el('span', 'pg-note', 'Custom sidebar colour'));
-    group.append(row);
-  }
-  axesRoot.append(group);
+  // The sidebar colour only matters with the custom sidebar (ADR 0024).
+  if (axis === 'nav') group.append(navColorRow);
+  groupRoots[groupOf(axis)].append(group);
 }
 $<HTMLButtonElement>('[data-testid="axes-reset"]').addEventListener('click', () =>
   runtime.setAxes(Object.fromEntries(AXIS_NAMES.map((a) => [a, null]))),
@@ -168,6 +196,7 @@ function render({ theme, mode, resolvedMode, axes }: RuntimeState) {
   for (const radio of axisRadios) {
     radio.checked = radio.value === (axes[radio.dataset['axis'] as AxisName] ?? '');
   }
+  navColorRow.hidden = axes.nav !== 'custom';
   const attrs = [
     `data-tg-theme="${theme}"`,
     `data-tg-mode="${resolvedMode}"`,
@@ -805,6 +834,132 @@ addEventListener('keydown', (event) => {
 });
 narrow.addEventListener('change', () => {
   if (!narrow.matches) closePanel();
+});
+
+// --- Share and save (ADR 0023) ------------------------------------------------------------
+
+const shareCode = $<HTMLElement>('#share-code');
+const importForm = $<HTMLFormElement>('#import-form');
+const importCode = $<HTMLInputElement>('#import-code');
+const importStatus = $<HTMLElement>('#import-status');
+const presetForm = $<HTMLFormElement>('#preset-form');
+const presetName = $<HTMLInputElement>('#preset-name');
+const presetStatus = $<HTMLElement>('#preset-status');
+const presetList = $<HTMLElement>('#presets');
+const sharedPreview = $<HTMLElement>('[data-testid="shared-preview"]');
+const undoButton = $<HTMLButtonElement>('[data-testid="undo"]');
+const redoButton = $<HTMLButtonElement>('[data-testid="redo"]');
+// The look the page had before a shared link previewed another one.
+const beforeLink: ThemeSettings | null = settings.isPreviewing() ? null : settings.snapshot();
+
+const shareLink = () => {
+  const url = new URL(location.href);
+  url.hash = '';
+  url.searchParams.set(SHARE_PARAM, settings.exportSettings());
+  return url.href;
+};
+function renderPresets() {
+  presetList.replaceChildren(
+    ...settings.listPresets().map(({ name }) => {
+      const item = el('li', '', '');
+      const apply = el('button', 'pg-btn pg-btn-sm', 'Apply') as HTMLButtonElement;
+      apply.type = 'button';
+      apply.setAttribute('aria-label', `Apply ${name}`);
+      apply.addEventListener('click', () => settings.applyPreset(name));
+      const remove = el('button', 'pg-btn pg-btn-sm pg-btn-ghost', 'Delete') as HTMLButtonElement;
+      remove.type = 'button';
+      remove.setAttribute('aria-label', `Delete ${name}`);
+      remove.addEventListener('click', () => {
+        settings.deletePreset(name);
+        renderPresets();
+      });
+      item.append(el('span', '', name), apply, remove);
+      return item;
+    }),
+  );
+  if (!presetList.childElementCount) {
+    presetList.append(el('li', 'pg-note', 'No saved looks yet.'));
+  }
+}
+function renderSettings() {
+  shareCode.textContent = settings.exportSettings();
+  undoButton.disabled = !settings.canUndo();
+  redoButton.disabled = !settings.canRedo();
+  sharedPreview.hidden = !settings.isPreviewing();
+}
+settings.subscribe(() => {
+  renderSettings();
+  renderPresets();
+});
+renderSettings();
+renderPresets();
+if (settings.isPreviewing()) {
+  const share = $<HTMLDetailsElement>('#share');
+  share.open = true;
+}
+
+$<HTMLButtonElement>('[data-testid="shared-keep"]').addEventListener('click', () => {
+  settings.commit();
+  renderSettings();
+});
+$<HTMLButtonElement>('[data-testid="shared-discard"]').addEventListener('click', () => {
+  // Back to what was stored before the link: reload without the parameter.
+  const url = new URL(location.href);
+  url.searchParams.delete(SHARE_PARAM);
+  if (beforeLink) settings.restore(beforeLink);
+  else location.replace(url.href);
+});
+$<HTMLButtonElement>('[data-testid="copy-link"]').addEventListener('click', async (event) => {
+  const button = event.currentTarget as HTMLButtonElement;
+  try {
+    await navigator.clipboard.writeText(shareLink());
+    button.textContent = 'Link copied';
+  } catch {
+    importStatus.textContent = shareLink();
+    button.textContent = 'Copy failed: link shown below';
+  }
+  setTimeout(() => (button.textContent = 'Copy link'), 1500);
+});
+importForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  let ok: boolean;
+  try {
+    ok = settings.importSettings(importCode.value.trim());
+  } catch {
+    ok = false; // a valid code naming an unknown theme or preset
+  }
+  importCode.toggleAttribute('aria-invalid', !ok);
+  importStatus.textContent = ok
+    ? 'Look applied.'
+    : 'That is not a ThemeGraft settings code (tg1.…).';
+  if (ok) {
+    importCode.value = '';
+    if (!dirty) loadSelectedTheme();
+  }
+});
+presetForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = presetName.value.trim();
+  if (!name) {
+    presetName.setAttribute('aria-invalid', 'true');
+    presetStatus.textContent = 'Give the look a name.';
+    return;
+  }
+  presetName.removeAttribute('aria-invalid');
+  const saved = settings.savePreset(name);
+  presetStatus.textContent = saved ? `Saved "${name}".` : 'Storage is full: delete a look first.';
+  if (saved) presetName.value = '';
+  renderPresets();
+});
+undoButton.addEventListener('click', () => settings.undo());
+redoButton.addEventListener('click', () => settings.redo());
+addEventListener('keydown', (event) => {
+  if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'z') return;
+  // Text fields keep their own undo.
+  if ((event.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return;
+  event.preventDefault();
+  if (event.shiftKey) settings.redo();
+  else settings.undo();
 });
 
 render({

@@ -303,9 +303,9 @@
                       </div>
                     </div>
                     <ul class="mix-list">
-                      <li><i class="dot dot-primary"></i>Business<span>48%</span></li>
-                      <li><i class="dot dot-accent"></i>Starter<span>30%</span></li>
-                      <li><i class="dot dot-muted"></i>Enterprise<span>22%</span></li>
+                      <li><i class="dot dot-chart-1"></i>Business<span>48%</span></li>
+                      <li><i class="dot dot-chart-2"></i>Starter<span>30%</span></li>
+                      <li><i class="dot dot-chart-3"></i>Enterprise<span>22%</span></li>
                     </ul>
                   </section>
                 </div>
@@ -1435,6 +1435,82 @@ runtime.setAxis('button', 'pill');</code></pre>
             </div>
           </details>
 
+          <details class="pg-sec" id="share" data-testid="sec-share">
+            <summary>Share and save</summary>
+            <div class="pg-body-sec pg-stack">
+              <div class="pg-preview-note" data-testid="shared-preview" hidden>
+                <p class="pg-note">
+                  You are previewing a shared look. Keep it, or go back to yours.
+                </p>
+                <div class="pg-row pg-row-start">
+                  <button
+                    type="button"
+                    class="pg-btn pg-btn-sm pg-btn-primary"
+                    data-testid="shared-keep"
+                  >
+                    Keep this look
+                  </button>
+                  <button type="button" class="pg-btn pg-btn-sm" data-testid="shared-discard">
+                    Discard
+                  </button>
+                </div>
+              </div>
+              <div class="pg-field">
+                <span class="pg-label">Share this look</span>
+                <p class="pg-note">One code holds the theme, mode, parts and colours.</p>
+                <code class="pg-share-code" id="share-code" data-testid="share-code"></code>
+                <div class="pg-row pg-row-start">
+                  <button type="button" class="pg-btn pg-btn-sm" data-copy="share-code">
+                    Copy code
+                  </button>
+                  <button type="button" class="pg-btn pg-btn-sm" data-testid="copy-link">
+                    Copy link
+                  </button>
+                </div>
+              </div>
+              <form class="pg-field" id="import-form" data-testid="import-form" novalidate>
+                <label class="pg-label" for="import-code">Paste a code</label>
+                <div class="pg-color-row">
+                  <input
+                    type="text"
+                    id="import-code"
+                    data-testid="import-code"
+                    class="pg-input pg-mono"
+                    placeholder="tg1.…"
+                    spellcheck="false"
+                    autocomplete="off"
+                    aria-describedby="import-status"
+                  />
+                  <button type="submit" class="pg-btn">Apply</button>
+                </div>
+                <p
+                  class="pg-note"
+                  id="import-status"
+                  data-testid="import-status"
+                  aria-live="polite"
+                ></p>
+              </form>
+              <form class="pg-field" id="preset-form" data-testid="preset-form" novalidate>
+                <label class="pg-label" for="preset-name">My looks</label>
+                <div class="pg-color-row">
+                  <input
+                    type="text"
+                    id="preset-name"
+                    data-testid="preset-name"
+                    class="pg-input"
+                    placeholder="Name this look"
+                    maxlength="60"
+                    autocomplete="off"
+                    aria-describedby="preset-status"
+                  />
+                  <button type="submit" class="pg-btn">Save</button>
+                </div>
+                <p class="pg-note" id="preset-status" aria-live="polite"></p>
+                <ul class="pg-presets" id="presets" data-testid="presets"></ul>
+              </form>
+            </div>
+          </details>
+
           <details class="pg-sec" data-testid="sec-code">
             <summary>Code</summary>
             <div class="pg-body-sec pg-stack">
@@ -1477,11 +1553,35 @@ runtime.setAxis('button', 'pill');</code></pre>
         </div>
 
         <footer class="pg-foot">
-          <button type="button" class="pg-btn pg-btn-block" data-testid="reset-all">
+          <button
+            type="button"
+            class="pg-btn"
+            data-testid="undo"
+            aria-keyshortcuts="Meta+Z Control+Z"
+            disabled
+          >
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
+            </svg>
+            Undo
+          </button>
+          <button
+            type="button"
+            class="pg-btn"
+            data-testid="redo"
+            aria-keyshortcuts="Meta+Shift+Z Control+Shift+Z"
+            disabled
+          >
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />
+            </svg>
+            Redo
+          </button>
+          <button type="button" class="pg-btn pg-foot-reset" data-testid="reset-all">
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" />
             </svg>
-            Reset everything
+            Reset all
           </button>
         </footer>
       </aside>

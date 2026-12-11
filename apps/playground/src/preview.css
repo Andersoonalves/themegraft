@@ -660,10 +660,20 @@
     margin: var(--tg-space-2) auto;
     border-radius: 50%;
     background: conic-gradient(
-      var(--tg-color-primary) 0 48%,
-      var(--tg-color-accent, var(--tg-color-focus-ring)) 48% 78%,
-      color-mix(in oklab, var(--tg-color-muted-foreground) 45%, var(--tg-color-muted)) 78% 100%
+      var(--tg-color-chart-1, var(--tg-color-primary)) 0 48%,
+      var(--tg-color-chart-2, var(--tg-color-accent)) 48% 78%,
+      var(--tg-color-chart-3, var(--tg-color-muted-foreground)) 78% 100%
     );
+  }
+  /* Plan mix legend: the first three chart colours (ADR 0024). */
+  .dot-chart-1 {
+    background: var(--tg-color-chart-1, var(--tg-color-primary));
+  }
+  .dot-chart-2 {
+    background: var(--tg-color-chart-2, var(--tg-color-accent));
+  }
+  .dot-chart-3 {
+    background: var(--tg-color-chart-3, var(--tg-color-muted-foreground));
   }
   .donut-center {
     display: grid;

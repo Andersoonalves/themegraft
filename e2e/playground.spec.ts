@@ -367,6 +367,8 @@ test.describe('accessibility axes', () => {
     await expect.poll(() => token(page, 'body', '--tg-color-muted-foreground')).not.toBe(muted);
     expect(await token(page, 'body', '--tg-motion-scale')).toBe('0');
     expect(await px(page, '#gallery', 'transition-duration')).toBe(0);
+  });
+});
 
 // The playground layout: preview on the left, every control in a column on the right.
 test.describe('layout', () => {
@@ -398,7 +400,13 @@ test.describe('layout', () => {
     const groups = page.locator('#axes fieldset');
     expect(await groups.count()).toBeGreaterThanOrEqual(10);
     await expect(page.getByTestId('axis-vision-tritan')).toBeAttached();
-    // The custom sidebar colour sets the nav axis and its colour.
+    // Grouped for people; axes with a system value offer "Follow system" (ADR 0022).
+    const a11y = page.getByTestId('axis-group-accessibility');
+    await expect(a11y.locator('legend')).toContainText(['Text size', 'Motion', 'Contrast']);
+    await expect(a11y.getByText('Follow system')).toHaveCount(2);
+    // The sidebar colour shows with the custom sidebar, and sets its colour.
+    await expect(page.getByTestId('nav-color')).toBeHidden();
+    await page.getByTestId('axis-nav-custom').check();
     await page.getByTestId('nav-color').fill('#14532d');
     await expect(page.locator('html')).toHaveAttribute('data-tg-nav', 'custom');
     await expect(page.getByTestId('axis-nav-custom')).toBeChecked();
@@ -425,6 +433,47 @@ test.describe('layout', () => {
     await page.getByTestId('reset-all').click();
     await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'minimal');
     await expect(page.locator('html')).not.toHaveAttribute('data-tg-nav');
+  });
+
+  test('share codes, links, undo/redo and saved looks (ADR 0023)', async ({ page }) => {
+    await page.getByTestId('theme-select').getByRole('radio', { name: 'Grove' }).check();
+    await page.getByTestId('axis-button-pill').check();
+    const code = await page.getByTestId('share-code').textContent();
+    expect(code).toMatch(/^tg1\./);
+
+    // Undo and redo walk the history.
+    await page.getByTestId('undo').click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-tg-button');
+    await page.getByTestId('redo').click();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-button', 'pill');
+
+    // Saved looks.
+    await page.getByTestId('preset-name').fill('Forest pill');
+    await page.getByTestId('preset-form').getByRole('button', { name: 'Save' }).click();
+    await page.getByTestId('reset-all').click();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'minimal');
+    await page.getByRole('button', { name: 'Apply Forest pill' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'grove');
+    await expect(page.locator('html')).toHaveAttribute('data-tg-button', 'pill');
+
+    // Pasting a code; a bad one is refused.
+    await page.getByTestId('reset-all').click();
+    await page.getByTestId('import-code').fill('nonsense');
+    await page.getByTestId('import-form').getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByTestId('import-status')).toContainText('not a ThemeGraft settings code');
+    await page.getByTestId('import-code').fill(code!);
+    await page.getByTestId('import-form').getByRole('button', { name: 'Apply' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'grove');
+
+    // A ?tg= link previews the look until it is kept.
+    await page.getByTestId('reset-all').click();
+    await page.goto(`/?tg=${code}`);
+    await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'grove');
+    await expect(page.getByTestId('shared-preview')).toBeVisible();
+    await page.getByTestId('shared-keep').click();
+    await expect(page.getByTestId('shared-preview')).toBeHidden();
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-tg-theme', 'grove');
   });
 
   test('on a phone the controls open as a sheet and close with Escape', async ({ page }) => {
