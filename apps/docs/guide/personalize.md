@@ -83,6 +83,67 @@ const css = themeCssFromColor('#7c3aed', { id: 'acme' }); // [data-tg-theme="acm
 
 Below the brand colour, the picker has a collapsible **Customize** section: density, corners, typeface, buttons, fields, cards, sidebar, badges and tables, each with "Theme" (the theme's own look) and its presets, plus "Reset to theme". Choices are saved under `tg:axes`. Limit it with `axes="density button nav"` or hide it with `axes="none"`. See [Customize parts without changing the theme](./customize-parts).
 
+## Share, preview, undo and save looks
+
+`createSettings` from `@themegraft/core/settings` joins the runtime and the personalizer into one value, `{ theme, mode, axes, brand, navColor }`:
+
+```js
+import { createSettings } from '@themegraft/core/settings';
+
+const settings = createSettings(runtime, personalizer, { urlParam: 'tg' });
+
+// Share: a short URL-safe code, e.g. https://app.example/?tg=tg1.eyJ0aGVtZSI6…
+const code = settings.exportSettings();
+settings.importSettings(code); // false when it is not a settings code
+
+// Try before keeping: nothing is stored until commit()
+const before = settings.snapshot();
+settings.apply({ theme: 'midnight', axes: { density: 'compact' } }, { persist: false });
+settings.restore(before); // cancel
+settings.commit(); // or keep
+
+// Undo / redo (one step per change, 50 kept)
+settings.undo();
+settings.redo();
+
+// Saved looks, under tg:presets
+settings.savePreset('Night shift'); // false when storage is full: show a message
+settings.listPresets(); // [{ name, settings }]
+settings.applyPreset('Night shift');
+settings.deletePreset('Night shift');
+```
+
+A code is **untrusted input**: only themes your runtime knows, known modes and axis presets, and colours (regenerated into CSS) are used. Nothing else in it is read, and it can never carry CSS.
+
+With `urlParam`, a `?tg=` link is **previewed** on load: call `commit()` (for example from a "Keep this look" button) to store it.
+
+### Other tabs and other devices
+
+Open tabs follow each other's changes on their own (the `storage` event); nothing to set up.
+
+To follow the user across devices, keep the code on your server: hydrate with `initialState` and save on change.
+
+```js
+const settings = createSettings(runtime, personalizer, {
+  initialState: await fetch('/api/me/theme').then((r) => r.text()), // a code, or an object
+});
+settings.subscribe(() => {
+  if (settings.isPreviewing()) return; // only what the user kept
+  fetch('/api/me/theme', { method: 'PUT', body: settings.exportSettings() });
+});
+```
+
+Debounce the request if your UI changes settings on every drag. In Angular, `provideThemeGraft({ initialState })` does the same, also during server rendering.
+
+### Themes per company (multi-tenant)
+
+```js
+const id = await runtime.loadThemeCss(`/tenants/${tenant}/theme.css`); // or runtime.registerTheme(id, css)
+runtime.setTheme(id);
+```
+
+Only CSS shaped like `compileCss` output for one theme is accepted (`checkThemeCss`): `--tg-*` variables under `[data-tg-theme="<id>"]`, no `url()`, `@import`, other selectors or comments. This limits what tenant CSS can do; it does not prove who wrote it. Serve tenant CSS from your own origin and keep a Content-Security-Policy.
+
 ## No flash after a reload
 
 `createPersonalizer` stores the colour and its CSS under `tg:brand`. Pass `customTheme: true` (and `axes: true` for the customized parts) to `antiFlashSnippet` and the snippet injects that CSS before the first paint, so a returning user never sees the default theme first. The runtime then regenerates the CSS from the colour alone, so a tampered store cannot change more than the theme.
@@ -94,4 +155,4 @@ Below the brand colour, the picker has a collapsible **Customize** section: dens
 - Focus rings use `--tg-color-focus-ring`, targets are at least 24 px, motion stops under `prefers-reduced-motion`.
 - The element is styled only with `--tg-*` tokens, in light DOM and with low specificity (`:where`), so your own CSS can restyle it.
 
-Decision record: ADR 0018 in the repository.
+Decision records: ADR 0018 and ADR 0023 in the repository.

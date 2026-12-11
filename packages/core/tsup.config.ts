@@ -8,6 +8,7 @@ export default defineConfig({
     'src/snippet.ts',
     'src/color.ts',
     'src/personalize.ts',
+    'src/settings.ts',
     'src/picker.ts',
     'src/themes.ts',
   ],

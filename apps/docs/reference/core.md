@@ -176,7 +176,12 @@ interface ThemeRuntime {
   applyScope(element: Element, themeId: string, mode?: ThemeMode): void;
   removeScope(element: Element): void;
   subscribe(listener: (state: RuntimeState) => void): () => void;
-  destroy(): void; // stops following the system preference; attributes stay
+  hasTheme(id: string): boolean; // configured or registered
+  setState(next: Partial<{ theme; mode; axes }>, options?: { persist?: boolean }): void; // one change
+  persist(): void; // stores the current theme, mode and axes (ends a preview)
+  registerTheme(id: string, css: string): void; // compileCss output only (checkThemeCss)
+  loadThemeCss(url: string, init?: RequestInit): Promise<string>; // fetch + check + register
+  destroy(): void; // stops following the system preference and other tabs; attributes stay
 }
 
 interface RuntimeState {
@@ -187,7 +192,7 @@ interface RuntimeState {
 }
 ```
 
-The runtime only sets `data-tg-theme`, `data-tg-mode` and the `data-tg-<axis>` attributes (on `<html>` and on scope elements); the only style it may add is the static axes stylesheet. `AXES`, `AXIS_NAMES`, `axesCss()`, `axisAttribute()`, `isAxisValue()` and `sanitizeAxes()` are exported from `@themegraft/core` and `@themegraft/core/runtime`; the stylesheet is `@themegraft/core/axes.css`. See [Customize parts](/guide/customize-parts). Blocked or full storage is tolerated: the choice still applies for the page.
+The runtime only sets `data-tg-theme`, `data-tg-mode` and the `data-tg-<axis>` attributes (on `<html>` and on scope elements); the only style it may add is the static axes stylesheet. `AXES`, `AXIS_NAMES`, `axesCss()`, `axisAttribute()`, `isAxisValue()` and `sanitizeAxes()` are exported from `@themegraft/core` and `@themegraft/core/runtime`; the stylesheet is `@themegraft/core/axes.css`. See [Customize parts](/guide/customize-parts). Blocked or full storage is tolerated: the choice still applies for the page. The runtime follows other tabs through the `storage` event (read only). `checkThemeCss(css)` (also in `@themegraft/core`) returns the theme id of a stylesheet shaped like `compileCss` output, or throws; `themeStyleId(id)` is the `<style>` id `registerTheme` uses.
 
 ## `antiFlashSnippet(options)` — `@themegraft/core/snippet`
 
@@ -202,6 +207,8 @@ function antiFlashSnippet(options: {
   /** Also set the stored customization axes, data-tg-<axis> (ADR 0021). */
   axes?: boolean;
   defaultAxes?: AxisSelection;
+  /** Also paint theme, mode and axes of a shared ?<urlParam>=tg1.… code (ADR 0023). */
+  urlParam?: string;
 }): string;
 ```
 
@@ -229,14 +236,72 @@ function pickerController(runtime, personalizer, themes: readonly string[]): The
 
 `themeFromColor` and `themeCssFromColor` are also exported from `@themegraft/core`. The id defaults to `CUSTOM_THEME_ID` (`'custom'`).
 
-| `Personalizer` member | What it does                                                                                |
-| --------------------- | ------------------------------------------------------------------------------------------- |
-| `themeId`             | id of the generated theme (must be in the runtime's `themes`)                               |
-| `getColor()`          | last brand colour as `#rrggbb`, or `null`                                                   |
-| `setColor(color)`     | generates and injects the CSS, stores it under `tg:brand`, switches the theme               |
-| `getNavColor()`       | custom sidebar colour as `#rrggbb`, or `null`                                               |
-| `setNavColor(color)`  | sets `--tg-nav-custom-*` on `<html>`, stores `tg:nav`, selects `nav: custom`; `null` clears |
-| `subscribe(listener)` | called with the new colour; returns an unsubscribe function                                 |
-| `destroy()`           | drops listeners                                                                             |
+| `Personalizer` member                    | What it does                                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `themeId`                                | id of the generated theme (must be in the runtime's `themes`)                               |
+| `getColor()`                             | last brand colour as `#rrggbb`, or `null`                                                   |
+| `setColor(color)`                        | generates and injects the CSS, stores it under `tg:brand`, switches the theme               |
+| `getNavColor()`                          | custom sidebar colour as `#rrggbb`, or `null`                                               |
+| `setNavColor(color)`                     | sets `--tg-nav-custom-*` on `<html>`, stores `tg:nav`, selects `nav: custom`; `null` clears |
+| `setColor(color, { persist, activate })` | `persist: false` previews; `activate: false` keeps the theme                                |
+| `persist()`                              | stores the current colours (ends a preview)                                                 |
+| `subscribe(listener)`                    | called with the new colour; returns an unsubscribe function                                 |
+| `destroy()`                              | drops listeners and stops following other tabs                                              |
+
+## Settings — `@themegraft/core/settings`
+
+See [Share, preview, undo and save looks](/guide/personalize#share-preview-undo-and-save-looks) and ADR 0023.
+
+```ts
+interface ThemeSettings {
+  theme: string;
+  mode: ModePreference;
+  axes: AxisSelection;
+  brand: string | null; // #rrggbb
+  navColor: string | null;
+}
+function encodeSettings(settings: Partial<ThemeSettings>): string; // 'tg1.<base64url JSON>'
+function decodeSettings(
+  code: unknown,
+  options: { themes: readonly string[] | ((id: string) => boolean) },
+): Partial<ThemeSettings> | null; // null: not a code; invalid fields are dropped
+function createSettings(
+  runtime: ThemeRuntime,
+  personalizer?: Personalizer | null,
+  options?: SettingsOptions,
+): SettingsController;
+
+interface SettingsOptions {
+  env?: RuntimeEnv;
+  storage?: StorageLike | null; // where presets live; null = memory
+  presetsKey?: string; // default 'tg:presets'
+  historyLimit?: number; // default 50; 0 = off
+  maxPresets?: number; // default 30
+  urlParam?: string; // preview ?<urlParam>= on start
+  initialState?: Partial<ThemeSettings> | string; // server state, applied and stored on start
+}
+
+interface SettingsController {
+  snapshot(): ThemeSettings;
+  restore(snapshot: Partial<ThemeSettings>, options?: { persist?: boolean }): void;
+  apply(settings: Partial<ThemeSettings>, options?: { persist?: boolean }): void; // throws on invalid
+  commit(): void;
+  isPreviewing(): boolean;
+  exportSettings(): string;
+  importSettings(code: string, options?: { persist?: boolean }): boolean;
+  undo(): boolean;
+  redo(): boolean;
+  canUndo(): boolean;
+  canRedo(): boolean;
+  savePreset(name: string): boolean; // false: storage full or maxPresets reached
+  listPresets(): { name: string; settings: Partial<ThemeSettings> }[];
+  applyPreset(name: string, options?: { persist?: boolean }): boolean;
+  deletePreset(name: string): boolean;
+  subscribe(listener: (settings: ThemeSettings) => void): () => void; // once per change
+  destroy(): void;
+}
+```
+
+`encodeSettings`, `decodeSettings`, `SETTINGS_CODE_PREFIX` and `MAX_SETTINGS_CODE_LENGTH` are also exported from `@themegraft/core`.
 
 `PersonalizerOptions`: `themeId`, `env`, `storage` (`null` turns persistence off), `storageKey` (default `tg:brand`), `navStorageKey` (default `tg:nav`) and `defaultColor` (used when the custom theme is restored without a colour; default `#6d5efc`).

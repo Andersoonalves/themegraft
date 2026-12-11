@@ -10,3 +10,9 @@ export type {
   ModePreference,
   ThemeMode,
 } from '@themegraft/core/runtime';
+export type {
+  ApplyOptions,
+  SettingsController,
+  SettingsPreset,
+  ThemeSettings,
+} from '@themegraft/core/settings';

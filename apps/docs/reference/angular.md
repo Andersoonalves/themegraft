@@ -12,7 +12,12 @@ interface ThemeGraftConfig {
   defaultTheme: string; // must be in themes
   defaultMode?: ModePreference; // default 'system'
   storage?: StorageLike | null; // default localStorage in the browser; null = no persistence
-  storageKeys?: { theme: string; mode: string }; // must match the snippet when customised
+  storageKeys?: { theme: string; mode: string; brand?; axes?; nav?; presets? }; // match the snippet
+  defaultAxes?: AxisSelection;
+  injectAxesCss?: boolean;
+  initialState?: Partial<ThemeSettings> | string; // server state; also applied during SSR
+  urlParam?: string; // preview a shared ?tg= link on start
+  historyLimit?: number; // undo steps, default 50
 }
 ```
 
@@ -52,6 +57,19 @@ bootstrapApplication(App, {
 | `setAxis(axis, preset \| null)`  | one part, `null` = the theme's own (ADR 0021) |
 | `setAxes(selection)`             | several axes at once                          |
 | `resetAxes()`                    | back to `defaultAxes`, then the theme         |
+| `navColor` / `setNavColor(c)`    | custom sidebar colour (ADR 0024)              |
+| `snapshot()` / `restore(s)`      | the whole look; restore cancels a preview     |
+| `apply(s, { persist })`          | several settings at once; `false` previews    |
+| `commit()` / `previewing`        | keep a preview / `Signal<boolean>`            |
+| `undo()` / `redo()`              | with `canUndo` / `canRedo` signals            |
+| `exportSettings()`               | shareable `tg1.…` code                        |
+| `importSettings(code)`           | validated; `false` when not a code            |
+| `savePreset(name)`               | `false` when storage is full                  |
+| `presets`                        | `Signal<SettingsPreset[]>`                    |
+| `applyPreset` / `deletePreset`   | by name                                       |
+| `registerTheme(id, css)`         | tenant theme, compiled CSS only               |
+| `loadThemeCss(url)`              | fetch, check and register; resolves to the id |
+| `settingsController()`           | the core controller (e.g. `subscribe`)        |
 
 ```ts
 export class ThemeSwitcher {

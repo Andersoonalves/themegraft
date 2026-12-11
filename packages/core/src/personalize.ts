@@ -40,12 +40,25 @@ export interface PersonalizerOptions {
   defaultColor?: string;
 }
 
+export interface ColorOptions {
+  /** Default `true`. `false` applies for this page only (a preview). */
+  persist?: boolean;
+  /**
+   * Default `true`: `setColor` switches to the custom theme, `setNavColor` selects the
+   * `nav: custom` axis. `false` only paints the colour.
+   */
+  activate?: boolean;
+}
+
 export interface Personalizer {
   readonly themeId: string;
   /** Last brand colour (`#rrggbb`), or `null` before any. */
   getColor(): string | null;
-  /** Generates the theme for `color`, applies it, stores it and switches the runtime to it. */
-  setColor(color: string): void;
+  /**
+   * Generates the theme for `color`, applies it, stores it and switches the runtime to it.
+   * `persist: false` applies without storing (a preview); `activate: false` keeps the theme.
+   */
+  setColor(color: string, options?: ColorOptions): void;
   /** Custom sidebar colour (`#rrggbb`), or `null` when none is set. */
   getNavColor(): string | null;
   /**
@@ -53,7 +66,9 @@ export interface Personalizer {
    * `<html>`, stores the colour and selects the `nav: custom` axis. `null` clears it and puts the
    * `nav` axis back to the theme.
    */
-  setNavColor(color: string | null): void;
+  setNavColor(color: string | null, options?: ColorOptions): void;
+  /** Stores the current colours (ends a `persist: false` preview). */
+  persist(): void;
   subscribe(listener: (color: string | null) => void): () => void;
   destroy(): void;
 }
@@ -97,27 +112,33 @@ export function createPersonalizer(
     }
     style.textContent = css;
   };
-  const apply = (next: string) => {
-    const css = themeCssFromColor(next, { id: themeId });
-    inject(css);
+  const store = (k: string, value: unknown) => {
     try {
-      // The CSS rides along so the anti-flash snippet can paint it before any script loads.
-      storage?.setItem(key, JSON.stringify({ color: next, css }));
+      storage?.setItem(k, JSON.stringify(value));
     } catch {
       // Quota or blocked storage: the colour still applies for this page.
     }
   };
+  let css = '';
+  const apply = (next: string, persist = true) => {
+    css = themeCssFromColor(next, { id: themeId });
+    inject(css);
+    // The CSS rides along so the anti-flash snippet can paint it before any script loads.
+    if (persist) store(key, { color: next, css });
+  };
 
   const navKey = options.navStorageKey ?? STORAGE_KEYS.nav;
-  let navColor: string | null = null;
-  try {
-    navColor =
-      normalizeColor(
-        (JSON.parse(storage?.getItem(navKey) ?? 'null') as { color?: unknown })?.color,
-      ) ?? null;
-  } catch {
-    // Unreadable stored colour: no custom sidebar.
-  }
+  const readColor = (k: string): string | null => {
+    try {
+      return (
+        normalizeColor((JSON.parse(storage?.getItem(k) ?? 'null') as { color?: unknown })?.color) ??
+        null
+      );
+    } catch {
+      return null; // Unreadable or blocked storage: no colour.
+    }
+  };
+  let navColor = readColor(navKey);
   const paintNav = () => {
     const style = doc?.documentElement.style;
     if (!style) return;
@@ -135,38 +156,60 @@ export function createPersonalizer(
     apply(color);
   }
 
+  const notify = () => {
+    for (const listener of listeners) listener(color);
+  };
+  // Another tab changed a colour: regenerate from the stored colour (never its stored CSS), and
+  // only read, so tabs never ping-pong.
+  const view = doc?.defaultView;
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== null && event.key !== key && event.key !== navKey) return;
+    const nextColor = readColor(key);
+    const nextNav = readColor(navKey);
+    if (nextColor === color && nextNav === navColor) return;
+    if (nextColor && nextColor !== color) apply(nextColor, false);
+    color = nextColor ?? color;
+    navColor = nextNav;
+    paintNav();
+    notify();
+  };
+  if (storage) view?.addEventListener('storage', onStorage);
+
   return {
     themeId,
     getColor: () => color,
-    setColor(input) {
+    setColor(input, opts = {}) {
       const next = normalizeColor(input);
       if (!next) throw new TypeError(`"${String(input)}" is not a colour; use #rrggbb.`);
-      apply(next);
-      runtime.setTheme(themeId);
+      apply(next, opts.persist !== false);
+      if (opts.activate !== false) runtime.setTheme(themeId);
       if (next === color) return;
       color = next;
-      for (const listener of listeners) listener(color);
+      notify();
     },
     getNavColor: () => navColor,
-    setNavColor(input) {
+    setNavColor(input, opts = {}) {
       const next = input === null ? null : normalizeColor(input);
       if (next === undefined)
         throw new TypeError(`"${String(input)}" is not a colour; use #rrggbb.`);
       navColor = next;
       paintNav();
-      try {
-        storage?.setItem(navKey, JSON.stringify({ color: next }));
-      } catch {
-        // Quota or blocked storage: the colour still applies for this page.
-      }
-      runtime.setAxis('nav', next ? 'custom' : null);
-      for (const listener of listeners) listener(color);
+      if (opts.persist !== false) store(navKey, { color: next });
+      if (opts.activate !== false) runtime.setAxis('nav', next ? 'custom' : null);
+      notify();
+    },
+    persist() {
+      if (color) store(key, { color, css });
+      store(navKey, { color: navColor });
     },
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    destroy: () => listeners.clear(),
+    destroy() {
+      view?.removeEventListener('storage', onStorage);
+      listeners.clear();
+    },
   };
 }
 

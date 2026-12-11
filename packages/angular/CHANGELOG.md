@@ -4,6 +4,7 @@
 
 ### Minor Changes
 
+- Settings (ADR 0023): `ThemeGraftService` gains `snapshot`, `restore`, `apply`, `commit`, `undo`, `redo`, `exportSettings`, `importSettings`, `savePreset`, `applyPreset`, `deletePreset`, `setNavColor`, `registerTheme`, `loadThemeCss`, `settingsController()` and the signals `canUndo`, `canRedo`, `previewing`, `presets`, `navColor`. `provideThemeGraft` takes `initialState` (applied during SSR too), `urlParam`, `historyLimit`, `storageKeys.presets` and `storageKeys.nav`. Other tabs are followed automatically.
 - Customization axes (ADR 0021): `ThemeGraftService.axes` signal, `setAxis`, `setAxes`, `resetAxes`; `defaultAxes`, `injectAxesCss` and `storageKeys.axes` in `provideThemeGraft`; `[tgScopeAxes]` on `tgScope`; `<themegraft-theme-picker axes="…">` with the picker's "Customize" section.
 - df44730: Let end users personalize the theme (ADR 0018). `themeFromColor` builds a contract-complete, WCAG AA theme (light and dark) from one brand colour; `@themegraft/core/personalize` applies and remembers it at runtime; `<tg-theme-picker>` (`@themegraft/core/picker`) lets users pick the theme, light/dark/system and a brand colour; `antiFlashSnippet({ customTheme: true })` paints it before first load. Angular gains `ThemeGraftPickerComponent` and `ThemeGraftService.setBrandColor()`/`brandColor`. The colour toolkit moved from `@themegraft/extract` to `@themegraft/core/color` (still re-exported by extract).
 

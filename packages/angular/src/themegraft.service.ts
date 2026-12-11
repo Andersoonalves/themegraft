@@ -22,8 +22,17 @@ import {
   createPersonalizer,
   pickerController,
   type PersonalizerOptions,
+  type ColorOptions,
   type ThemePickerController,
 } from '@themegraft/core/personalize';
+import {
+  createSettings,
+  type ApplyOptions,
+  type SettingsController,
+  type SettingsOptions,
+  type SettingsPreset,
+  type ThemeSettings,
+} from '@themegraft/core/settings';
 import { THEMEGRAFT_CONFIG } from './config';
 
 /**
@@ -36,8 +45,15 @@ export class ThemeGraftService {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly runtime = createRuntime(this.runtimeOptions());
   private readonly personalizer = createPersonalizer(this.runtime, this.personalizerOptions());
-  private readonly state = signal<RuntimeState>(this.snapshot());
+  private readonly settings = createSettings(
+    this.runtime,
+    this.personalizer,
+    this.settingsOptions(),
+  );
+  private readonly state = signal<RuntimeState>(this.runtimeState());
   private readonly color = signal<string | null>(this.personalizer.getColor());
+  private readonly nav = signal<string | null>(this.personalizer.getNavColor());
+  private readonly history = signal(this.historyState());
 
   /** Theme ids available to the app. */
   readonly themes: readonly string[] = this.config.themes;
@@ -51,13 +67,30 @@ export class ThemeGraftService {
   readonly brandColor: Signal<string | null> = this.color.asReadonly();
   /** Customization axes in effect (ADR 0021); an axis left out follows the theme. */
   readonly axes: Signal<AxisSelection> = computed(() => this.state().axes);
+  /** Custom sidebar colour (`nav: custom`, ADR 0024), or `null`. */
+  readonly navColor: Signal<string | null> = this.nav.asReadonly();
+  /** True when `undo()` has a step to go back to (ADR 0023). */
+  readonly canUndo: Signal<boolean> = computed(() => this.history().canUndo);
+  readonly canRedo: Signal<boolean> = computed(() => this.history().canRedo);
+  /** True while a `persist: false` preview is shown. */
+  readonly previewing: Signal<boolean> = computed(() => this.history().previewing);
+  /** The user's saved looks. */
+  readonly presets: Signal<readonly SettingsPreset[]> = computed(() => this.history().presets);
 
   constructor() {
     const unsubscribe = this.runtime.subscribe((s) => this.state.set(s));
-    const unsubscribeColor = this.personalizer.subscribe((c) => this.color.set(c));
+    const unsubscribeColor = this.personalizer.subscribe((c) => {
+      this.color.set(c);
+      this.nav.set(this.personalizer.getNavColor());
+    });
+    const unsubscribeSettings = this.settings.subscribe(() =>
+      this.history.set(this.historyState()),
+    );
     inject(DestroyRef).onDestroy(() => {
       unsubscribe();
       unsubscribeColor();
+      unsubscribeSettings();
+      this.settings.destroy();
       this.personalizer.destroy();
       this.runtime.destroy();
     });
@@ -98,6 +131,77 @@ export class ThemeGraftService {
     this.personalizer.setColor(color);
   }
 
+  /** Custom sidebar colour; `null` puts the sidebar back to the theme. */
+  setNavColor(color: string | null, options?: ColorOptions): void {
+    this.personalizer.setNavColor(color, options);
+  }
+
+  /** The whole look (theme, mode, axes, colours), to `restore` later. */
+  snapshot(): ThemeSettings {
+    return this.settings.snapshot();
+  }
+
+  /** Puts back a snapshot (cancels a preview). */
+  restore(snapshot: Partial<ThemeSettings>, options?: ApplyOptions): void {
+    this.settings.restore(snapshot, options);
+  }
+
+  /** Applies several settings in one change; `{ persist: false }` previews them. */
+  apply(settings: Partial<ThemeSettings>, options?: ApplyOptions): void {
+    this.settings.apply(settings, options);
+  }
+
+  /** Stores what a preview shows. */
+  commit(): void {
+    this.settings.commit();
+  }
+
+  undo(): boolean {
+    return this.settings.undo();
+  }
+
+  redo(): boolean {
+    return this.settings.redo();
+  }
+
+  /** The current look as a shareable `tg1.…` code. */
+  exportSettings(): string {
+    return this.settings.exportSettings();
+  }
+
+  /** Applies a shared code (validated); `false` when it is not one. */
+  importSettings(code: string, options?: ApplyOptions): boolean {
+    return this.settings.importSettings(code, options);
+  }
+
+  /** Saves the current look under `name`; `false` when storage is full or the limit is hit. */
+  savePreset(name: string): boolean {
+    return this.settings.savePreset(name);
+  }
+
+  applyPreset(name: string, options?: ApplyOptions): boolean {
+    return this.settings.applyPreset(name, options);
+  }
+
+  deletePreset(name: string): boolean {
+    return this.settings.deletePreset(name);
+  }
+
+  /** Adds a tenant theme from compiled CSS (checked with `checkThemeCss`). */
+  registerTheme(id: string, css: string): void {
+    this.runtime.registerTheme(id, css);
+  }
+
+  /** Fetches, checks and registers a compiled theme stylesheet; resolves to its id. */
+  loadThemeCss(url: string, init?: RequestInit): Promise<string> {
+    return this.runtime.loadThemeCss(url, init);
+  }
+
+  /** The core settings controller, for anything not wrapped here (e.g. `subscribe`). */
+  settingsController(): SettingsController {
+    return this.settings;
+  }
+
   /** What `<tg-theme-picker>` drives (used by `ThemeGraftPickerComponent`). */
   pickerController(): ThemePickerController {
     return pickerController(this.runtime, this.personalizer, this.themes);
@@ -136,10 +240,33 @@ export class ThemeGraftService {
     const options: PersonalizerOptions = {};
     if (storage !== undefined) options.storage = storage;
     if (storageKeys?.brand) options.storageKey = storageKeys.brand;
+    if (storageKeys?.nav) options.navStorageKey = storageKeys.nav;
     return options;
   }
 
-  private snapshot(): RuntimeState {
+  private settingsOptions(): SettingsOptions {
+    const { storage, storageKeys, initialState, urlParam, historyLimit } = this.config;
+    const options: SettingsOptions = {};
+    if (initialState !== undefined) options.initialState = initialState;
+    if (historyLimit !== undefined) options.historyLimit = historyLimit;
+    if (storageKeys?.presets) options.presetsKey = storageKeys.presets;
+    // Server: in memory only, and no URL to read.
+    if (!this.browser) return { ...options, env: {}, storage: null };
+    if (storage !== undefined) options.storage = storage;
+    if (urlParam) options.urlParam = urlParam;
+    return options;
+  }
+
+  private historyState() {
+    return {
+      canUndo: this.settings.canUndo(),
+      canRedo: this.settings.canRedo(),
+      previewing: this.settings.isPreviewing(),
+      presets: this.settings.listPresets(),
+    };
+  }
+
+  private runtimeState(): RuntimeState {
     return {
       theme: this.runtime.getTheme(),
       mode: this.runtime.getMode(),
