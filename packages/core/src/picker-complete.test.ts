@@ -77,9 +77,10 @@ describe('picker labels', () => {
   it('locale and labels (attribute JSON or property) change the text', () => {
     const { picker, $ } = setup({ locale: 'pt-BR', labels: '{"keep":"Usar este"}' });
     expect(picker.getAttribute('aria-label')).toBe('Configurações de tema');
-    expect([...picker.querySelectorAll('legend')].map((l) => l.textContent)).toEqual([
+    expect([...picker.querySelectorAll('legend.tgp-label')].map((l) => l.textContent)).toEqual([
       'Tema',
       'Aparência',
+      'Cor da marca',
     ]);
     expect($('tgp-keep').textContent).toBe('Usar este');
     expect($('tgp-group-accessibility').querySelector('h4')!.textContent).toBe('Leitura');
