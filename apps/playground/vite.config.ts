@@ -10,6 +10,7 @@ const snippet = antiFlashSnippet({
   themes: ['ember', 'enterprise', 'grove', 'midnight', 'minimal', 'prism', 'custom'],
   customTheme: true,
   axes: true,
+  urlParam: 'tg', // shared links (ADR 0023); same name as createSettings in src/main.ts
 });
 
 /**
