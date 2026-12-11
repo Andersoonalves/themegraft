@@ -89,8 +89,8 @@ describe('axesCss', () => {
   const weight = (selector: string) => (selector.match(/\[/g) ?? []).length;
 
   it('outweighs a compiled theme in any mode, on the element and in nested scopes', () => {
-    const selectors = [...css.matchAll(/^([^{}\n]+)\{$/gm)].map((m) => m[1]!.trim());
-    // An empty preset (`vision: default`) needs no rule.
+    const selectors = [...css.matchAll(/^(\[[^{}\n]+)\{$/gm)].map((m) => m[1]!.trim());
+    // Empty presets (`vision: default`, `standard`, `system`) keep the theme and emit no rule.
     expect(selectors.length).toBe(presets().filter((p) => Object.keys(p.tokens).length).length);
     const themeDark = '[data-tg-theme="x"][data-tg-mode="dark"]';
     for (const list of selectors) {
@@ -106,6 +106,39 @@ describe('axesCss', () => {
     expect(css.indexOf('[data-tg-radius=')).toBeLessThan(css.indexOf('[data-tg-button='));
     expect(css).toContain(':root{--tg-axes:1}');
     expect(axesCss({ minify: true })).not.toContain('\n');
+  });
+});
+
+describe('accessibility axes (ADR 0022)', () => {
+  const css = axesCss();
+
+  it('follow the system setting without JavaScript', () => {
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: reduce\) \{\n {2}\[data-tg-motion="system"\][^{]+\{\n {4}--tg-motion-scale: 0;/,
+    );
+    expect(css).toMatch(
+      /@media \(prefers-contrast: more\) \{\n {2}\[data-tg-contrast="system"\][^{]+\{\n {4}--tg-color-muted-foreground:/,
+    );
+    expect(AXES.contrast.presets.standard).toEqual({});
+  });
+
+  it('drop glass for reduced transparency and forced colours, and keep focus visible', () => {
+    const block = (query: string) => css.slice(css.indexOf(`@media ${query}`));
+    expect(block('(prefers-reduced-transparency: reduce)')).toContain('--tg-card-blur: 0px;');
+    expect(block('(prefers-reduced-transparency: reduce)')).toContain(
+      '[data-tg-card="glass"][data-tg-card="glass"][data-tg-card="glass"][data-tg-card="glass"]',
+    );
+    expect(block('(forced-colors: active)')).toContain('--tg-color-focus-ring: Highlight;');
+  });
+
+  it('scale text and motion through the compiled sizes and durations', () => {
+    const vars = cssVariables(resolveTheme(ember010));
+    expect(vars['--tg-font-size-md']).toMatch(/^calc\(.+ \* var\(--tg-font-scale, 1\)\)$/);
+    expect(vars['--tg-motion-duration-fast']).toMatch(
+      /^calc\(.+ \* var\(--tg-motion-scale, 1\)\)$/,
+    );
+    expect(vars['--tg-font-scale']).toBe('1');
+    expect(AXES.text.presets.xl).toEqual({ 'font.scale': '1.25' });
   });
 });
 

@@ -100,9 +100,12 @@ const BASE: [path: string, type: TokenType, light: unknown, dark?: unknown][] = 
   ['font.lineHeight.body', 'number', 1.55],
   ['font.lineHeight.heading', 'number', 1.15],
   ['font.tracking.heading', 'string', '-0.025em'],
+  ['font.tracking.body', 'string', 'normal'],
   ['font.label.transform', 'string', 'none'],
   ['font.label.tracking', 'string', 'normal'],
   ['font.label.weight', 'fontWeight', 500],
+  ['font.scale', 'number', 1],
+  ['font.wordSpacing', 'string', 'normal'],
   ['radius.sm', 'dimension', '6px'],
   ['radius.md', 'dimension', '8px'],
   ['radius.lg', 'dimension', '12px'],
@@ -116,6 +119,7 @@ const BASE: [path: string, type: TokenType, light: unknown, dark?: unknown][] = 
   ...[4, 8, 12, 16, 24, 32, 48, 64].map(
     (v, i) => [`space.${i + 1}`, 'dimension', `${v}px`] as [string, TokenType, unknown],
   ),
+  ['space.paragraph', 'dimension', '16px'],
   [
     'shadow.sm',
     'shadow',
@@ -142,6 +146,7 @@ const BASE: [path: string, type: TokenType, light: unknown, dark?: unknown][] = 
   ['motion.duration.fast', 'duration', '120ms'],
   ['motion.duration.base', 'duration', '200ms'],
   ['motion.easing.standard', 'cubicBezier', [0.2, 0, 0, 1]],
+  ['motion.scale', 'number', 1],
   // Personality (ADR 0020). A `{color.*}` value takes that generated colour, in each mode.
   ['input.background', 'color', '{color.surface}'],
   ['input.foreground', 'color', '{color.surfaceForeground}'],

@@ -90,6 +90,11 @@
   --color-nav-active: var(--tg-nav-active-background, var(--tg-color-muted));
   --color-nav-active-foreground: var(--tg-nav-active-foreground, var(--tg-color-foreground));
   --color-nav-indicator: var(--tg-nav-active-indicator, var(--tg-color-primary));
+  /* Selection and scrollbars (ADR 0022): `selection:bg-selection`, `[scrollbar-color:…]`. */
+  --color-selection: var(--tg-color-selection, var(--tg-color-muted));
+  --color-selection-foreground: var(--tg-color-selection-foreground, var(--tg-color-foreground));
+  --color-scrollbar-thumb: var(--tg-color-scrollbar-thumb, var(--tg-color-border));
+  --color-scrollbar-track: var(--tg-color-scrollbar-track, transparent);
 
   --font-sans: var(--tg-font-family-body);
   --font-body: var(--tg-font-family-body);
@@ -110,6 +115,8 @@
   --tracking-heading: var(--tg-font-tracking-heading, 0);
   --leading-heading: var(--tg-font-line-height-heading, 1.2);
   --tracking-label: var(--tg-font-label-tracking, normal);
+  /* Text spacing axis (ADR 0022): `tracking-body`. */
+  --tracking-body: var(--tg-font-tracking-body, normal);
 
   --radius-sm: var(--tg-radius-sm);
   --radius-md: var(--tg-radius-md);
@@ -151,4 +158,6 @@
   --spacing-nav: var(--tg-nav-width, 16rem);
   --spacing-nav-item: var(--tg-nav-item-height, var(--tg-control-height-sm, 2rem));
   --spacing-nav-item-x: var(--tg-nav-item-padding-x, var(--tg-space-3));
+  /* Paragraph spacing (ADR 0022): `mt-paragraph`, `space-y-paragraph`. */
+  --spacing-paragraph: var(--tg-space-paragraph, var(--tg-space-4));
 }

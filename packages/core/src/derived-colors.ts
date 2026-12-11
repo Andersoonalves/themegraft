@@ -17,6 +17,8 @@ import {
 } from './color.js';
 
 const AA = 4.5;
+// WCAG 1.4.11 non-text contrast.
+const NON_TEXT = 3;
 const STATUSES = ['success', 'warning', 'danger', 'info'] as const;
 
 /** Number of categorical chart colours (`color.chart.1` … `color.chart.8`). */
@@ -96,6 +98,17 @@ export const DERIVED_COLORS: readonly { path: string; rule: string }[] = [
           }`,
     })),
   ),
+  // Text selection and scrollbars (ADR 0022)
+  {
+    path: 'color.selection',
+    rule: '{color.primary} mixed into {color.background} (22% light, 35% dark)',
+  },
+  { path: 'color.selectionForeground', rule: '{color.foreground}, moved to AA on selection' },
+  { path: 'color.scrollbarTrack', rule: '{color.background}' },
+  {
+    path: 'color.scrollbarThumb',
+    rule: '{color.background} 25% (dark 30%) toward {color.foreground}, 3:1 on the track',
+  },
 ];
 
 /** Paths of `DERIVED_COLORS`. */
@@ -243,5 +256,14 @@ export function deriveColors(
       );
     }
   }
+
+  if (primary) set('color.selection', () => mix(background, primary, dark ? 0.35 : 0.22));
+  set('color.selectionForeground', () =>
+    c('selection') ? readable(foreground, c('selection')!) : undefined,
+  );
+  set('color.scrollbarTrack', () => background);
+  set('color.scrollbarThumb', () =>
+    ensureContrast(mix(background, foreground, dark ? 0.3 : 0.25), c('scrollbarTrack')!, NON_TEXT),
+  );
   return added;
 }

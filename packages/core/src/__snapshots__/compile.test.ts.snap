@@ -50,11 +50,11 @@ exports[`compileCss > compiles the official theme ember (snapshot) 1`] = `
   --tg-font-family-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --tg-font-family-heading: Fraunces, "Iowan Old Style", Georgia, ui-serif, serif;
   --tg-font-family-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --tg-font-size-sm: 0.8125rem;
-  --tg-font-size-md: 0.9375rem;
-  --tg-font-size-lg: 1.25rem;
-  --tg-font-size-xl: 1.75rem;
-  --tg-font-size-2xl: 2.375rem;
+  --tg-font-size-sm: calc(0.8125rem * var(--tg-font-scale, 1));
+  --tg-font-size-md: calc(0.9375rem * var(--tg-font-scale, 1));
+  --tg-font-size-lg: calc(1.25rem * var(--tg-font-scale, 1));
+  --tg-font-size-xl: calc(1.75rem * var(--tg-font-scale, 1));
+  --tg-font-size-2xl: calc(2.375rem * var(--tg-font-scale, 1));
   --tg-font-weight-regular: 400;
   --tg-font-weight-medium: 500;
   --tg-font-weight-bold: 600;
@@ -86,8 +86,8 @@ exports[`compileCss > compiles the official theme ember (snapshot) 1`] = `
   --tg-shadow-sm: 0px 1px 2px 0px #3b24120f, 0px 1px 1px 0px #3b24120a;
   --tg-shadow-md: 0px 1px 2px 0px #3b24120d, 0px 4px 8px -2px #3b241212, 0px 12px 24px -6px #3b241214;
   --tg-shadow-lg: 0px 2px 4px 0px #3b24120d, 0px 12px 24px -6px #3b24121a, 0px 32px 64px -16px #3b241229;
-  --tg-motion-duration-fast: 160ms;
-  --tg-motion-duration-base: 280ms;
+  --tg-motion-duration-fast: calc(160ms * var(--tg-motion-scale, 1));
+  --tg-motion-duration-base: calc(280ms * var(--tg-motion-scale, 1));
   --tg-motion-easing-standard: cubic-bezier(0.33, 0, 0.2, 1);
   --tg-input-background: #f3ece2;
   --tg-input-foreground: #1d1712;
@@ -122,6 +122,11 @@ exports[`compileCss > compiles the official theme ember (snapshot) 1`] = `
   --tg-nav-active-background: #f3ece2;
   --tg-nav-active-foreground: #b04722;
   --tg-nav-active-indicator: #b04722;
+  --tg-font-scale: 1;
+  --tg-font-tracking-body: normal;
+  --tg-font-word-spacing: normal;
+  --tg-space-paragraph: 16px;
+  --tg-motion-scale: 1;
   --tg-nav-width: 16rem;
   --tg-nav-background: #fffdfa;
   --tg-nav-foreground: #1d1712;
@@ -196,6 +201,10 @@ exports[`compileCss > compiles the official theme ember (snapshot) 1`] = `
   --tg-color-tritan-chart-6: #0b7396;
   --tg-color-tritan-chart-7: #af8e19;
   --tg-color-tritan-chart-8: #217e26;
+  --tg-color-selection: #ead0c3;
+  --tg-color-selection-foreground: #1d1712;
+  --tg-color-scrollbar-track: #faf6f0;
+  --tg-color-scrollbar-thumb: #918c88;
 }
 
 [data-tg-theme="ember"][data-tg-mode="dark"] {
@@ -301,6 +310,10 @@ exports[`compileCss > compiles the official theme ember (snapshot) 1`] = `
   --tg-color-tritan-chart-6: #45b164;
   --tg-color-tritan-chart-7: #c077d1;
   --tg-color-tritan-chart-8: #c0bbff;
+  --tg-color-selection: #613c2a;
+  --tg-color-selection-foreground: #f3ece2;
+  --tg-color-scrollbar-track: #14100c;
+  --tg-color-scrollbar-thumb: #65605a;
 }
 "
 `;
@@ -355,11 +368,11 @@ exports[`compileCss > compiles the official theme enterprise (snapshot) 1`] = `
   --tg-font-family-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --tg-font-family-heading: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --tg-font-family-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --tg-font-size-sm: 0.8125rem;
-  --tg-font-size-md: 0.875rem;
-  --tg-font-size-lg: 1.0625rem;
-  --tg-font-size-xl: 1.375rem;
-  --tg-font-size-2xl: 1.75rem;
+  --tg-font-size-sm: calc(0.8125rem * var(--tg-font-scale, 1));
+  --tg-font-size-md: calc(0.875rem * var(--tg-font-scale, 1));
+  --tg-font-size-lg: calc(1.0625rem * var(--tg-font-scale, 1));
+  --tg-font-size-xl: calc(1.375rem * var(--tg-font-scale, 1));
+  --tg-font-size-2xl: calc(1.75rem * var(--tg-font-scale, 1));
   --tg-font-weight-regular: 400;
   --tg-font-weight-medium: 500;
   --tg-font-weight-bold: 600;
@@ -391,8 +404,8 @@ exports[`compileCss > compiles the official theme enterprise (snapshot) 1`] = `
   --tg-shadow-sm: 0px 1px 2px 0px #0f1c2e0e, 0px 1px 1px 0px #0f1c2e09;
   --tg-shadow-md: 0px 1px 2px 0px #0f1c2e0b, 0px 4px 8px -2px #0f1c2e10, 0px 12px 24px -6px #0f1c2e12;
   --tg-shadow-lg: 0px 2px 4px 0px #0f1c2e0b, 0px 12px 24px -6px #0f1c2e17, 0px 32px 64px -16px #0f1c2e25;
-  --tg-motion-duration-fast: 100ms;
-  --tg-motion-duration-base: 160ms;
+  --tg-motion-duration-fast: calc(100ms * var(--tg-motion-scale, 1));
+  --tg-motion-duration-base: calc(160ms * var(--tg-motion-scale, 1));
   --tg-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --tg-input-background: #ffffff;
   --tg-input-foreground: #121a26;
@@ -427,6 +440,11 @@ exports[`compileCss > compiles the official theme enterprise (snapshot) 1`] = `
   --tg-nav-active-background: #ecf0f4;
   --tg-nav-active-foreground: #121a26;
   --tg-nav-active-indicator: #1a63b3;
+  --tg-font-scale: 1;
+  --tg-font-tracking-body: normal;
+  --tg-font-word-spacing: normal;
+  --tg-space-paragraph: 12px;
+  --tg-motion-scale: 1;
   --tg-nav-width: 16rem;
   --tg-nav-background: #ffffff;
   --tg-nav-foreground: #121a26;
@@ -501,6 +519,10 @@ exports[`compileCss > compiles the official theme enterprise (snapshot) 1`] = `
   --tg-color-tritan-chart-6: #179ec2;
   --tg-color-tritan-chart-7: #856306;
   --tg-color-tritan-chart-8: #60a340;
+  --tg-color-selection: #c4d6ea;
+  --tg-color-selection-foreground: #121a26;
+  --tg-color-scrollbar-track: #f4f6f9;
+  --tg-color-scrollbar-thumb: #8b8d92;
 }
 
 [data-tg-theme="enterprise"][data-tg-mode="dark"] {
@@ -606,6 +628,10 @@ exports[`compileCss > compiles the official theme enterprise (snapshot) 1`] = `
   --tg-color-tritan-chart-6: #3bd8ff;
   --tg-color-tritan-chart-7: #c28e16;
   --tg-color-tritan-chart-8: #9bd971;
+  --tg-color-selection: #294564;
+  --tg-color-selection-foreground: #ecf0f4;
+  --tg-color-scrollbar-track: #0a1019;
+  --tg-color-scrollbar-thumb: #5c6169;
 }
 "
 `;
@@ -660,11 +686,11 @@ exports[`compileCss > compiles the official theme grove (snapshot) 1`] = `
   --tg-font-family-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --tg-font-family-heading: "Bricolage Grotesque", "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --tg-font-family-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --tg-font-size-sm: 0.8125rem;
-  --tg-font-size-md: 0.9375rem;
-  --tg-font-size-lg: 1.1875rem;
-  --tg-font-size-xl: 1.625rem;
-  --tg-font-size-2xl: 2.125rem;
+  --tg-font-size-sm: calc(0.8125rem * var(--tg-font-scale, 1));
+  --tg-font-size-md: calc(0.9375rem * var(--tg-font-scale, 1));
+  --tg-font-size-lg: calc(1.1875rem * var(--tg-font-scale, 1));
+  --tg-font-size-xl: calc(1.625rem * var(--tg-font-scale, 1));
+  --tg-font-size-2xl: calc(2.125rem * var(--tg-font-scale, 1));
   --tg-font-weight-regular: 400;
   --tg-font-weight-medium: 500;
   --tg-font-weight-bold: 700;
@@ -696,8 +722,8 @@ exports[`compileCss > compiles the official theme grove (snapshot) 1`] = `
   --tg-shadow-sm: 0px 1px 2px 0px #1d2a170f, 0px 1px 1px 0px #1d2a170a;
   --tg-shadow-md: 0px 1px 2px 0px #1d2a170d, 0px 4px 8px -2px #1d2a1712, 0px 12px 24px -6px #1d2a1714;
   --tg-shadow-lg: 0px 2px 4px 0px #1d2a170d, 0px 12px 24px -6px #1d2a171a, 0px 32px 64px -16px #1d2a1729;
-  --tg-motion-duration-fast: 140ms;
-  --tg-motion-duration-base: 240ms;
+  --tg-motion-duration-fast: calc(140ms * var(--tg-motion-scale, 1));
+  --tg-motion-duration-base: calc(240ms * var(--tg-motion-scale, 1));
   --tg-motion-easing-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
   --tg-input-background: #00000000;
   --tg-input-foreground: #131a12;
@@ -732,6 +758,11 @@ exports[`compileCss > compiles the official theme grove (snapshot) 1`] = `
   --tg-nav-active-background: #1d7a4c1a;
   --tg-nav-active-foreground: #1d7a4c;
   --tg-nav-active-indicator: #00000000;
+  --tg-font-scale: 1;
+  --tg-font-tracking-body: normal;
+  --tg-font-word-spacing: normal;
+  --tg-space-paragraph: 16px;
+  --tg-motion-scale: 1;
   --tg-nav-width: 16rem;
   --tg-nav-background: #ffffff;
   --tg-nav-foreground: #131a12;
@@ -806,6 +837,10 @@ exports[`compileCss > compiles the official theme grove (snapshot) 1`] = `
   --tg-color-tritan-chart-6: #7c9e20;
   --tg-color-tritan-chart-7: #e4734d;
   --tg-color-tritan-chart-8: #3565be;
+  --tg-color-selection: #c5dcce;
+  --tg-color-selection-foreground: #131a12;
+  --tg-color-scrollbar-track: #f5f7f3;
+  --tg-color-scrollbar-thumb: #8b8e8a;
 }
 
 [data-tg-theme="grove"][data-tg-mode="dark"] {
@@ -910,6 +945,10 @@ exports[`compileCss > compiles the official theme grove (snapshot) 1`] = `
   --tg-color-tritan-chart-6: #6596f4;
   --tg-color-tritan-chart-7: #d96ea9;
   --tg-color-tritan-chart-8: #aed561;
+  --tg-color-selection: #2a523b;
+  --tg-color-selection-foreground: #ecf0e8;
+  --tg-color-scrollbar-track: #0b100b;
+  --tg-color-scrollbar-thumb: #5d615b;
 }
 "
 `;
@@ -964,11 +1003,11 @@ exports[`compileCss > compiles the official theme midnight (snapshot) 1`] = `
   --tg-font-family-body: Manrope, ui-sans-serif, system-ui, sans-serif;
   --tg-font-family-heading: "Space Grotesk", Manrope, ui-sans-serif, system-ui, sans-serif;
   --tg-font-family-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --tg-font-size-sm: 0.8125rem;
-  --tg-font-size-md: 0.9375rem;
-  --tg-font-size-lg: 1.1875rem;
-  --tg-font-size-xl: 1.625rem;
-  --tg-font-size-2xl: 2.125rem;
+  --tg-font-size-sm: calc(0.8125rem * var(--tg-font-scale, 1));
+  --tg-font-size-md: calc(0.9375rem * var(--tg-font-scale, 1));
+  --tg-font-size-lg: calc(1.1875rem * var(--tg-font-scale, 1));
+  --tg-font-size-xl: calc(1.625rem * var(--tg-font-scale, 1));
+  --tg-font-size-2xl: calc(2.125rem * var(--tg-font-scale, 1));
   --tg-font-weight-regular: 400;
   --tg-font-weight-medium: 600;
   --tg-font-weight-bold: 700;
@@ -1000,8 +1039,8 @@ exports[`compileCss > compiles the official theme midnight (snapshot) 1`] = `
   --tg-shadow-sm: 0px 1px 2px 0px #00000032, 0px 1px 1px 0px #00000022, inset 0px 1px 0px 0px #ffffff0d;
   --tg-shadow-md: 0px 1px 2px 0px #0000002a, 0px 4px 8px -2px #0000003b, 0px 12px 24px -6px #00000043, inset 0px 1px 0px 0px #ffffff0d;
   --tg-shadow-lg: 0px 2px 4px 0px #0000002a, 0px 12px 24px -6px #00000054, 0px 32px 64px -16px #00000087, inset 0px 1px 0px 0px #ffffff0d;
-  --tg-motion-duration-fast: 140ms;
-  --tg-motion-duration-base: 240ms;
+  --tg-motion-duration-fast: calc(140ms * var(--tg-motion-scale, 1));
+  --tg-motion-duration-base: calc(240ms * var(--tg-motion-scale, 1));
   --tg-motion-easing-standard: cubic-bezier(0.16, 1, 0.3, 1);
   --tg-input-background: #ffffff0a;
   --tg-input-foreground: #e9edf6;
@@ -1036,6 +1075,11 @@ exports[`compileCss > compiles the official theme midnight (snapshot) 1`] = `
   --tg-nav-active-background: #5ce5cd1f;
   --tg-nav-active-foreground: #5ce5cd;
   --tg-nav-active-indicator: #5ce5cd;
+  --tg-font-scale: 1;
+  --tg-font-tracking-body: normal;
+  --tg-font-word-spacing: normal;
+  --tg-space-paragraph: 16px;
+  --tg-motion-scale: 1;
   --tg-nav-width: 16rem;
   --tg-nav-background: #0f1422;
   --tg-nav-foreground: #e9edf6;
@@ -1110,6 +1154,10 @@ exports[`compileCss > compiles the official theme midnight (snapshot) 1`] = `
   --tg-color-tritan-chart-6: #e46c84;
   --tg-color-tritan-chart-7: #8f89f0;
   --tg-color-tritan-chart-8: #fdb26d;
+  --tg-color-selection: #255755;
+  --tg-color-selection-foreground: #e9edf6;
+  --tg-color-scrollbar-track: #070a14;
+  --tg-color-scrollbar-thumb: #5b5f69;
 }
 
 [data-tg-theme="midnight"][data-tg-mode="light"] {
@@ -1217,6 +1265,10 @@ exports[`compileCss > compiles the official theme midnight (snapshot) 1`] = `
   --tg-color-tritan-chart-6: #d57d0d;
   --tg-color-tritan-chart-7: #059fd6;
   --tg-color-tritan-chart-8: #7c6806;
+  --tg-color-selection: #c1d9da;
+  --tg-color-selection-foreground: #0f1422;
+  --tg-color-scrollbar-track: #f4f6fb;
+  --tg-color-scrollbar-thumb: #8a8c93;
 }
 "
 `;
@@ -1270,11 +1322,11 @@ exports[`compileCss > compiles the official theme minimal (snapshot) 1`] = `
   --tg-font-family-body: Geist, ui-sans-serif, system-ui, sans-serif;
   --tg-font-family-heading: Geist, ui-sans-serif, system-ui, sans-serif;
   --tg-font-family-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --tg-font-size-sm: 0.8125rem;
-  --tg-font-size-md: 0.9375rem;
-  --tg-font-size-lg: 1.125rem;
-  --tg-font-size-xl: 1.5rem;
-  --tg-font-size-2xl: 2rem;
+  --tg-font-size-sm: calc(0.8125rem * var(--tg-font-scale, 1));
+  --tg-font-size-md: calc(0.9375rem * var(--tg-font-scale, 1));
+  --tg-font-size-lg: calc(1.125rem * var(--tg-font-scale, 1));
+  --tg-font-size-xl: calc(1.5rem * var(--tg-font-scale, 1));
+  --tg-font-size-2xl: calc(2rem * var(--tg-font-scale, 1));
   --tg-font-weight-regular: 400;
   --tg-font-weight-medium: 500;
   --tg-font-weight-bold: 600;
@@ -1306,8 +1358,8 @@ exports[`compileCss > compiles the official theme minimal (snapshot) 1`] = `
   --tg-shadow-sm: 0px 1px 2px 0px #1a1a170f, 0px 1px 1px 0px #1a1a170a;
   --tg-shadow-md: 0px 1px 2px 0px #1a1a170d, 0px 4px 8px -2px #1a1a1712, 0px 12px 24px -6px #1a1a1714;
   --tg-shadow-lg: 0px 2px 4px 0px #1a1a170d, 0px 12px 24px -6px #1a1a171a, 0px 32px 64px -16px #1a1a1729;
-  --tg-motion-duration-fast: 120ms;
-  --tg-motion-duration-base: 200ms;
+  --tg-motion-duration-fast: calc(120ms * var(--tg-motion-scale, 1));
+  --tg-motion-duration-base: calc(200ms * var(--tg-motion-scale, 1));
   --tg-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --tg-input-background: #ffffff;
   --tg-input-foreground: #181817;
@@ -1342,6 +1394,11 @@ exports[`compileCss > compiles the official theme minimal (snapshot) 1`] = `
   --tg-nav-active-background: #f1f1ef;
   --tg-nav-active-foreground: #181817;
   --tg-nav-active-indicator: #00000000;
+  --tg-font-scale: 1;
+  --tg-font-tracking-body: normal;
+  --tg-font-word-spacing: normal;
+  --tg-space-paragraph: 16px;
+  --tg-motion-scale: 1;
   --tg-nav-width: 16rem;
   --tg-nav-background: #ffffff;
   --tg-nav-foreground: #181817;
@@ -1416,6 +1473,10 @@ exports[`compileCss > compiles the official theme minimal (snapshot) 1`] = `
   --tg-color-tritan-chart-6: #037687;
   --tg-color-tritan-chart-7: #da6ea7;
   --tg-color-tritan-chart-8: #7352b4;
+  --tg-color-selection: #c7c7c6;
+  --tg-color-selection-foreground: #181817;
+  --tg-color-scrollbar-track: #f8f8f7;
+  --tg-color-scrollbar-thumb: #8e8e8d;
 }
 
 [data-tg-theme="minimal"][data-tg-mode="dark"] {
@@ -1520,6 +1581,10 @@ exports[`compileCss > compiles the official theme minimal (snapshot) 1`] = `
   --tg-color-tritan-chart-6: #fdb443;
   --tg-color-tritan-chart-7: #10abc1;
   --tg-color-tritan-chart-8: #fda5d0;
+  --tg-color-selection: #60605f;
+  --tg-color-selection-foreground: #f1f1ef;
+  --tg-color-scrollbar-track: #0e0e0d;
+  --tg-color-scrollbar-thumb: #60605f;
 }
 "
 `;
@@ -1574,11 +1639,11 @@ exports[`compileCss > compiles the official theme prism (snapshot) 1`] = `
   --tg-font-family-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --tg-font-family-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --tg-font-family-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --tg-font-size-sm: 0.8125rem;
-  --tg-font-size-md: 0.9375rem;
-  --tg-font-size-lg: 1.1875rem;
-  --tg-font-size-xl: 1.625rem;
-  --tg-font-size-2xl: 2.25rem;
+  --tg-font-size-sm: calc(0.8125rem * var(--tg-font-scale, 1));
+  --tg-font-size-md: calc(0.9375rem * var(--tg-font-scale, 1));
+  --tg-font-size-lg: calc(1.1875rem * var(--tg-font-scale, 1));
+  --tg-font-size-xl: calc(1.625rem * var(--tg-font-scale, 1));
+  --tg-font-size-2xl: calc(2.25rem * var(--tg-font-scale, 1));
   --tg-font-weight-regular: 400;
   --tg-font-weight-medium: 600;
   --tg-font-weight-bold: 800;
@@ -1610,8 +1675,8 @@ exports[`compileCss > compiles the official theme prism (snapshot) 1`] = `
   --tg-shadow-sm: 0px 1px 2px 0px #4b2fd612, 0px 1px 1px 0px #4b2fd60c;
   --tg-shadow-md: 0px 1px 2px 0px #4b2fd60f, 0px 4px 8px -2px #4b2fd615, 0px 12px 24px -6px #4b2fd618;
   --tg-shadow-lg: 0px 2px 4px 0px #4b2fd60f, 0px 12px 24px -6px #4b2fd61f, 0px 32px 64px -16px #4b2fd631;
-  --tg-motion-duration-fast: 150ms;
-  --tg-motion-duration-base: 260ms;
+  --tg-motion-duration-fast: calc(150ms * var(--tg-motion-scale, 1));
+  --tg-motion-duration-base: calc(260ms * var(--tg-motion-scale, 1));
   --tg-motion-easing-standard: cubic-bezier(0.34, 1.56, 0.64, 1);
   --tg-input-background: #efedfa;
   --tg-input-foreground: #15112b;
@@ -1646,6 +1711,11 @@ exports[`compileCss > compiles the official theme prism (snapshot) 1`] = `
   --tg-nav-active-background: #6142ee;
   --tg-nav-active-foreground: #ffffff;
   --tg-nav-active-indicator: #00000000;
+  --tg-font-scale: 1;
+  --tg-font-tracking-body: normal;
+  --tg-font-word-spacing: normal;
+  --tg-space-paragraph: 16px;
+  --tg-motion-scale: 1;
   --tg-nav-width: 16rem;
   --tg-nav-background: #ffffff;
   --tg-nav-foreground: #15112b;
@@ -1720,6 +1790,10 @@ exports[`compileCss > compiles the official theme prism (snapshot) 1`] = `
   --tg-color-tritan-chart-6: #af3d35;
   --tg-color-tritan-chart-7: #3d97e9;
   --tg-color-tritan-chart-8: #6a6f0f;
+  --tg-color-selection: #d6cefa;
+  --tg-color-selection-foreground: #15112b;
+  --tg-color-scrollbar-track: #f7f6fd;
+  --tg-color-scrollbar-thumb: #8d8b97;
 }
 
 [data-tg-theme="prism"][data-tg-mode="dark"] {
@@ -1825,6 +1899,10 @@ exports[`compileCss > compiles the official theme prism (snapshot) 1`] = `
   --tg-color-tritan-chart-6: #8ea521;
   --tg-color-tritan-chart-7: #e57156;
   --tg-color-tritan-chart-8: #9fc7fe;
+  --tg-color-selection: #423a6b;
+  --tg-color-selection-foreground: #efedfa;
+  --tg-color-scrollbar-track: #0c091c;
+  --tg-color-scrollbar-thumb: #615e70;
 }
 "
 `;

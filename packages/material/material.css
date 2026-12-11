@@ -211,6 +211,11 @@
   --mat-form-field-filled-container-color: var(--tg-input-background, var(--tg-color-muted));
   --mat-form-field-filled-container-shape: var(--tg-input-radius, var(--tg-radius-md));
 
+  /* Focus indicators (with Material's strong-focus-indicators) follow the focus axis and the
+     contrast axis (ADR 0022). */
+  --mat-focus-indicator-border-color: var(--tg-color-focus-ring);
+  --mat-focus-indicator-border-width: var(--tg-focus-width, 3px);
+
   /* State layers keep the M3 defaults. */
   --mat-sys-hover-state-layer-opacity: 0.08;
   --mat-sys-focus-state-layer-opacity: 0.12;

@@ -35,6 +35,7 @@ describe('derived colours', () => {
     ['color.inverseForeground', 'color.inverseSurface'],
     ['nav.foreground', 'nav.background'],
     ['nav.mutedForeground', 'nav.background'],
+    ['color.selectionForeground', 'color.selection'],
   ];
   const rgb = (v: Record<string, string>, path: string) => parseColor(v[cssVarName(path)]!)!;
   const check = (label: string, theme: unknown) => {
@@ -47,6 +48,10 @@ describe('derived colours', () => {
         const ratio = contrastRatio(rgb(v, fg), rgb(v, bg));
         expect(ratio, `${label} ${mode}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
       }
+      // Scrollbar thumb is a visible control on its track (WCAG 1.4.11).
+      expect(
+        contrastRatio(rgb(v, 'color.scrollbarThumb'), rgb(v, 'color.scrollbarTrack')),
+      ).toBeGreaterThanOrEqual(3);
       // Sidebar presets mix text into the fill: the muted text must still read (sRGB estimate).
       const inverse = rgb(v, 'color.inverseSurface');
       const muted = mix(inverse, rgb(v, 'color.inverseForeground'), 0.8);

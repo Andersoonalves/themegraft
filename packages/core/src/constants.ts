@@ -159,6 +159,12 @@ export const DERIVED_TOKENS: readonly { path: string; type: TokenTypeName; value
   { path: 'font.label.transform', type: 'string', value: 'uppercase' },
   { path: 'font.label.tracking', type: 'string', value: '0.06em' },
   { path: 'font.label.weight', type: 'fontWeight', value: '{font.weight.medium}' },
+  // Reading (ADR 0022): text size multiplier and body text spacing (WCAG 1.4.12 targets)
+  { path: 'font.scale', type: 'number', value: 1 },
+  { path: 'font.tracking.body', type: 'string', value: 'normal' },
+  { path: 'font.wordSpacing', type: 'string', value: 'normal' },
+  { path: 'space.paragraph', type: 'dimension', value: '{space.4}' },
+  { path: 'motion.scale', type: 'number', value: 1 },
   // Shape, borders, focus, density
   { path: 'radius.full', type: 'dimension', value: '9999px' },
   { path: 'border.width.thin', type: 'dimension', value: '1px' },
